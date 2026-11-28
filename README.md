@@ -71,16 +71,16 @@ lev lakefleet build --trace -- MyLibrary
 lake --no-build build MyLibrary
 ```
 
-A wide import graph provides more opportunities for parallelism than a deep sequential chain. In an idealized dependency DAG with total work $W$, critical-path duration $S$ and $P$ identical slots, the makespan satisfies $T_P \\geq \\max(W/P,S)$. Memory requirements, storage contention, communication and coordinator work also affect scaling. See the [Lakefleet guide](https://robertboy18.github.io/lev/lakefleet.html) for the architecture, an allocation worksheet and recovery details, including `--step-retries 1` and `--action-timeout 600`.
+A wide import graph provides more opportunities for parallelism than a deep sequential chain. In an idealized dependency DAG with total work $W$, critical-path duration $S$ and $P$ identical slots, the makespan satisfies $T_P \geq \max(W/P,S)$. Memory requirements, storage contention, communication and coordinator work also affect scaling. See the [Lakefleet guide](https://robertboy18.github.io/lev/lakefleet.html) for the architecture, an allocation worksheet and recovery details, including `--step-retries 1` and `--action-timeout 600`.
 
 ### Initial experiments
 
 | Workload | Configuration | Wall time |
 | --- | --- | ---: |
-| Batteries v4.36.0, cold build | Stock Lake, one node, four CPUs | 102.9 s |
+| Batteries, cold build | Stock Lake, one node, four CPUs | 102.9 s |
 | Same target, cold build | Lakefleet, two nodes, four CPUs per node | 66.7 s |
 
-This was one paired trial on shared NFS with the same checkout, pinned toolchain and artifact-cache settings (disabled). The two-node run achieved a 1.54× wall-clock speedup (102.9 / 66.7), and all 1,309 compared compiled Lean, IR and generated C files were byte-identical. Ordinary Lake considered all 376 build jobs current; a warm Lakefleet run launched zero compiler actions. In a separate generated executable experiment, four nodes completed 1,027 elaboration and deferred IR actions. These are initial experiments rather than a claim about scaling every Lean workload.
+The exact Batteries revision and toolchain are recorded in the [benchmark documentation](https://robertboy18.github.io/lev/lakefleet.html#measurements). This was one paired trial on shared NFS with the same checkout, pinned toolchain and artifact-cache settings (disabled). The two-node run achieved a 1.54× wall-clock speedup (102.9 / 66.7), and all 1,309 compared compiled Lean, IR and generated C files were byte-identical. Ordinary Lake considered all 376 build jobs current; a warm Lakefleet run launched zero compiler actions. In a separate generated executable experiment, four nodes completed 1,027 elaboration and deferred IR actions. These are initial experiments rather than a claim about scaling every Lean workload.
 
 ## Incremental external checking
 
