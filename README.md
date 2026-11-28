@@ -25,7 +25,7 @@ sbatch --nodes=2 --ntasks-per-node=1 --cpus-per-task=8 --time=00:30:00 \
 
 This requests eight CPUs on each of two nodes. Each worker can run four compiler processes with two Lean threads apiece. One Lake instance resolves imports, runs targets and records the traces. It sends ready `lean` and `leanir` actions to the workers. Native compilation, linking and custom build actions run on the coordinator node. The checkout, dependencies and toolchain must have the same absolute paths on every worker. Multi-node builds need Python 3 and a trusted network between compute nodes.
 
-On Batteries, a two-node build took **55.2 s** versus **83.8 s** for stock Lake on one node, with four allocated CPUs per node. A separate four-node test completed 1,027 compiler actions for a generated executable.
+On Batteries, a two-node build took **66.7 s** versus **102.9 s** for stock Lake on one node, with four allocated CPUs per node. A separate four-node test completed 1,027 compiler actions for a generated executable.
 
 Pass ordinary Lake targets after `--` or use `--trace` to see placement. For an evaluation pipeline, these commands can run in the same batch script:
 
@@ -67,6 +67,10 @@ An accept relies on lev's linker to establish that accepted slices compose. This
 | `lev cache gc --lake` | Preview aged, unreferenced entries. Add `--apply` to delete the listed entries. |
 
 Garbage collection uses registered projects to determine which artifacts to keep. Projects that share a cache and have never run through lev may have to rebuild collected entries.
+
+## What Lake handles
+
+Lev originally included package management, import minimization, remote-cache tools and a profiler. The [Lev 2.0 change](https://github.com/Robertboy18/lev/commit/21928a9) retired those commands as the workflows moved into Lake. Use `lake shake` for imports, `lake samply` for executable profiling, and `lake check` for full-environment checking. Lakefleet uses the project's Lake to schedule both elaboration and deferred IR compilation.
 
 ## Development
 
