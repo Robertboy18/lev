@@ -127,7 +127,7 @@
   });
 
   const scrollRegions = [
-    ...document.querySelectorAll(".command-block pre, .table-wrap, .plot"),
+    ...document.querySelectorAll(".command-block pre, .table-wrap, .plot, .system-figure"),
   ];
   function updateScrollableRegions() {
     scrollRegions.forEach((region) => {
