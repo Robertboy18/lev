@@ -1,5 +1,7 @@
 # lev
 
+<img src="docs/favicon.svg" width="64" alt="lev dependency graph mark">
+
 **Distributed builds and verification for Lean.**
 
 [Documentation](https://robertboy18.github.io/lev/) · [Distributed builds](https://robertboy18.github.io/lev/lakefleet.html) · [Incremental checking](https://robertboy18.github.io/lev/checking.html) · [Command reference](https://robertboy18.github.io/lev/reference.html)
@@ -69,7 +71,7 @@ lev lakefleet build --trace -- MyLibrary
 lake --no-build build MyLibrary
 ```
 
-A wide import graph provides more opportunities for parallelism than a deep sequential chain. Memory requirements, storage contention, communication and coordinator work also affect scaling. See the [Lakefleet guide](https://robertboy18.github.io/lev/lakefleet.html) for the architecture, an allocation worksheet and recovery details, including `--step-retries 1` and `--action-timeout 600`.
+A wide import graph provides more opportunities for parallelism than a deep sequential chain. In an idealized dependency DAG with total work $W$, critical-path duration $S$ and $P$ identical slots, the makespan satisfies $T_P \\geq \\max(W/P,S)$. Memory requirements, storage contention, communication and coordinator work also affect scaling. See the [Lakefleet guide](https://robertboy18.github.io/lev/lakefleet.html) for the architecture, an allocation worksheet and recovery details, including `--step-retries 1` and `--action-timeout 600`.
 
 ### Initial experiments
 
@@ -90,6 +92,32 @@ Suppose module B uses a theorem proved in module A. If we replace the proof in A
 lev check --kernel official --kernel nanoda --jobs 16
 lev check --no-build --json
 ```
+
+For example, in module `Demo.A`:
+
+```lean
+namespace Demo
+
+theorem add_swap (a b : Nat) : a + b = b + a := by
+  exact Nat.add_comm a b
+
+end Demo
+```
+
+And in module `Demo.B`:
+
+```lean
+import Demo.A
+
+namespace Demo
+
+theorem swap_zero (n : Nat) : n + 0 = 0 + n := by
+  exact add_swap n 0
+
+end Demo
+```
+
+If both modules are imported by the library target, build and check them. Now replace the proof of `add_swap` with `rw [Nat.add_comm a b]` and repeat. An importer that sees only the imported theorem type may keep its checking key, even if Lake rebuilds it. Exact slice counts depend on the checking view and toolchain.
 
 Lev exports the project's declarations into per-module slices and checks those slices with the selected external kernels. In smaller views, imported theorems and opaques are represented by axioms of the corresponding types. The checker falls back to larger views when necessary. Each verdict is keyed by the content of the slice and the identity of the kernel; a linker checks that the accepted slices compose, including the ownership and agreement of declarations and the allowed axioms.
 
@@ -131,6 +159,10 @@ lev check --no-build --kernel official --json
 ```
 
 The first distributes compilation, the second tests artifact reuse, and the third independently checks exported declarations using local parallelism and cached verdicts.
+
+## Related tools
+
+[uv](https://docs.astral.sh/uv/) inspired the unified CLI experience. [Icecream](https://github.com/icecc/icecream) and [distcc](https://www.distcc.org/man/distcc_1.html) distribute conventional compiler invocations. [Dask-jobqueue](https://jobqueue.dask.org/en/stable/) illustrates how a distributed worker runtime can use existing HPC schedulers such as Slurm. Lakefleet differs in its focus on Lean compiler actions within a single Lake build; it is not a general distributed executor.
 
 ## Development
 

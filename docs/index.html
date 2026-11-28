@@ -48,7 +48,7 @@
     <figcaption><strong>Figure 1.</strong> Lakefleet distributes ready compilation actions; lev check independently exports and checks module slices. These are separate workflows: the current external checking engine parallelizes locally, not across Slurm nodes.</figcaption>
   </figure></section>
 <section id="example"><h2>What happens when a proof changes?</h2>
-<p>Consider a Lake library called <code>Demo</code>. Module A proves a statement about natural numbers, and module B uses that statement. This is deliberately small; the same dependency pattern occurs throughout large libraries.</p>
+<p>Consider a Lake library called <code>Demo</code>. Module A proves a statement about natural numbers, and module B uses that statement. This is deliberately small; the same dependency pattern occurs throughout large libraries. To try it, create a standard project with <code>lake new Demo</code> (or use an existing library and adapt the module names), add the two files below, and import <code>Demo.B</code> from the root module <code>Demo.lean</code>.</p>
 <div class="command-block lean-block"><div class="command-label">Demo/A.lean</div><pre><code class="language-lean">namespace Demo
 
 theorem add_swap (a b : Nat) : a + b = b + a := by
