@@ -26,9 +26,10 @@
         <div class="nav-group"><p class="nav-group-title">Reference</p><a href="reference.html" data-page-link="reference">Command reference</a><a href="https://github.com/Robertboy18/lev/blob/main/.agents/skills/lev/SKILL.md">Agent skill</a></div>
       </nav></div></aside>
       <main id="main-content"><div class="article-shell"><article class="article">
-        <header class="page-header"><p class="eyebrow">Guide</p><h1>Why did that rebuild?</h1><p class="lead"><code>lev inspect build</code> runs one Lake build and explains, from the traces Lake writes, why each module rebuilt.</p></header>
+        <header class="page-header"><p class="eyebrow">Guide</p><h1>Understanding what Lean rebuilds</h1><p class="lead">One line of Lean can trigger a surprisingly large rebuild. Sometimes the change propagates through the import graph; sometimes it is a compiler option, a dependency or the toolchain itself. Lev uses the traces already produced by Lake to explain what happened.</p></header>
 
-        <section id="how"><h2>How it works</h2>
+        <section id="how"><h2>How Lake decides what to rebuild</h2>
+          <p>Before optimizing a large formalization, it helps to establish whether the expensive work was necessary in the first place. Rather than reconstruct Lake's build logic separately, lev compares the trace information from before and after a real build.</p>
           <p>Lake writes a <code>.trace</code> file next to every module it builds. The trace lists the inputs Lake hashed to decide whether the module was current: the source file, each import, the options, the Lean commit, and the package configuration. lev reads the trace of every module in every package of the workspace (the root package and everything in <code>lake-manifest.json</code>), runs <code>lake --verbose build</code> through elan with Lake's output passing through on stderr, and reads the traces again. A module whose trace changed is reported with the inputs that changed.</p>
           <div class="command-block"><div class="command-label">Terminal</div><pre><code>lev inspect build
 lev inspect build -- Mathlib
@@ -37,7 +38,8 @@ lev -q inspect build --json</code></pre></div>
           <p>Arguments after <code>--</code> go to <code>lake build</code> unchanged. The exit status is Lake's. <code>-q</code> keeps Lake's output off stderr when only the report matters. The run registers the project for <a href="cache.html">cache collection</a> and holds a shared lock on the Lake cache, so a <code>lev cache gc</code> started meanwhile waits.</p>
         </section>
 
-        <section id="report"><h2>Reading the report</h2>
+        <section id="report"><h2>Reading a rebuild report</h2>
+          <p>Start with the module whose own source or configuration changed, then follow the affected importers. The example below shows a small chain; the same principle applies to a large library.</p>
           <p>After adding a definition to <code>Demo/A.lean</code> in a library where <code>Demo.B</code> imports <code>Demo.A</code> and the root <code>Demo</code> imports <code>Demo.B</code>:</p>
           <div class="command-block output-block"><div class="command-label">lev inspect build --why Demo</div><pre><code>build passed in 0.251 s: 3 built, 0 fetched, 0 unpacked, 0 replayed, 0 reused, 6 ran
 traces: 3 changed, 0 new, 0 removed
@@ -59,7 +61,8 @@ why:
           </ul>
         </section>
 
-        <section id="why"><h2>Following one module</h2>
+        <section id="why"><h2>Tracing the cause of a rebuild</h2>
+          <p>When a downstream module takes a long time to compile, it may not be the module that initiated the rebuild. The targeted report is useful when deciding which dependency or interface to investigate.</p>
           <p><code>--why MODULE</code> follows the import causes from <code>MODULE</code> through other rebuilt modules until it reaches one that rebuilt for its own reasons: an edited source, new options, another toolchain. That is the edit to look at. If <code>MODULE</code> did not rebuild in this build, the report says so in a warning.</p>
           <p>A trace that came from a cache download (<code>lake exe cache get</code> or Lake's own cache) records no inputs. For such a module lev names the imports whose public <code>.olean</code> changed and marks the causes as inferred.</p>
         </section>
@@ -68,7 +71,8 @@ why:
           <p><code>--json</code> prints the envelope <code>{"schema": "lev.cli.inspect.build/v2", "data": ...}</code> on stdout. The data holds <code>project</code>, <code>toolchain</code>, <code>command</code>, <code>status</code>, <code>exit_code</code>, <code>elapsed_ms</code>, the job counts in <code>actions</code>, every job line in <code>events</code>, and per changed module <code>modules[]</code> with <code>module</code>, <code>package</code>, <code>status</code> (<code>changed</code> or <code>new</code>), <code>action</code>, <code>elapsed_ms</code>, <code>causes[]</code> (<code>kind</code>, <code>input</code>) and <code>inferred</code>. Then <code>edited</code>, <code>unexplained</code>, <code>removed</code>, <code>traces_read</code>, <code>root_causes</code>, <code>failed_targets</code>, <code>why</code> (with <code>--why</code>) and <code>warnings</code>.</p>
         </section>
 
-        <section id="limits"><h2>What it cannot say</h2>
+        <section id="limits"><h2>What a trace can and cannot explain</h2>
+          <p>These reports describe the build just executed. They are not a historical log of all previous changes, and they do not by themselves attribute time spent inside a tactic or elaborator.</p>
           <ul>
             <li>It explains the build it ran. Lake overwrites traces, so a rebuild that already happened cannot be explained afterwards. Run the next build through lev.</li>
             <li>A trace says which inputs changed, not which declarations changed. <code>lev check</code> works at the declaration level; <code>lev inspect build</code> does not.</li>
@@ -76,7 +80,7 @@ why:
           </ul>
         </section>
         <nav class="page-nav" aria-label="Previous and next pages"><a href="getting-started.html"><small>Previous</small><strong>Getting started</strong></a><a href="checking.html"><small>Next</small><strong>Checking</strong></a></nav>
-      </article><nav class="on-this-page" aria-label="On this page"><p>On this page</p><a href="#how">How it works</a><a href="#report">Reading the report</a><a href="#why">Following one module</a><a href="#json">JSON report</a><a href="#limits">What it cannot say</a></nav></div></main>
+      </article><nav class="on-this-page" aria-label="On this page"><p>On this page</p><a href="#how">How Lake decides what to rebuild</a><a href="#report">Reading a rebuild report</a><a href="#why">Tracing the cause of a rebuild</a><a href="#json">JSON report</a><a href="#limits">What a trace can and cannot explain</a></nav></div></main>
     </div>
   </body>
 </html>
