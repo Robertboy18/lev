@@ -3,7 +3,7 @@ name: lev
 description: Use lev to distribute a Lean project build across Slurm nodes with Lakefleet, to explain why `lake build` rebuilt modules, to check every module with external kernels while rechecking only what an edit changed, to inventory and prune lev's and Lake's caches, and to check the tools a build or kernel check needs. Use when a build rebuilt more than expected, when a kernel check of a large project is too slow to repeat after small edits, when the Lake cache keeps growing, or when a Lake build or `lake check` fails on a machine for unclear reasons.
 ---
 
-# Use lev Next To Lake
+# Working with lev alongside Lake
 
 lev is a companion to Lake, not a replacement. Build, test, and check the
 project with the commands the repository documents. Reach for lev when you
@@ -11,7 +11,7 @@ need to know why Lake rebuilt something, want an incremental check of every
 module with external kernels, want to know what the caches hold, or whether
 the machine is set up for a build or a kernel check.
 
-## Start From The Repository
+## Start with the project
 
 1. Find the nearest directory containing `lean-toolchain`. Work there or pass
    `--project PATH`.
@@ -23,7 +23,7 @@ the machine is set up for a build or a kernel check.
 Do not change `lean-toolchain` unless the task calls for a project-wide
 upgrade.
 
-## Build Across Slurm Nodes
+## Build across Slurm nodes
 
 Inside a Linux CPU allocation with one task per node, use `lev lakefleet build`.
 Use `--jobs-per-node` to cap concurrent compilers for memory-heavy imports and
@@ -31,7 +31,7 @@ Use `--jobs-per-node` to cap concurrent compilers for memory-heavy imports and
 placement and `lake --no-build build` with the same targets to check reuse.
 The checkout, dependencies and toolchain must be visible on every worker. Use `--step-retries 1` for interrupted Slurm steps and `--action-timeout SECONDS` to bound compiler processes.
 
-## Explain A Rebuild
+## Understand a rebuild
 
 ```console
 lev inspect build
@@ -61,7 +61,7 @@ Read the `lev.cli.inspect.build/v2` report this way:
 The report explains the build lev ran. It cannot explain an earlier
 `lake build`, because Lake overwrites its traces.
 
-## Check Modules With External Kernels
+## Check modules with external kernels
 
 ```console
 lev check
@@ -96,7 +96,7 @@ An accept means every slice was accepted and lev's own linker found that the
 slices compose. It is not a `lake check` of the whole environment; do not
 report it as one.
 
-## Inspect And Prune The Cache
+## Inspect and maintain caches
 
 ```console
 lev cache status
@@ -118,7 +118,7 @@ use under `shared`. Without `--apply` it deletes nothing. Do not pass
 when they asked for Lake's cache: projects lev never built are not
 protected.
 
-## Check The Machine
+## Check the environment
 
 ```console
 lev doctor
@@ -135,7 +135,7 @@ on another filesystem, Lake copies artifacts instead of hard-linking them.
 Suggest pointing `LAKE_CACHE_DIR` at the project's filesystem rather than
 moving files.
 
-## Write Maintainable Lean
+## Write maintainable Lean
 
 Follow repository conventions first, then current Lean and Mathlib conventions.
 Use any dedicated Lean or Mathlib skill supplied by the repository alongside
@@ -158,7 +158,7 @@ this one; lev explains builds and caches, not theorem design.
 - Write docstrings as library documentation, not as a transcript of how the
   code was generated.
 
-## Write Like A Maintainer
+## Document what you learned
 
 When changing README files, guides, examples, or release notes, keep the
 technical details exact without flattening the writing into a feature list.
@@ -177,7 +177,7 @@ technical details exact without flattening the writing into a feature list.
 - Read the prose aloud once. Remove filler, inflated claims, fake excitement,
   and phrases that could describe any developer tool.
 
-## Protect User State
+## Protect existing work
 
 - Preserve dirty source and dependency checkouts. Do not reset or clean them
   to make a command pass.

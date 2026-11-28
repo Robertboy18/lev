@@ -169,4 +169,6 @@ The first distributes compilation, the second tests artifact reuse, and the thir
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for Rust, exporter, compatibility and distributed tests, [SECURITY.md](SECURITY.md) for the build and checking trust boundaries, and the [agent skill](.agents/skills/lev/SKILL.md) for using lev in automated Lean workflows.
 
+If you are working on a large formalization or have access to a CPU cluster, I would be particularly interested in hearing what works and what does not. I am happy to discuss ideas, help reproduce experiments, and work towards stronger verification guarantees together :)
+
 Developed by Robert Joseph George. Lev is available under the [MIT License](LICENSE-MIT). The writer in [lean/export](lean/export) derives from LeanExport, under Apache-2.0.
