@@ -77,6 +77,17 @@
         </section>
 
         <section id="json"><h2>JSON output</h2>
+<h3>Example: using a verdict in CI</h3><p>A script consuming the JSON result should distinguish a rejected development from an incomplete check. A timeout or unsupported kernel is not a mathematical counterexample.</p><div class="command-block"><div class="command-label">After building the project</div><pre><code class="language-bash">if lev check --no-build --json &gt; check.json; then
+  echo accepted
+else
+  status=$?
+  case "$status" in
+    1) echo rejected ;;
+    2) echo 'check incomplete' ;;
+    *) echo 'unexpected failure' ;;
+  esac
+  exit "$status"
+fi</code></pre></div>
           <p>For CI and agent workflows, consume the structured output instead of parsing human-readable diagnostics. Treat an unavailable or incomplete result separately from a rejected development.</p>
           <p>Every <code>--json</code> command prints one object on stdout, <code>{"schema": ..., "data": ...}</code>, and nothing else. The schema string names the command and the version of its data:</p>
           <div class="table-wrap"><table><thead><tr><th scope="col">Command</th><th scope="col">Schema</th></tr></thead><tbody>

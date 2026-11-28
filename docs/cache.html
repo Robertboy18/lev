@@ -33,6 +33,9 @@ check-v1/scratch/                        exports and slice files of running chec
         </section>
 
         <section id="status"><h2>Inspecting cache usage</h2>
+<h3>Example: two checkouts sharing a cache</h3><p>Suppose two checkouts of a library use the same toolchain and artifact cache. Running inspection or external checking registers each project. Before deleting anything, inspect the inventory and preview a collection plan. A project never registered with lev may not have its artifacts protected.</p><div class="command-block"><div class="command-label">Preview before deleting</div><pre><code class="language-bash">lev cache status
+lev cache gc --lake --max-age-days 7
+# Review the plan before adding --apply.</code></pre></div>
           <p>Before deleting anything, find out which projects and toolchains are registered, and where their storage is going. This is especially useful when a shared machine hosts many experiments.</p>
           <div class="command-block output-block"><div class="command-label">lev cache status</div><pre><code>lev cache   .../cache (476.7 MiB)
 projects    1 registered, 0 no longer on disk

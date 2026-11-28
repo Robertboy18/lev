@@ -21,6 +21,7 @@
         <header class="page-header"><p class="eyebrow">Start</p><h1>Getting started with lev</h1><p class="lead">You do not need a new project format or a cluster to use lev. Begin with a Lean project that already builds with Lake, then choose the parts of lev that are useful for your workflow.</p></header>
 
         <section id="install"><h2>Installation</h2>
+<p>There is no lev dependency to add to your <code>lakefile.lean</code> or <code>lakefile.toml</code>. Install the executable once, then run it from any compatible Lake project. The same installation can be used by several projects with different pinned toolchains, subject to checker and launcher compatibility.</p>
           <p>Lev is a Rust command-line program that works alongside the Lean toolchain pinned by your project. Installing it does not require replacing Lake or migrating your sources.</p>
           <div class="command-block"><div class="command-label">Terminal</div><pre><code>cargo install --git https://github.com/Robertboy18/lev --locked lev-cli
 lev --version

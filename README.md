@@ -1,6 +1,6 @@
 # lev
 
-**Infrastructure for scaling formal verification in Lean.**
+**Distributed builds and verification for Lean.**
 
 [Documentation](https://robertboy18.github.io/lev/) · [Distributed builds](https://robertboy18.github.io/lev/lakefleet.html) · [Incremental checking](https://robertboy18.github.io/lev/checking.html) · [Command reference](https://robertboy18.github.io/lev/reference.html)
 
@@ -9,6 +9,8 @@
 A lot of the recent work on AI and Lean has focused on how to generate proofs. As we start formalizing entire areas of mathematics, verifying numerical algorithms and software, and developing agents that can work on large formal libraries, I think we also need to pay more attention to the infrastructure that makes formalization possible at scale.
 
 Suppose we have a Lean library with thousands of modules and an agent proposes a change to one of them. We need to elaborate the affected modules, rebuild their downstream dependencies where necessary, and potentially replay the resulting declarations with an external kernel. Even if generating the change is cheap, obtaining feedback on it may not be. This becomes particularly important when we want to evaluate many candidate changes to the same library.
+
+Lev was inspired by [uv](https://docs.astral.sh/uv/), Python's fast, unified package and project manager. I wanted a similarly convenient experience for working with large Lean developments: a single tool for building, inspecting, checking and managing artifacts, without replacing Lake's package management or changing the project format.
 
 There are two fairly natural questions:
 
@@ -26,7 +28,7 @@ cargo install --git https://github.com/Robertboy18/lev --locked lev-cli
 lev doctor
 ```
 
-Lev works alongside the toolchain already pinned by your project. External checking uses bubblewrap on Linux by default. Multi-node Lakefleet builds require Linux, Python 3, GNU coreutils, shared storage and a trusted compute network.
+Lev is a standalone executable, not a Lean package dependency. Install it once in your user account and use it in any compatible Lake project without modifying its lakefile. Lev works alongside the toolchain already pinned by your project. External checking uses bubblewrap on Linux by default. Multi-node Lakefleet builds require Linux, Python 3, GNU coreutils, shared storage and a trusted compute network.
 
 ## Distributed builds with Lakefleet
 
@@ -47,6 +49,8 @@ flowchart TD
 ```
 
 Slurm starts a persistent worker task on each selected node. The workers run ready `lean` and `leanir` actions, while native compilation, linking and custom Lakefile jobs remain on the coordinator. The checkout, dependencies and toolchain must be visible at the same absolute paths on all workers.
+
+A lab with a compatible Slurm CPU cluster can install lev in a shared home directory and use it in existing projects. No GPUs or special Lake package configuration are required. Make sure the executable and toolchain are visible to each node, and follow your cluster's account, partition, memory and network policies. The [Slurm submission manual](https://slurm.schedmd.com/sbatch.html) describes the allocation flags.
 
 From a project on shared storage:
 
@@ -77,6 +81,8 @@ A wide import graph provides more opportunities for parallelism than a deep sequ
 This was one paired trial on shared NFS with the same checkout, pinned toolchain and artifact-cache settings (disabled). The two-node run achieved a 1.54× wall-clock speedup (102.9 / 66.7), and all 1,309 compared compiled Lean, IR and generated C files were byte-identical. Ordinary Lake considered all 376 build jobs current; a warm Lakefleet run launched zero compiler actions. In a separate generated executable experiment, four nodes completed 1,027 elaboration and deferred IR actions. These are initial experiments rather than a claim about scaling every Lean workload.
 
 ## Incremental external checking
+
+Elaboration translates source syntax, runs tactics and constructs a term $t$ of the stated type $T$. The kernel then checks the judgment $\Gamma \vdash t : T$ in the environment $\Gamma$. Independent kernel replay checks the exported declarations rather than running tactic search again. This distinction is why a proof-only edit may change build traces without changing all downstream kernel-check inputs.
 
 Suppose module B uses a theorem proved in module A. If we replace the proof in A while keeping the theorem's type unchanged, it is possible that B's checking context is unchanged. If we change the theorem's statement, or a definition that B needs to unfold, then B may need to be checked again.
 

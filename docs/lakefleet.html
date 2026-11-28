@@ -20,6 +20,19 @@
       <main id="main-content"><div class="article-shell"><article class="article">
         <header class="page-header"><p class="eyebrow">Guide</p><h1>Distributed builds with Lakefleet</h1><p class="lead">A large Lean development is a graph of dependencies, not a single sequential program. Lakefleet uses the CPU and memory available across a Slurm allocation to build independent modules as soon as their imports are ready.</p></header>
         <section id="allocation"><h2>Choosing the number of workers</h2>
+<h3>Running Lakefleet in your lab</h3><p>Most of the setup is ordinary Slurm usage. On a login node, install Rust and elan if needed, install lev in your user account, and make sure the project and pinned toolchain are on storage visible to every compute node. No administrator-level installation or modifications to the Lean package are normally needed. Check with your cluster administrators about allowed build locations, network connectivity, and package downloads.</p><div class="command-block"><div class="command-label">Login node, inside your existing Lean project</div><pre><code class="language-bash">cargo install --git https://github.com/Robertboy18/lev --locked lev-cli
+export PATH="$HOME/.cargo/bin:$PATH"
+elan toolchain install "$(cat lean-toolchain)"
+lev doctor
+lake update # only if dependencies need to be resolved or updated</code></pre></div><p>Preserve an existing pinned manifest for reproducible experiments; do not update dependencies unnecessarily. Ensure the installed executable, elan and dependencies are accessible on the compute nodes. A batch job can then request two nodes, four CPUs per node, and two compiler slots per node.</p><div class="command-block"><div class="command-label">build.sbatch</div><pre><code class="language-bash">#!/bin/bash
+#SBATCH --nodes=2
+#SBATCH --ntasks-per-node=1
+#SBATCH --cpus-per-task=4
+#SBATCH --time=00:30:00
+set -eu
+export PATH="$HOME/.cargo/bin:$PATH"
+lev lakefleet build --jobs-per-node 2 --threads-per-job 2
+lake --no-build build</code></pre></div><p>Submit with <code>sbatch build.sbatch</code>. Add your site's account, partition and memory requirements. A compatible cluster needs Linux, Python 3, GNU coreutils, shared absolute paths and trusted node-to-node TCP. No GPU is needed. See the official <a href="https://slurm.schedmd.com/sbatch.html">Slurm submission reference</a>.</p><h3>Related distributed build systems</h3><p>Tools such as <a href="https://github.com/icecc/icecream">Icecream</a> and <a href="https://www.distcc.org/">distcc</a> distribute C/C++ compiler invocations. Lakefleet uses a similar separation of scheduling and execution, but delegates Lean elaboration and deferred IR actions through the existing Lake build graph, using Slurm allocations instead of a standing compiler farm. It is not a general-purpose remote build system or a replacement for native compilation.</p>
           <p>The question is not simply how many cores we have, but how many Lean processes we can keep busy without exhausting memory. For example, two nodes with four compiler slots each and two threads per compiler give eight concurrent compiler slots and sixteen allocated CPUs. This worksheet generates a batch script for your allocation.</p>
           <p>For modules with large transitive import closures, per-process memory may be the limiting resource. Increase concurrency gradually and measure peak memory as well as elapsed time.</p>
           <div class="fleet-sizing">
