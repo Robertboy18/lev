@@ -26,9 +26,10 @@
         <div class="nav-group"><p class="nav-group-title">Reference</p><a href="reference.html" data-page-link="reference">Command reference</a><a href="https://github.com/Robertboy18/lev/blob/main/.agents/skills/lev/SKILL.md">Agent skill</a></div>
       </nav></div></aside>
       <main id="main-content"><div class="article-shell"><article class="article">
-        <header class="page-header"><p class="eyebrow">Guide</p><h1>Keeping the caches in check</h1><p class="lead">Lake's artifact cache only grows, and <code>lev check</code> keeps an exporter, a reference and a verdict per slice. <code>lev cache status</code> shows what is there. <code>lev cache gc</code> lists what nothing uses any more, in lev's own caches and with <code>--lake</code> in Lake's, and deletes it when you pass <code>--apply</code>.</p></header>
+        <header class="page-header"><p class="eyebrow">Guide</p><h1>Managing artifacts and verification caches</h1><p class="lead">As formal libraries grow, build artifacts and external checking results become valuable computational resources. We want to reuse them across repeated experiments without accumulating files that are no longer needed. Lev provides an inventory and explicit cleanup plans.</p></header>
 
-        <section id="keeps"><h2>What lev keeps</h2>
+        <section id="keeps"><h2>What is stored and why</h2>
+          <p>There are two distinct caches: Lake's compiled artifacts and lev's data for external checking. Reusing a compiled module avoids elaboration; reusing a verdict avoids a kernel run for a matching slice and kernel identity. One does not imply the other.</p>
           <p>lev's cache directory is <code>--cache-dir</code>, else <code>LEV_CACHE_DIR</code>, else <code>$XDG_CACHE_HOME/lev</code>, else <code>~/.cache/lev</code> on Linux, <code>~/Library/Caches/lev</code> on macOS and <code>%LOCALAPPDATA%\lev\cache</code> on Windows.</p>
           <div class="command-block output-block"><div class="command-label">Layout</div><pre><code>projects-v2/&lt;hash&gt;.json                  one record per project lev built or checked
 locks/                                   lock files
@@ -39,7 +40,8 @@ check-v1/scratch/                        exports and slice files of running chec
           <p>A project record holds the project's root, its toolchain, the Lake artifact cache its last build used, and when lev last used it. With Lean <code>v4.36.0-rc2</code> an exporter build takes about 120 MiB and a reference about 355 MiB. A verdict is a few hundred bytes; Mathlib has about 11,000 slices per kernel.</p>
         </section>
 
-        <section id="status"><h2>lev cache status</h2>
+        <section id="status"><h2>Inspecting cache usage</h2>
+          <p>Before deleting anything, find out which projects and toolchains are registered, and where their storage is going. This is especially useful when a shared machine hosts many experiments.</p>
           <div class="command-block output-block"><div class="command-label">lev cache status</div><pre><code>lev cache   .../cache (476.7 MiB)
 projects    1 registered, 0 no longer on disk
 check cache .../cache/check-v1
@@ -55,7 +57,8 @@ Lake cache  .../toolchains/leanprover--lean4---v4.36.0-rc2/lake/cache (1 project
           <p>For every Lake cache a registered project used, status counts the artifacts (and how many are hard-linked from a build directory, which removing would not free), the mappings from a build's input hash to its outputs, the artifacts no mapping names, and the local mappings whose artifacts are missing. It exits 1 when there is such a missing artifact, since Lake would then fail to restore that build.</p>
         </section>
 
-        <section id="gc"><h2>lev cache gc</h2>
+        <section id="gc"><h2>Planning a cleanup</h2>
+          <p>Garbage collection is deliberately split into planning and application. Inspect the candidates before applying a plan, particularly on a shared filesystem.</p>
           <div class="command-block"><div class="command-label">Terminal</div><pre><code>lev cache gc
 lev cache gc --lake --max-age-days 7 --json
 lev cache gc --lake --apply</code></pre></div>
@@ -72,15 +75,17 @@ lev cache gc --lake --apply</code></pre></div>
           <p>The gate is 30 days unless <code>--max-age-days N</code> says otherwise. A Lake cache with Lake's older <code>inputs/</code> layout, or with missing artifacts, is reported and left alone. So is a Lake cache whose references lev could not read in full: a registered project that uses it has a trace lev cannot read or parse, a manifest it cannot read, or a lakefile that mentions <code>buildDir</code>, since lev reads traces only below <code>.lake/build</code>. A collected Lake cache that is not a registered project's own <code>.lake/cache</code>, such as the toolchain's default cache, is listed as shared: projects lev has not registered may use it too.</p>
         </section>
 
-        <section id="protection"><h2>What protects an entry</h2>
+        <section id="protection"><h2>Which entries are retained?</h2>
+          <p>A cache shared by several developments cannot be managed using only the checkout in the current directory. The collector uses its registry and the protection rules below; a project that has never registered with lev may not be represented.</p>
           <p>Lake's entries are protected by the traces of live registered projects: a project registers itself whenever you run <code>lev inspect build</code> or <code>lev check</code> in it, and stays live while its <code>lean-toolchain</code> file exists. A Lake build of a project lev has never seen is not protected, so read the list before you apply it, especially when the cache is the toolchain's default one that every project on the machine shares. The caches of <code>lev check</code> are protected by use alone; a removed exporter, reference or verdict is rebuilt by the next check.</p>
         </section>
 
-        <section id="locks"><h2>Locks</h2>
+        <section id="locks"><h2>Coordinating concurrent operations</h2>
+          <p>A cleanup should not remove inputs while a lev operation is using them. The lock rules below describe the coordination provided by lev, rather than a general guarantee about arbitrary processes accessing the filesystem.</p>
           <p><code>lev inspect build</code> and <code>lev check</code> hold a shared lock on the Lake cache they build into, and <code>lev check</code> holds a shared lock on its own caches. <code>lev cache gc</code> takes those locks exclusively before it reads the registry and any trace, and reads the registry again when it names a Lake cache it has not locked yet, so it waits for running builds and checks, sees the projects they registered, and they wait for it. Processes that do not take the locks, such as a plain <code>lake build</code>, are not excluded.</p>
         </section>
         <nav class="page-nav" aria-label="Previous and next pages"><a href="checking.html"><small>Previous</small><strong>Checking</strong></a><a href="reference.html"><small>Next</small><strong>Command reference</strong></a></nav>
-      </article><nav class="on-this-page" aria-label="On this page"><p>On this page</p><a href="#keeps">What lev keeps</a><a href="#status">lev cache status</a><a href="#gc">lev cache gc</a><a href="#protection">What protects an entry</a><a href="#locks">Locks</a></nav></div></main>
+      </article><nav class="on-this-page" aria-label="On this page"><p>On this page</p><a href="#keeps">What is stored and why</a><a href="#status">Inspecting cache usage</a><a href="#gc">Planning a cleanup</a><a href="#protection">Which entries are retained?</a><a href="#locks">Coordinating concurrent operations</a></nav></div></main>
     </div>
   </body>
 </html>
