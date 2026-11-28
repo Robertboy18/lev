@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Build Lean projects on Slurm CPU nodes, inspect rebuilds, reuse external kernel checks, and manage artifact caches.">
-    <title>lev documentation</title>
+    <meta name="description" content="Infrastructure for large Lean 4 developments: distributed builds, incremental external checking and artifact management.">
+    <title>lev — Scaling formal verification in Lean</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="styles.css">
     <script defer src="vendor/highlight.min.js"></script>
@@ -26,52 +26,87 @@
         <div class="nav-group"><p class="nav-group-title">Reference</p><a href="reference.html" data-page-link="reference">Command reference</a><a href="https://github.com/Robertboy18/lev/blob/main/.agents/skills/lev/SKILL.md">Agent skill</a></div>
       </nav></div></aside>
       <main id="main-content"><div class="article-shell"><article class="article">
-        <header class="page-header">
-          <h1>Build and check Lean projects at scale</h1>
-          <p class="lead">Use Lakefleet to build one checkout across Slurm CPU nodes. When a proof changes, lev can show what rebuilt and reuse kernel verdicts for the slices that stayed the same.</p>
-          <div class="overview-links"><a href="lakefleet.html">Run a distributed build →</a><a href="checking.html">Check a development →</a></div>
-        </header>
-        <section id="why"><h2>From a cluster build to a checked result</h2>
-          <div class="command-block"><div class="command-label">In a Slurm batch allocation</div><pre><code>lev lakefleet build
+        <header class="overview-hero">
+  <p class="eyebrow">lev / Infrastructure for Lean 4</p>
+  <h1>Scaling formal verification in Lean</h1>
+  <p class="lead">Build a single Lean development across a CPU cluster, understand what changes between builds, and reuse kernel checks when the underlying declarations have not changed.</p>
+  <div class="overview-links"><a href="getting-started.html">Get started →</a><a href="lakefleet.html">Distributed builds</a><a href="https://github.com/Robertboy18/lev">Source code</a></div>
+  <div class="hero-install"><code>cargo install --git https://github.com/Robertboy18/lev --locked lev-cli</code></div>
+</header>
+<div class="overview-metrics" aria-label="Selected measurements">
+  <div class="overview-metric"><strong>1.54×</strong><span>Faster cold Batteries build, two nodes vs. one</span><a href="lakefleet.html#measurements">Build experiment</a></div>
+  <div class="overview-metric"><strong>11,136</strong><span>Modules in the Mathlib checking experiment</span><a href="checking.html">Checking experiment</a></div>
+  <div class="overview-metric"><strong>1–7</strong><span>Slices rechecked on typical commits in a historical Mathlib run</span><a href="checking.html">Incremental checking</a></div>
+</div>
+<section id="why">
+  <h2>Why do we need to scale Lean?</h2>
+  <p>Much of the recent excitement around Lean has been about generating proofs. But as we move from proving individual theorems to formalizing entire areas of mathematics, verifying software and numerical algorithms, and building AI systems that repeatedly write and revise formal code, we also have to think about the infrastructure that supports all of this.</p>
+  <p>Consider an agent that proposes a small change to a large library. Before we can use that change, Lean may need to elaborate the affected files, rebuild downstream artifacts, and independently check the resulting declarations. Multiply this by hundreds of candidate changes, or by a project with thousands of modules, and the time spent waiting for feedback becomes a substantial part of the workflow. Faster proof generation alone does not solve this problem.</p>
+  <p>There are two different opportunities here. A large import graph often has many modules that can be built at the same time, even if one machine has run out of CPUs or memory. And a new proof of an unchanged theorem does not necessarily change the information its importers need to check their own proofs. Lev explores both ideas, while continuing to work with ordinary Lake projects.</p>
+  <figure class="system-figure">
+    <svg viewBox="0 0 720 308" role="img" aria-labelledby="arch-title arch-desc">
+      <title id="arch-title">Two levels of scaling in lev</title><desc id="arch-desc">Lake schedules independent compiler actions across three CPU nodes. Ordinary Lake artifacts are then exported to per-module slices for kernel checking, with cached verdicts reused and a linker checking composition.</desc>
+      <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#7891b1" stroke-width="1.2"/></marker></defs>
+      <g fill="none" stroke="#7891b1" stroke-width="1.5" marker-end="url(#arr)">
+        <path d="M360 48 V61 H130 V79"/><path d="M360 48 V79"/><path d="M360 61 H590 V79"/>
+        <path d="M130 125 V140 H360 V158"/><path d="M360 125 V158"/><path d="M590 125 V140 H360"/>
+        <path d="M360 200 V215 H177 V238"/><path d="M360 215 H543 V238"/>
+        <path d="M270 262 H450"/>
+      </g>
+      <g stroke="#c4d1e2" fill="#fff">
+        <rect x="245" y="7" width="230" height="41" rx="6" fill="#e7effa"/>
+        <rect x="33" y="79" width="194" height="46" rx="6"/><rect x="263" y="79" width="194" height="46" rx="6"/><rect x="493" y="79" width="194" height="46" rx="6"/>
+        <rect x="245" y="158" width="230" height="42" rx="6" fill="#e7effa"/>
+        <rect x="84" y="238" width="186" height="48" rx="6"/><rect x="450" y="238" width="186" height="48" rx="6" fill="#e7effa"/>
+      </g>
+      <g font-size="14" font-weight="600" fill="#203f68" text-anchor="middle">
+        <text x="360" y="32">Lake coordinator</text><text x="130" y="98">CPU node 1</text><text x="360" y="98">CPU node 2</text><text x="590" y="98">CPU node 3</text><text x="360" y="184">Ordinary Lake artifacts</text><text x="177" y="258">Module slices</text><text x="543" y="258">Check &amp; compose</text>
+      </g>
+      <g font-size="11" fill="#526174" text-anchor="middle"><text x="130" y="114">compiler workers</text><text x="360" y="114">compiler workers</text><text x="590" y="114">compiler workers</text><text x="177" y="274">external kernel / cache</text><text x="543" y="274">accepted slices + linker</text></g>
+    </svg>
+    <figcaption>Lakefleet distributes ready compilation actions; lev check independently exports and checks module slices. These are separate workflows: the current external checking engine parallelizes locally, not across Slurm nodes.</figcaption>
+  </figure>
+</section>
+<section id="commands">
+  <h2>What you can do with lev</h2>
+  <div class="overview-cards">
+    <a class="overview-card" href="lakefleet.html"><strong>Build across machines →</strong><span>Keep one Lake scheduler and use multiple Slurm CPU nodes to compile independent modules.</span><code>lev lakefleet build</code></a>
+    <a class="overview-card" href="checking.html"><strong>Check what changed →</strong><span>Export module slices, use external kernels, and reuse verdicts for identical checking inputs.</span><code>lev check</code></a>
+    <a class="overview-card" href="inspection.html"><strong>Understand rebuilds →</strong><span>Find out whether a source, import, build option or toolchain change caused a module to rebuild.</span><code>lev inspect build</code></a>
+    <a class="overview-card" href="cache.html"><strong>Manage artifacts →</strong><span>See which cached artifacts registered projects use and preview safe-to-apply cleanup plans.</span><code>lev cache status</code></a>
+  </div>
+  <p>For toolchain and environment diagnostics, run <a href="getting-started.html#doctor"><code>lev doctor</code></a>. The <a href="reference.html">command reference</a> covers the flags and machine-readable outputs.</p>
+</section>
+<section id="measurements">
+  <h2>What changes when we add more compute?</h2>
+  <p>In a paired cold-build experiment on Batteries v4.36.0, we compared stock Lake on four CPUs with Lakefleet on two nodes, each with four CPUs. Both builds used the same checkout, toolchain and shared NFS setup, with the artifact cache disabled.</p>
+  <figure class="scale-chart">
+    <div class="scale-row"><span>Lake · 1 node</span><div class="scale-track"><span style="width:100%"></span></div><strong>102.9 s</strong></div>
+    <div class="scale-row"><span>Lakefleet · 2 nodes</span><div class="scale-track"><span style="width:64.82%"></span></div><strong>66.7 s</strong></div>
+    <figcaption>Wall-clock compilation time, lower is better. The two-node run completed 187 compiler actions; all 1,309 compared compiled Lean, IR and generated C files were byte-identical. A warm fleet run compiled zero modules. One workload, one paired trial; see the <a href="lakefleet.html">full experiment</a>.</figcaption>
+  </figure>
+  <p>In a separate Mathlib experiment, a typical commit rechecked one to seven slices in roughly 19–21 seconds of checking. Export and other overhead are additional, and every run still exports the whole import closure. These results are not a claim of universal speedup. The import graph, memory per compiler, shared filesystem and available parallel work all matter.</p>
+</section>
+<section id="workflow">
+  <h2>From a build to a checked result</h2>
+  <div class="command-block"><div class="command-label">Inside a Slurm CPU allocation</div><pre><code>lev lakefleet build
 lake --no-build build
 lev check --no-build --kernel official --json</code></pre></div>
-          <p>Lakefleet writes ordinary Lake artifacts. The middle command verifies that Lake can use the completed build. The last command runs lev’s external checking workflow and returns a machine-readable verdict.</p>
-        </section>
-
-        <section id="commands">
-          <h2>Commands</h2>
-          <div class="table-wrap"><table><thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead><tbody>
-            <tr><th scope="row"><code>lev lakefleet build</code></th><td>Build Lake targets with persistent compiler workers on the allocated CPU nodes. <a href="lakefleet.html">Lakefleet on Slurm</a></td></tr>
-            <tr><th scope="row"><code>lev inspect build</code></th><td>Runs <code>lake --verbose build</code> once and reports, for every module whose trace changed, the inputs that changed. <a href="inspection.html">Inspection</a></td></tr>
-            <tr><th scope="row"><code>lev check</code></th><td>Exports every module with lev-export, checks one slice per module with the official kernel, <code>leanchecker-paranoid</code> or nanoda, reuses cached verdicts, and checks that the per-module results compose. <a href="checking.html">Checking</a></td></tr>
-            <tr><th scope="row"><code>lev cache status</code>, <code>lev cache gc</code></th><td>Inventory lev's cache, the check caches and the Lake caches of registered projects, and remove unreferenced or unused entries older than an age gate. <a href="cache.html">Cache</a></td></tr>
-            <tr><th scope="row"><code>lev doctor</code></th><td>Reports elan, Lean, Lake, Git, <code>bwrap</code>, the kernels in the toolchain, what <code>lev check</code> has built for it, and where Lake's artifact cache lives. <a href="getting-started.html#doctor">Getting started</a></td></tr>
-          </tbody></table></div>
-        </section>
-
-        <section id="boundaries">
-          <h2>Build and verification boundaries</h2>
-          <ul>
-            <li>Lake resolves package dependencies and records artifact traces. Lakefleet supplies compiler launchers for the project’s own toolchain.</li>
-            <li>Lakefleet uses a private build session below <code>.lake</code>. The cache collector deletes only the entries listed by an applied plan.</li>
-            <li><code>lev check</code> is not a replacement for the trust model of <code>lake check</code>. Its slices are checked by the same kernels, but whether the slices compose is decided by lev's own small linker, not by a proved theorem. <a href="checking.html#limits">Checking</a> says what that means.</li>
-            <li><code>lev inspect build</code> explains the build it ran. Lake overwrites its traces, so an earlier build cannot be explained after the fact.</li>
-          </ul>
-        </section>
-
-        <section id="guides">
-          <h2>Guides</h2>
-          <div class="table-wrap"><table><thead><tr><th scope="col">Page</th><th scope="col">Covers</th></tr></thead><tbody>
-            <tr><th scope="row"><a href="getting-started.html">Getting started</a></th><td>Installing lev and a first run of each command.</td></tr>
-            <tr><th scope="row"><a href="lakefleet.html">Lakefleet on Slurm</a></th><td>Allocation sizing, worker placement, measured timings and recovery.</td></tr>
-            <tr><th scope="row"><a href="inspection.html">Inspection</a></th><td>How <code>lev inspect build</code> reads Lake's traces, and how to read its report.</td></tr>
-            <tr><th scope="row"><a href="checking.html">Checking</a></th><td>Slices, views, the composition check, the kernels, measured numbers on Mathlib, and the limits.</td></tr>
-            <tr><th scope="row"><a href="cache.html">Cache</a></th><td>What lev keeps, what <code>lev cache gc</code> removes, and what protects an entry.</td></tr>
-            <tr><th scope="row"><a href="reference.html">Command reference</a></th><td>Options, exit status, JSON schemas and environment variables.</td></tr>
-          </tbody></table></div>
-        </section>
-        <nav class="page-nav" aria-label="Previous and next pages"><span></span><a href="getting-started.html"><small>Next</small><strong>Getting started</strong></a></nav>
-      </article><nav class="on-this-page" aria-label="On this page"><p>On this page</p><a href="#why">Build and check</a><a href="#commands">Commands</a><a href="#boundaries">Build and verification boundaries</a><a href="#guides">Guides</a></nav></div></main>
+  <p>The first command builds the project using the allocated nodes. The second checks that ordinary Lake considers the artifacts current. The third exports declarations, checks slices and returns a machine-readable verdict. For projects that fit on one machine, you can continue using <code>lake build</code> and use the checking or inspection commands separately.</p>
+</section>
+<section id="boundaries">
+  <h2>What is actually being verified?</h2>
+  <p>We want the infrastructure to make formal verification easier to repeat without making the meaning of a successful check less clear. Lake remains responsible for the build graph and artifact traces. Lakefleet does not change Lean's logic or introduce a new proof system.</p>
+  <p>For external checking, lev hashes the declarations and context in each slice, checks them with the selected kernels, and uses a linker to check that accepted slices compose. An unchanged theorem type may allow its importers to reuse their earlier verdicts, even if its proof changes. A definition or statement change can invalidate more slices.</p>
+  <div class="trust-note"><strong>Trust boundary.</strong> The linker is not formally verified; a lev acceptance is not the same trust guarantee as replaying the full environment with <code>lake check</code>. Verdict caches also require trusted write access. The <a href="checking.html#limits">checking guide</a> explains these assumptions and current limitations.</div>
+</section>
+<section id="guides">
+  <h2>Where to start</h2>
+  <p>If you are new to lev, begin with <a href="getting-started.html">installation and a first run</a>. If you already have a large Lean project and access to Slurm, start with <a href="lakefleet.html">Lakefleet</a>. For repeated verification of proofs produced by humans or agents, see <a href="checking.html">incremental external checking</a>.</p>
+  <p><small>Developed by Robert Joseph George. Open source under the MIT license; see the <a href="https://github.com/Robertboy18/lev">repository</a> for details.</small></p>
+</section>
+<nav class="page-nav" aria-label="Previous and next pages"><span></span><a href="getting-started.html"><small>Next</small><strong>Getting started</strong></a></nav>
+      </article><nav class="on-this-page" aria-label="On this page"><p>On this page</p><a href="#why">Why scale Lean?</a><a href="#commands">Workflows</a><a href="#measurements">Measurements</a><a href="#workflow">Build and check</a><a href="#boundaries">Trust boundaries</a><a href="#guides">Guides</a></nav></div></main>
     </div>
   </body>
 </html>
