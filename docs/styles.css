@@ -1883,3 +1883,20 @@ a:focus-visible,button:focus-visible,input:focus-visible,.system-figure:focus-vi
 .explorer-more {display:grid;place-items:center;border-style:dashed;color:#595f69;}
 .fleet-explorer figcaption {font:13px/1.55 var(--sans);color:var(--muted);margin-top:16px;}
 math[display="block"] {display:block; margin:1.15rem 0; text-align:center; font-size:1.2em; overflow-x:auto;}
+
+/* A single title line, with wrapping only at very narrow widths. */
+.home-heading {margin:8px 0 20px;}
+.wordmark {display:flex; align-items:baseline; flex-wrap:wrap; column-gap:8px; row-gap:2px; margin:0; font-family:var(--serif); font-size:clamp(19px,3.5vw,32px); font-weight:600; line-height:1.25; letter-spacing:-.025em;}
+.wordmark img {align-self:center; flex:none; width:42px;height:42px;}
+.wordmark-name {font-weight:700; letter-spacing:-.05em;}
+.wordmark-divider {margin-left:-8px;}
+.wordmark-subtitle {font-weight:600;}
+@media(max-width:540px){.wordmark {font-size:clamp(15px,4vw,21px);gap:4px;}.wordmark img{width:30px;height:30px;}.wordmark-divider{margin-left:-4px;}}
+/* Static equation typesetting. No CDN or browser MathML dependency. */
+.equation {display:block; text-align:center; margin:1.2rem 0; padding:.2rem .3rem .4rem; color:var(--ink); font: 1.15em/1.45 "STIX Two Math","Cambria Math","Latin Modern Math","Times New Roman",serif; overflow-x:auto; white-space:nowrap;}
+.equation i {font-style:italic;}
+.equation sub {font-size:.72em;line-height:0;vertical-align:-.32em;}
+.math-frac {display:inline-flex; flex-direction:column; align-items:stretch; vertical-align:middle; text-align:center; font-size:.91em; line-height:1.3; margin:0 .16em;}
+.math-frac > span:first-child {border-bottom:1px solid currentColor; padding:0 .24em .11em;}
+.math-frac > span:last-child {padding:.1em .24em 0;}
+.math-paren {display:inline-block; font-size:1.9em; line-height:1; vertical-align:-.16em; font-weight:400;}

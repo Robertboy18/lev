@@ -18,7 +18,7 @@
     <div class="docs-shell">
       
       <main id="main-content"><div class="article-shell"><article class="article">
-        <header class="home-heading"><div class="wordmark"><img src="favicon.svg" alt="" width="66" height="66"><div><h1>lev</h1><p>Distributed builds and verification for Lean</p></div></div><p class="lead">Infrastructure for building and independently checking large Lean developments, from a laptop to a CPU cluster.</p><p class="home-links"><a href="https://github.com/Robertboy18/lev">GitHub</a> · <a href="getting-started.html">Installation</a> · <a href="lakefleet.html">Lakefleet</a></p></header>
+        <header class="home-heading"><h1 class="wordmark"><img src="favicon.svg" alt="" width="44" height="44"><span class="wordmark-name">lev</span><span class="wordmark-divider" aria-hidden="true">:</span><span class="wordmark-subtitle">Distributed builds and verification for Lean</span></h1></header>
 <section id="why"><h2>Why lev?</h2>
 <p>A lot of the recent progress in AI for mathematics has been about finding proofs. As we start using AI to formalize larger parts of mathematics and verify more of our software, there is another question that I think deserves more attention: how do we make the process of building and checking these formal developments scale?</p>
 <p>Lean does considerably more than verify a final proof term. It elaborates definitions, runs tactics, resolves type class instances and produces compiled artifacts that other modules can import. An agent that proposes hundreds of edits to a library needs feedback on each one. If obtaining that feedback takes minutes, faster generation alone will not solve the problem.</p>

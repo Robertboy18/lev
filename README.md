@@ -1,8 +1,4 @@
-# lev
-
-<img src="docs/favicon.svg" width="64" alt="lev dependency graph mark">
-
-**Distributed builds and verification for Lean.**
+<h1><img src="docs/favicon.svg" width="30" height="30" alt=""> lev: Distributed builds and verification for Lean</h1>
 
 [Documentation](https://robertboy18.github.io/lev/) · [Distributed builds](https://robertboy18.github.io/lev/lakefleet.html) · [Incremental checking](https://robertboy18.github.io/lev/checking.html) · [Command reference](https://robertboy18.github.io/lev/reference.html)
 
