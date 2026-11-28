@@ -18,24 +18,13 @@
     <div class="docs-shell">
       
       <main id="main-content"><div class="article-shell"><article class="article">
-        <header class="overview-hero">
-  <p class="eyebrow">lev / Infrastructure for Lean 4</p>
-  <h1>Scaling formal verification in Lean</h1>
-  <p class="lead">Build a single Lean development across a CPU cluster, understand what changes between builds, and reuse kernel checks when the underlying declarations have not changed.</p>
-  <div class="overview-links"><a href="getting-started.html">Get started →</a><a href="lakefleet.html">Distributed builds</a><a href="https://github.com/Robertboy18/lev">Source code</a></div>
-  <div class="hero-install"><code>cargo install --git https://github.com/Robertboy18/lev --locked lev-cli</code></div>
-</header>
-<div class="overview-metrics" aria-label="Selected measurements">
-  <div class="overview-metric"><strong>1.54×</strong><span>Faster cold Batteries build, two nodes vs. one</span><a href="lakefleet.html#measurements">Build experiment</a></div>
-  <div class="overview-metric"><strong>11,136</strong><span>Modules in the Mathlib checking experiment</span><a href="checking.html">Checking experiment</a></div>
-  <div class="overview-metric"><strong>1–7</strong><span>Slices rechecked on typical commits in a historical Mathlib run</span><a href="checking.html">Incremental checking</a></div>
-</div>
-<section id="why">
-  <h2>Why do we need to scale Lean?</h2>
-  <p>Much of the recent excitement around Lean has been about generating proofs. But as we move from proving individual theorems to formalizing entire areas of mathematics, verifying software and numerical algorithms, and building AI systems that repeatedly write and revise formal code, we also have to think about the infrastructure that supports all of this.</p>
-  <p>Consider an agent that proposes a small change to a large library. Before we can use that change, Lean may need to elaborate the affected files, rebuild downstream artifacts, and independently check the resulting declarations. Multiply this by hundreds of candidate changes, or by a project with thousands of modules, and the time spent waiting for feedback becomes a substantial part of the workflow. Faster proof generation alone does not solve this problem.</p>
-  <p>There are two different opportunities here. A large import graph often has many modules that can be built at the same time, even if one machine has run out of CPUs or memory. And a new proof of an unchanged theorem does not necessarily change the information its importers need to check their own proofs. Lev explores both ideas, while continuing to work with ordinary Lake projects.</p>
-  <figure class="system-figure">
+        <header class="home-heading"><div class="wordmark"><img src="favicon.svg" alt="" width="66" height="66"><div><h1>lev</h1><p>Distributed builds and verification for Lean</p></div></div><p class="lead">Infrastructure for building and independently checking large Lean developments, from a laptop to a CPU cluster.</p><p class="home-links"><a href="https://github.com/Robertboy18/lev">GitHub</a> · <a href="getting-started.html">Installation</a> · <a href="lakefleet.html">Lakefleet</a></p></header>
+<section id="why"><h2>Why lev?</h2>
+<p>A lot of the recent progress in AI for mathematics has been about finding proofs. As we start using AI to formalize larger parts of mathematics and verify more of our software, there is another question that I think deserves more attention: how do we make the process of building and checking these formal developments scale?</p>
+<p>Lean does considerably more than verify a final proof term. It elaborates definitions, runs tactics, resolves type class instances and produces compiled artifacts that other modules can import. An agent that proposes hundreds of edits to a library needs feedback on each one. If obtaining that feedback takes minutes, faster generation alone will not solve the problem.</p>
+<p>Lev was inspired by <a href="https://docs.astral.sh/uv/">uv</a>, the fast, unified package and project manager for Python. I wanted a similarly convenient experience for working with large Lean projects: building, diagnosing rebuilds, checking proofs and managing caches from one place. Lev works alongside Lake; it does not replace its package manager or dependency graph.</p>
+<p>There are two opportunities here: exploit parallelism in the dependency graph by building across machines, and avoid repeating independent kernel checks whose inputs have not changed. These are distinct problems, but both matter for the feedback loop in large formalizations.</p>
+<figure class="system-figure">
     <svg viewBox="0 0 720 308" role="img" aria-labelledby="arch-title arch-desc">
       <title id="arch-title">Two levels of scaling in lev</title><desc id="arch-desc">Lake schedules independent compiler actions across three CPU nodes. Ordinary Lake artifacts are then exported to per-module slices for kernel checking, with cached verdicts reused and a linker checking composition.</desc>
       <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#7891b1" stroke-width="1.2"/></marker></defs>
@@ -56,47 +45,48 @@
       </g>
       <g font-size="11" fill="#526174" text-anchor="middle"><text x="130" y="114">compiler workers</text><text x="360" y="114">compiler workers</text><text x="590" y="114">compiler workers</text><text x="177" y="274">external kernel / cache</text><text x="543" y="274">accepted slices + linker</text></g>
     </svg>
-    <figcaption>Lakefleet distributes ready compilation actions; lev check independently exports and checks module slices. These are separate workflows: the current external checking engine parallelizes locally, not across Slurm nodes.</figcaption>
-  </figure>
-</section>
-<section id="commands">
-  <h2>What you can do with lev</h2>
-  <div class="overview-cards">
-    <a class="overview-card" href="lakefleet.html"><strong>Build across machines →</strong><span>Keep one Lake scheduler and use multiple Slurm CPU nodes to compile independent modules.</span><code>lev lakefleet build</code></a>
-    <a class="overview-card" href="checking.html"><strong>Check what changed →</strong><span>Export module slices, use external kernels, and reuse verdicts for identical checking inputs.</span><code>lev check</code></a>
-    <a class="overview-card" href="inspection.html"><strong>Understand rebuilds →</strong><span>Find out whether a source, import, build option or toolchain change caused a module to rebuild.</span><code>lev inspect build</code></a>
-    <a class="overview-card" href="cache.html"><strong>Manage artifacts →</strong><span>See which cached artifacts registered projects use and preview safe-to-apply cleanup plans.</span><code>lev cache status</code></a>
-  </div>
-  <p>For toolchain and environment diagnostics, run <a href="getting-started.html#doctor"><code>lev doctor</code></a>. The <a href="reference.html">command reference</a> covers the flags and machine-readable outputs.</p>
-</section>
-<section id="measurements">
-  <h2>What changes when we add more compute?</h2>
-  <p>In a paired cold-build experiment on Batteries v4.36.0, we compared stock Lake on four CPUs with Lakefleet on two nodes, each with four CPUs. Both builds used the same checkout, toolchain and shared NFS setup, with the artifact cache disabled.</p>
-  <figure class="scale-chart">
-    <div class="scale-row"><span>Lake · 1 node</span><div class="scale-track"><span style="width:100%"></span></div><strong>102.9 s</strong></div>
-    <div class="scale-row"><span>Lakefleet · 2 nodes</span><div class="scale-track"><span style="width:64.82%"></span></div><strong>66.7 s</strong></div>
-    <figcaption>Wall-clock compilation time, lower is better. The two-node run completed 187 compiler actions; all 1,309 compared compiled Lean, IR and generated C files were byte-identical. A warm fleet run compiled zero modules. One workload, one paired trial; see the <a href="lakefleet.html">full experiment</a>.</figcaption>
-  </figure>
-  <p>In a separate Mathlib experiment, a typical commit rechecked one to seven slices in roughly 19–21 seconds of checking. Export and other overhead are additional, and every run still exports the whole import closure. These results are not a claim of universal speedup. The import graph, memory per compiler, shared filesystem and available parallel work all matter.</p>
-</section>
-<section id="workflow">
-  <h2>From a build to a checked result</h2>
-  <div class="command-block"><div class="command-label">Inside a Slurm CPU allocation</div><pre><code>lev lakefleet build
-lake --no-build build
-lev check --no-build --kernel official --json</code></pre></div>
-  <p>The first command builds the project using the allocated nodes. The second checks that ordinary Lake considers the artifacts current. The third exports declarations, checks slices and returns a machine-readable verdict. For projects that fit on one machine, you can continue using <code>lake build</code> and use the checking or inspection commands separately.</p>
-</section>
-<section id="boundaries">
-  <h2>What is actually being verified?</h2>
-  <p>We want the infrastructure to make formal verification easier to repeat without making the meaning of a successful check less clear. Lake remains responsible for the build graph and artifact traces. Lakefleet does not change Lean's logic or introduce a new proof system.</p>
-  <p>For external checking, lev hashes the declarations and context in each slice, checks them with the selected kernels, and uses a linker to check that accepted slices compose. An unchanged theorem type may allow its importers to reuse their earlier verdicts, even if its proof changes. A definition or statement change can invalidate more slices.</p>
-  <div class="trust-note"><strong>Trust boundary.</strong> The linker is not formally verified; a lev acceptance is not the same trust guarantee as replaying the full environment with <code>lake check</code>. Verdict caches also require trusted write access. The <a href="checking.html#limits">checking guide</a> explains these assumptions and current limitations.</div>
-</section>
-<section id="guides">
-  <h2>Where to start</h2>
-  <p>If you are new to lev, begin with <a href="getting-started.html">installation and a first run</a>. If you already have a large Lean project and access to Slurm, start with <a href="lakefleet.html">Lakefleet</a>. For repeated verification of proofs produced by humans or agents, see <a href="checking.html">incremental external checking</a>.</p>
-  <p><small>Developed by Robert Joseph George. Open source under the MIT license; see the <a href="https://github.com/Robertboy18/lev">repository</a> for details.</small></p>
-</section>
+    <figcaption><strong>Figure 1.</strong> Lakefleet distributes ready compilation actions; lev check independently exports and checks module slices. These are separate workflows: the current external checking engine parallelizes locally, not across Slurm nodes.</figcaption>
+  </figure></section>
+<section id="example"><h2>What happens when a proof changes?</h2>
+<p>Consider a Lake library called <code>Demo</code>. Module A proves a statement about natural numbers, and module B uses that statement. This is deliberately small; the same dependency pattern occurs throughout large libraries.</p>
+<div class="command-block lean-block"><div class="command-label">Demo/A.lean</div><pre><code class="language-lean">namespace Demo
+
+theorem add_swap (a b : Nat) : a + b = b + a := by
+  exact Nat.add_comm a b
+
+end Demo</code></pre></div>
+<div class="command-block lean-block"><div class="command-label">Demo/B.lean</div><pre><code class="language-lean">import Demo.A
+
+namespace Demo
+
+theorem swap_zero (n : Nat) : n + 0 = 0 + n := by
+  exact add_swap n 0
+
+end Demo</code></pre></div>
+<p>Suppose we replace the proof of <code>add_swap</code> with the following one, leaving its type unchanged.</p>
+<div class="command-block lean-block"><div class="command-label">Alternative proof in Demo/A.lean</div><pre><code class="language-lean">theorem add_swap (a b : Nat) : a + b = b + a := by
+  rw [Nat.add_comm a b]</code></pre></div>
+<p>Lake may rebuild an importer if its build inputs change. But independent kernel replay is a different question. In a checking view where B sees the imported theorem only through its type, its checking input can remain identical. Lev can reuse the earlier verdict while checking the new proof in A. If the theorem's type changes, or B needs a definition or proof body that changed, its verdict may no longer be reusable.</p>
+<div class="command-block"><div class="command-label">From the project root (with both modules imported by the library target)</div><pre><code class="language-bash">lake build
+lev check --no-build --kernel official
+# Edit the proof in Demo/A.lean, then:
+lev inspect build
+lev check --no-build --kernel official</code></pre></div>
+<p>The inspection command tells us which modules Lake rebuilt and why. The checking command reports which slices were checked and which verdicts were reused. Neither requires a distributed allocation. Exact slice counts depend on the toolchain and checking view.</p></section>
+<section id="commands"><h2>Building across machines</h2>
+<p>Lake already manages the dependencies between modules. Lakefleet lets the same Lake process delegate ready <code>lean</code> and <code>leanir</code> actions to persistent workers on CPU nodes allocated by Slurm. The workers use the project's pinned toolchain and write ordinary Lake artifacts into a shared workspace. Native compilation and linking remain on the coordinator.</p>
+<p>Consider three modules that all import the same base module but do not import each other. After the base module is ready, all three can compile concurrently. As a library grows, there may be many more independent modules than one machine has CPU or memory capacity to process at once. This is the workload for which distributing a single build is useful.</p>
+<div class="command-block"><div class="command-label">Inside a Slurm CPU allocation</div><pre><code class="language-bash">lev lakefleet build --jobs-per-node 4 --threads-per-job 2
+lake --no-build build</code></pre></div>
+<p>The second command asks ordinary Lake whether the resulting artifacts are current. It does not replay proof terms independently. Any lab with a compatible Slurm CPU cluster, shared workspace, matching toolchains and node-to-node connectivity can try Lakefleet without changing its Lean package configuration. See <a href="lakefleet.html">distributed builds</a> for a complete submission example and prerequisites.</p></section>
+<section id="measurements"><h2>Initial experiments</h2>
+<p>We tested Lakefleet on Batteries v4.36.0, comparing a cold build on four CPUs with one on two nodes with four CPUs each. Both runs used the same checkout and toolchain on shared NFS with the artifact cache disabled.</p>
+<div class="table-wrap"><table><thead><tr><th>Configuration</th><th>Wall time</th><th>Allocated CPUs</th></tr></thead><tbody><tr><td>Stock Lake, one node</td><td>102.9 s</td><td>4</td></tr><tr><td>Lakefleet, two nodes</td><td>66.7 s</td><td>8</td></tr></tbody></table></div>
+<p>All 1,309 compared Lean, IR and generated C files were byte-identical. Ordinary Lake considered all 376 build jobs current, and a warm fleet build launched zero compiler actions. The wall-clock speedup in this experiment was 1.54×, with twice the allocated CPUs. This is one paired trial, not a general scaling law.</p>
+<p>For independent checking, we ran lev over 20 historical Mathlib commits covering 11,136 modules. Typical changes required one to seven slices to be rechecked, with roughly 19–21 seconds of checking time. Export and other overhead are additional. The <a href="checking.html#numbers">checking experiment</a> includes the cold baseline and end-to-end costs.</p></section>
+<section id="workflow"><h2>Using lev</h2><dl class="guide-list"><dt><a href="getting-started.html">Getting started</a></dt><dd>Install lev and run your first local build, inspection and external check.</dd><dt><a href="lakefleet.html">Distributed builds</a></dt><dd>Run one Lake build across a Slurm allocation, with examples of scheduling and allocation sizing.</dd><dt><a href="checking.html">External verification</a></dt><dd>Understand module slices, content-addressed kernel verdicts and their composition conditions.</dd><dt><a href="inspection.html">Inspect a rebuild</a></dt><dd>Trace an unexpectedly large rebuild to the changed source, import, option or toolchain.</dd><dt><a href="cache.html">Manage caches</a></dt><dd>Understand which artifacts and verification results can be reused, and preview a cleanup plan.</dd><dt><a href="reference.html">Command reference</a></dt><dd>Options, exit codes and machine-readable interfaces for CI and agents.</dd></dl></section>
+<section id="boundaries"><h2>What does a successful check mean?</h2><p>Lakefleet distributes compilation, not external kernel checking. Lev's external checker currently runs locally with parallel jobs. Accepted slices must satisfy a composition check: assumptions must correspond to appropriate accepted declarations elsewhere in the development, and copies of imported declarations must agree.</p><p>At present the composition argument is implemented by a linker, not proved in Lean. The exporter and trusted verdict cache also form part of the trust boundary. Lev's result is not a substitute for the trust guarantee of full-environment <code>lake check</code> or for validating that a formal statement expresses the intended claim.</p></section>
+<section id="guides"><h2>Getting involved</h2><p>I am interested in making the entire cycle of formalization — generating, elaborating, checking and revising code — practical at much larger scales. There is plenty of work left, especially around distributed checking, incremental exports and a formally verified composition theorem. These are research directions, not features already implemented by lev.</p><p>Contributions and discussions are welcome. Lev is developed by Robert Joseph George and is open source under the MIT license.</p></section>
 <nav class="page-nav" aria-label="Previous and next pages"><span></span><a href="getting-started.html"><small>Next</small><strong>Getting started</strong></a></nav>
       </article></div></main><footer class="site-footer">lev · Distributed builds and verification for Lean · <a href="https://github.com/Robertboy18/lev">Source code</a> · <a href="https://lean-lang.org/">Lean 4</a></footer>
     </div>
