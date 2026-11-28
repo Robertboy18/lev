@@ -26,46 +26,52 @@
         <div class="nav-group"><p class="nav-group-title">Reference</p><a href="reference.html" data-page-link="reference">Command reference</a><a href="https://github.com/Robertboy18/lev/blob/main/.agents/skills/lev/SKILL.md">Agent skill</a></div>
       </nav></div></aside>
       <main id="main-content"><div class="article-shell"><article class="article">
-        <header class="page-header"><p class="eyebrow">Start</p><h1>Getting started</h1><p class="lead">Install lev, check the machine, then choose a local or Slurm workflow for a Lake project you already build.</p></header>
+        <header class="page-header"><p class="eyebrow">Start</p><h1>Getting started with lev</h1><p class="lead">You do not need a new project format or a cluster to use lev. Begin with a Lean project that already builds with Lake, then choose the parts of lev that are useful for your workflow.</p></header>
 
-        <section id="install"><h2>Install</h2>
+        <section id="install"><h2>Installation</h2>
+          <p>Lev is a Rust command-line program that works alongside the Lean toolchain pinned by your project. Installing it does not require replacing Lake or migrating your sources.</p>
           <div class="command-block"><div class="command-label">Terminal</div><pre><code>cargo install --git https://github.com/Robertboy18/lev --locked lev-cli
 lev --version
 lev --help</code></pre></div>
           <p>The Cargo package is <code>lev-cli</code> and the executable is <code>lev</code>. Install <a href="https://rustup.rs/">Rust</a> first if <code>cargo</code> is missing. lev runs Lean and Lake through <a href="https://github.com/leanprover/elan">elan</a>, so elan has to be on <code>PATH</code>. <code>lev check</code> also needs <code>bwrap</code> (bubblewrap) on Linux unless you pass <code>--no-sandbox</code>.</p>
         </section>
 
-        <section id="doctor"><h2>Check the machine</h2>
+        <section id="doctor"><h2>Checking your environment</h2>
+          <p>It is worth checking the environment before running expensive builds. A mismatched toolchain or a cache on a different filesystem can otherwise make it difficult to interpret the results of an experiment.</p>
           <div class="command-block"><div class="command-label">In the project</div><pre><code>lev doctor
 lev doctor --json</code></pre></div>
           <p><code>lev doctor</code> finds the nearest directory with a <code>lean-toolchain</code> file and reports elan, Lean and Lake for that toolchain, Git, <code>bwrap</code>, the kernel binaries the toolchain ships (<code>leanchecker</code>, <code>leanchecker-paranoid</code>, <code>lean4lean</code>, <code>nanoda_bin</code>), whether <code>lev check</code> has built its exporter and reference for the toolchain yet, where Lake's artifact cache lives, and lev's cache directory. Problems come last. It always exits 0.</p>
           <p>Lake hard-links cached artifacts only within one filesystem and silently copies them otherwise. When the Lake cache sits on another filesystem than the project, doctor says so; point <code>LAKE_CACHE_DIR</code> at the project's filesystem to share artifacts again.</p>
         </section>
 
-        <section id="fleet"><h2>Use a CPU allocation</h2>
+        <section id="fleet"><h2>Building on a CPU cluster</h2>
+          <p>If a local build is constrained by CPU capacity or the memory needed for concurrent compiler processes, Lakefleet can use a Slurm allocation. The scheduler still operates on the same Lake dependency graph.</p>
           <p>Install the project’s pinned toolchain on shared storage. From the project root, submit a batch job that runs <code>lev lakefleet build</code>. The <a href="lakefleet.html#allocation">allocation worksheet</a> generates a batch script for your node and CPU counts.</p>
         </section>
-        <section id="rebuild"><h2>Explain a rebuild</h2>
+        <section id="rebuild"><h2>Understanding the effect of an edit</h2>
+          <p>Try this after changing one file. The report connects changed module traces to the inputs that changed, which can help explain feedback latency in both human and agent workflows.</p>
           <div class="command-block"><div class="command-label">In the project</div><pre><code>lev inspect build
 lev inspect build --why Mathlib.Order.Basic -- Mathlib</code></pre></div>
           <p>lev reads every module trace, runs <code>lake --verbose build</code> with Lake's output passing through on stderr, reads the traces again and prints which modules changed and why. Arguments after <code>--</code> go to <code>lake build</code>, and the exit status is Lake's. <a href="inspection.html">Inspection</a> explains the report.</p>
         </section>
 
-        <section id="check"><h2>Check a project</h2>
+        <section id="check"><h2>Running an external kernel check</h2>
+          <p>For repeated verification, we would like to keep the results of checks whose inputs are unchanged. The following commands show the default kernel, a multi-kernel configuration, and machine-readable output.</p>
           <div class="command-block"><div class="command-label">In the project</div><pre><code>lev check
 lev check --kernel official --kernel nanoda --jobs 8
 lev check --no-build --json</code></pre></div>
           <p>The first <code>lev check</code> with a toolchain builds lev-export with that toolchain (a few seconds) and exports the toolchain's own <code>Init</code> as the reference (a few seconds more). Both are cached. Every run then builds the project with <code>lake build</code>, exports all modules, and checks one slice per module, reusing every verdict whose slice did not change. It exits 0 when the development is accepted, 1 when it is rejected, and 2 when it could not be checked, including when a kernel run timed out. <a href="checking.html">Checking</a> covers what a slice is and what an accept means.</p>
         </section>
 
-        <section id="cache"><h2>Look at the caches</h2>
+        <section id="cache"><h2>Inspecting stored artifacts</h2>
+          <p>Once you have run a few builds or checks, inspect the caches. Start with a preview rather than immediately deleting entries.</p>
           <div class="command-block"><div class="command-label">Anywhere</div><pre><code>lev cache status
 lev cache gc
 lev cache gc --lake --max-age-days 7 --apply</code></pre></div>
           <p><code>lev inspect build</code> and <code>lev check</code> register their project. <code>lev cache status</code> inventories lev's cache, the check caches and the Lake caches registered projects used. <code>lev cache gc</code> lists what it would remove and deletes nothing without <code>--apply</code>. It touches Lake's caches only with <code>--lake</code>. <a href="cache.html">Cache</a> says what protects an entry.</p>
         </section>
         <nav class="page-nav" aria-label="Previous and next pages"><a href="index.html"><small>Previous</small><strong>Overview</strong></a><a href="inspection.html"><small>Next</small><strong>Inspection</strong></a></nav>
-      </article><nav class="on-this-page" aria-label="On this page"><p>On this page</p><a href="#install">Install</a><a href="#doctor">Check the machine</a><a href="#fleet">CPU allocation</a><a href="#rebuild">Explain a rebuild</a><a href="#check">Check a project</a><a href="#cache">Look at the caches</a></nav></div></main>
+      </article><nav class="on-this-page" aria-label="On this page"><p>On this page</p><a href="#install">Installation</a><a href="#doctor">Checking your environment</a><a href="#fleet">Building on a CPU cluster</a><a href="#rebuild">Understanding the effect of an edit</a><a href="#check">Running an external kernel check</a><a href="#cache">Inspecting stored artifacts</a></nav></div></main>
     </div>
   </body>
 </html>
