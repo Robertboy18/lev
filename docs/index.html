@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Infrastructure for large Lean 4 developments: distributed builds, incremental external checking and artifact management.">
-    <title>lev — Scaling formal verification in Lean</title>
+    <title>lev, Scaling formal verification in Lean</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="styles.css">
     <script defer src="vendor/highlight.min.js"></script>
@@ -51,7 +51,9 @@
 <p>Consider a Lake library called <code>Demo</code>. Module A proves a statement about natural numbers, and module B uses that statement. This is deliberately small; the same dependency pattern occurs throughout large libraries. To try it, create a standard project with <code>lake new Demo</code> (or use an existing library and adapt the module names), add the two files below, and import <code>Demo.B</code> from the root module <code>Demo.lean</code>.</p>
 <div class="command-block lean-block"><div class="command-label">Demo/A.lean</div><pre><code class="language-lean">namespace Demo
 
+-- Both proofs establish the same statement.
 theorem add_swap (a b : Nat) : a + b = b + a := by
+  -- Use the existing commutativity theorem.
   exact Nat.add_comm a b
 
 end Demo</code></pre></div>
@@ -59,12 +61,15 @@ end Demo</code></pre></div>
 
 namespace Demo
 
+-- Reuse the theorem from module A without proving it again.
 theorem swap_zero (n : Nat) : n + 0 = 0 + n := by
   exact add_swap n 0
 
 end Demo</code></pre></div>
 <p>Suppose we replace the proof of <code>add_swap</code> with the following one, leaving its type unchanged.</p>
-<div class="command-block lean-block"><div class="command-label">Alternative proof in Demo/A.lean</div><pre><code class="language-lean">theorem add_swap (a b : Nat) : a + b = b + a := by
+<div class="command-block lean-block"><div class="command-label">Alternative proof in Demo/A.lean</div><pre><code class="language-lean">-- Both proofs establish the same statement.
+theorem add_swap (a b : Nat) : a + b = b + a := by
+  -- Rewrite the goal using commutativity instead.
   rw [Nat.add_comm a b]</code></pre></div>
 <p>Lake may rebuild an importer if its build inputs change. But independent kernel replay is a different question. In a checking view where B sees the imported theorem only through its type, its checking input can remain identical. Lev can reuse the earlier verdict while checking the new proof in A. If the theorem's type changes, or B needs a definition or proof body that changed, its verdict may no longer be reusable.</p>
 <div class="command-block"><div class="command-label">From the project root (with both modules imported by the library target)</div><pre><code class="language-bash">lake build
@@ -75,7 +80,7 @@ lev check --no-build --kernel official</code></pre></div>
 <p>The inspection command tells us which modules Lake rebuilt and why. The checking command reports which slices were checked and which verdicts were reused. Neither requires a distributed allocation. Exact slice counts depend on the toolchain and checking view.</p></section>
 <section id="commands"><h2>Building across machines</h2>
 <p>Lake already manages the dependencies between modules. Lakefleet lets the same Lake process delegate ready <code>lean</code> and <code>leanir</code> actions to persistent workers on CPU nodes allocated by Slurm. The workers use the project's pinned toolchain and write ordinary Lake artifacts into a shared workspace. Native compilation and linking remain on the coordinator.</p>
-<p>Consider three modules that all import the same base module but do not import each other. After the base module is ready, all three can compile concurrently. As a library grows, there may be many more independent modules than one machine has CPU or memory capacity to process at once. This is the workload for which distributing a single build is useful.</p>
+<p>Consider three modules that all import the same base module but do not import each other. After the base module is ready, all three can compile concurrently. As a library grows, there may be many more independent modules than one machine has CPU or memory capacity to process at once. This is the workload for which distributing a single build is useful. Our longer term goal is to make it practical to use entire CPU allocations for formalization, whether a lab has a handful of nodes or a much larger HPC system. The available parallelism, shared storage and coordinator throughput determine how far a particular project can scale. We have tested up to four nodes in the experiments reported here; larger configurations remain to be evaluated.</p>
 <div class="command-block"><div class="command-label">Inside a Slurm CPU allocation</div><pre><code class="language-bash">lev lakefleet build --jobs-per-node 4 --threads-per-job 2
 lake --no-build build</code></pre></div>
 <p>The second command asks ordinary Lake whether the resulting artifacts are current. It does not replay proof terms independently. Any lab with a compatible Slurm CPU cluster, shared workspace, matching toolchains and node-to-node connectivity can try Lakefleet without changing its Lean package configuration. See <a href="lakefleet.html">distributed builds</a> for a complete submission example and prerequisites.</p></section>
@@ -86,7 +91,7 @@ lake --no-build build</code></pre></div>
 <p>For independent checking, we ran lev over 20 historical Mathlib commits covering 11,136 modules. Typical changes required one to seven slices to be rechecked, with roughly 19–21 seconds of checking time. Export and other overhead are additional. The <a href="checking.html#numbers">checking experiment</a> includes the cold baseline and end-to-end costs.</p></section>
 <section id="workflow"><h2>Using lev</h2><dl class="guide-list"><dt><a href="getting-started.html">Getting started</a></dt><dd>Install lev and run your first local build, inspection and external check.</dd><dt><a href="lakefleet.html">Distributed builds</a></dt><dd>Run one Lake build across a Slurm allocation, with examples of scheduling and allocation sizing.</dd><dt><a href="checking.html">External verification</a></dt><dd>Understand module slices, content-addressed kernel verdicts and their composition conditions.</dd><dt><a href="inspection.html">Inspect a rebuild</a></dt><dd>Trace an unexpectedly large rebuild to the changed source, import, option or toolchain.</dd><dt><a href="cache.html">Manage caches</a></dt><dd>Understand which artifacts and verification results can be reused, and preview a cleanup plan.</dd><dt><a href="reference.html">Command reference</a></dt><dd>Options, exit codes and machine-readable interfaces for CI and agents.</dd></dl></section>
 <section id="boundaries"><h2>What does a successful check mean?</h2><p>Lakefleet distributes compilation, not external kernel checking. Lev's external checker currently runs locally with parallel jobs. Accepted slices must satisfy a composition check: assumptions must correspond to appropriate accepted declarations elsewhere in the development, and copies of imported declarations must agree.</p><p>At present the composition argument is implemented by a linker, not proved in Lean. The exporter and trusted verdict cache also form part of the trust boundary. Lev's result is not a substitute for the trust guarantee of full-environment <code>lake check</code> or for validating that a formal statement expresses the intended claim.</p></section>
-<section id="guides"><h2>Getting involved</h2><p>I am interested in making the entire cycle of formalization — generating, elaborating, checking and revising code — practical at much larger scales. There is plenty of work left, especially around distributed checking, incremental exports and a formally verified composition theorem. These are research directions, not features already implemented by lev.</p><p>Contributions and discussions are welcome. Lev is developed by Robert Joseph George and is open source under the MIT license.</p></section>
+<section id="guides"><h2>Getting involved</h2><p>I am interested in making the entire cycle of formalization, generating, elaborating, checking and revising code, practical at much larger scales. There is plenty of work left, especially around distributed checking, incremental exports and a formally verified composition theorem. These are research directions, not features already implemented by lev.</p><p>Contributions and discussions are welcome. Lev is developed by Robert Joseph George and is open source under the MIT license.</p></section>
 <nav class="page-nav" aria-label="Previous and next pages"><span></span><a href="getting-started.html"><small>Next</small><strong>Getting started</strong></a></nav>
       </article></div></main><footer class="site-footer">lev · Distributed builds and verification for Lean · <a href="https://github.com/Robertboy18/lev">Source code</a> · <a href="https://lean-lang.org/">Lean 4</a></footer>
     </div>

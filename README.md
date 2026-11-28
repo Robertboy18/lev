@@ -71,6 +71,8 @@ lev lakefleet build --trace -- MyLibrary
 lake --no-build build MyLibrary
 ```
 
+The ambition is to make very large CPU allocations useful for building formal libraries. For example, 32 nodes with eight slots and four threads per slot would request 256 compiler slots and 1,024 CPUs. This is a hypothetical configuration, not a measured result; the reported experiments extend to four nodes.
+
 A wide import graph provides more opportunities for parallelism than a deep sequential chain. In an idealized dependency DAG with total work $W$, critical-path duration $S$ and $P$ identical slots, the makespan satisfies $T_P \geq \max(W/P,S)$. Memory requirements, storage contention, communication and coordinator work also affect scaling. See the [Lakefleet guide](https://robertboy18.github.io/lev/lakefleet.html) for the architecture, an allocation worksheet and recovery details, including `--step-retries 1` and `--action-timeout 600`.
 
 ### Initial experiments
@@ -98,7 +100,9 @@ For example, in module `Demo.A`:
 ```lean
 namespace Demo
 
+-- Both proofs establish the same statement.
 theorem add_swap (a b : Nat) : a + b = b + a := by
+  -- Use the existing commutativity theorem.
   exact Nat.add_comm a b
 
 end Demo
@@ -111,6 +115,7 @@ import Demo.A
 
 namespace Demo
 
+-- Reuse the theorem from module A without proving it again.
 theorem swap_zero (n : Nat) : n + 0 = 0 + n := by
   exact add_swap n 0
 

@@ -48,7 +48,9 @@ lev inspect build --why Mathlib.Order.Basic -- Mathlib</code></pre></div>
           <p>lev reads every module trace, runs <code>lake --verbose build</code> with Lake's output passing through on stderr, reads the traces again and prints which modules changed and why. Arguments after <code>--</code> go to <code>lake build</code>, and the exit status is Lake's. <a href="inspection.html">Inspection</a> explains the report.</p>
         </section>
 
-        <section id="check"><h2>Running an external kernel check</h2><p>For a small test, create a standard Lake library, add a theorem like the following to a module imported by its root, build and check it. Change the proof from <code>exact Nat.add_comm a b</code> to <code>rw [Nat.add_comm a b]</code>, keeping its statement intact, then repeat.</p><div class="command-block lean-block"><div class="command-label">A simple Lean theorem</div><pre><code class="language-lean">theorem add_swap (a b : Nat) : a + b = b + a := by
+        <section id="check"><h2>Running an external kernel check</h2><p>For a small test, create a standard Lake library, add a theorem like the following to a module imported by its root, build and check it. Change the proof from <code>exact Nat.add_comm a b</code> to <code>rw [Nat.add_comm a b]</code>, keeping its statement intact, then repeat.</p><div class="command-block lean-block"><div class="command-label">A simple Lean theorem</div><pre><code class="language-lean">-- Both proofs establish the same statement.
+theorem add_swap (a b : Nat) : a + b = b + a := by
+  -- Use the existing commutativity theorem.
   exact Nat.add_comm a b</code></pre></div><div class="command-block"><div class="command-label">Build and independently check</div><pre><code class="language-bash">lake build
 lev check --no-build --kernel official</code></pre></div><p>The two-module <a href="index.html#example">worked example</a> explains when downstream verdicts can be reused.</p>
           <p>For repeated verification, we would like to keep the results of checks whose inputs are unchanged. The following commands show the default kernel, a multi-kernel configuration, and machine-readable output.</p>

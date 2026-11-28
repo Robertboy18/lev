@@ -172,13 +172,31 @@
   const fields = [...sizing.querySelectorAll("input")];
   const capacity = document.getElementById("fleet-capacity");
   const script = document.getElementById("fleet-script");
+  const preview = document.getElementById("fleet-node-preview");
+  function draw(nodes, jobs, threads) {
+    if (!preview) return;
+    preview.replaceChildren();
+    const shown = Math.min(nodes, 8);
+    for (let i = 0; i < shown; i++) {
+      const node = document.createElement("div"); node.className = "explorer-node";
+      const title = document.createElement("strong"); title.textContent = `Node ${i + 1}`;
+      const desc = document.createElement("span"); desc.textContent = `${jobs} slots · ${jobs * threads} CPUs`;
+      const slots = document.createElement("div"); slots.className = "explorer-slots"; slots.setAttribute("aria-hidden", "true");
+      for (let j = 0; j < Math.min(jobs, 12); j++) slots.append(document.createElement("i"));
+      if (jobs > 12) { const more = document.createElement("small"); more.textContent = `+${jobs - 12}`; slots.append(more); }
+      node.append(title, desc, slots); preview.append(node);
+    }
+    if (nodes > shown) { const more = document.createElement("div"); more.className = "explorer-node explorer-more"; more.textContent = `+${nodes - shown} more nodes`; preview.append(more); }
+  }
   sizing.addEventListener("input", () => {
     if (fields.some(field => !field.value || !field.validity.valid)) {
       capacity.textContent = "Enter a whole number from 1 to 1024 in each field.";
       script.textContent = "";
+      preview?.replaceChildren();
       return;
     }
     const [nodes, jobs, threads] = fields.map(field => field.valueAsNumber);
+    draw(nodes, jobs, threads);
     capacity.textContent = `${nodes * jobs} compiler slots across ${nodes * jobs * threads} allocated CPUs.`;
     script.textContent = [
       "#!/bin/bash", `#SBATCH --nodes=${nodes}`, "#SBATCH --ntasks-per-node=1",
@@ -186,5 +204,6 @@
       `lev lakefleet build --jobs-per-node ${jobs} --threads-per-job ${threads}`,
       "lake --no-build build"
     ].join("\n");
+    window.hljs?.highlightElement && (script.removeAttribute("data-highlighted"), window.hljs.highlightElement(script));
   });
 })();

@@ -32,10 +32,12 @@ lev -q inspect build --json</code></pre></div>
 
         <section id="report"><h2>Reading a rebuild report</h2>
 <h3>Example: follow an import chain</h3><div class="command-block lean-block"><div class="command-label">Demo/A.lean</div><pre><code class="language-lean">namespace Demo
+-- Change this value from 2 to 3 and inspect the rebuild.
 def value : Nat := 2
 end Demo</code></pre></div><div class="command-block lean-block"><div class="command-label">Demo/B.lean</div><pre><code class="language-lean">import Demo.A
 
 namespace Demo
+-- This definition depends on the imported value.
 def doubled : Nat := value + value
 end Demo</code></pre></div><p>After building a library whose root imports B, change <code>value</code> from 2 to 3. The source change begins in A; importers may rebuild as their traces change. Run <code>lev inspect build --why Demo.B -- Demo</code> to see the actual causal chain rather than assuming every module rebuilt.</p>
           <p>Start with the module whose own source or configuration changed, then follow the affected importers. The example below shows a small chain; the same principle applies to a large library.</p>
