@@ -1915,3 +1915,12 @@ body[data-page="overview"] .on-this-page { display: none; }
   .overview-metrics { grid-template-columns: 1fr; }
   .overview-metric + .overview-metric { border-left: 0; border-top: 1px solid var(--line); }
 }
+
+/* Keep architecture labels readable on smaller screens. */
+.system-figure { overflow-x: auto; }
+.system-figure:focus-visible { outline: 2px solid #426fa8; outline-offset: 3px; }
+.scale-row { grid-template-columns: minmax(110px, 1fr) minmax(80px, 2fr) 72px; }
+@media (max-width: 760px) {
+  .system-figure svg { min-width: 570px; }
+  .scale-row { grid-template-columns: minmax(76px, 1fr) minmax(48px, 1.5fr) 61px; }
+}
