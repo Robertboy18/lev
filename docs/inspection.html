@@ -13,18 +13,10 @@
   </head>
   <body data-page="inspection">
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <header class="topbar">
-      <a class="brand" href="index.html" aria-label="lev documentation home"><span class="brand-mark" aria-hidden="true">l</span><span>lev docs</span></a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="docs-nav" data-nav-toggle>Menu</button>
-      <nav class="top-links" aria-label="Related links"><a href="https://github.com/Robertboy18/lev">GitHub</a><a href="https://lean-lang.org/">Lean</a><a href="https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Lake/">Lake</a></nav>
-    </header>
-    <button class="nav-scrim" type="button" aria-label="Close menu" data-nav-close></button>
+    <header class="topbar"><a class="brand" href="index.html" aria-label="lev home"><img src="favicon.svg" alt="" width="31" height="31"><span>lev</span></a><nav class="site-links" aria-label="Main navigation"><a href="index.html" data-page-link="overview">Home</a><a href="getting-started.html" data-page-link="getting-started">Getting started</a><a href="lakefleet.html" data-page-link="lakefleet">Distributed builds</a><a href="checking.html" data-page-link="checking">Verification</a><a href="inspection.html" data-page-link="inspection" aria-current="page">Rebuilds</a><a href="cache.html" data-page-link="cache">Caches</a><a href="reference.html" data-page-link="reference">Reference</a><a href="https://github.com/Robertboy18/lev">GitHub</a></nav></header>
+    
     <div class="docs-shell">
-      <aside class="sidebar" id="docs-nav" aria-label="Documentation navigation"><div class="sidebar-inner"><nav class="section-nav" aria-label="Documentation sections">
-        <div class="nav-group"><p class="nav-group-title">Start</p><a href="index.html" data-page-link="overview">Overview</a><a href="getting-started.html" data-page-link="getting-started">Getting started</a></div>
-        <div class="nav-group"><p class="nav-group-title">Guides</p><a href="lakefleet.html" data-page-link="lakefleet">Lakefleet on Slurm</a><a href="inspection.html" data-page-link="inspection">Inspection</a><a href="checking.html" data-page-link="checking">Checking</a><a href="cache.html" data-page-link="cache">Cache</a></div>
-        <div class="nav-group"><p class="nav-group-title">Reference</p><a href="reference.html" data-page-link="reference">Command reference</a><a href="https://github.com/Robertboy18/lev/blob/main/.agents/skills/lev/SKILL.md">Agent skill</a></div>
-      </nav></div></aside>
+      
       <main id="main-content"><div class="article-shell"><article class="article">
         <header class="page-header"><p class="eyebrow">Guide</p><h1>Understanding what Lean rebuilds</h1><p class="lead">One line of Lean can trigger a surprisingly large rebuild. Sometimes the change propagates through the import graph; sometimes it is a compiler option, a dependency or the toolchain itself. Lev uses the traces already produced by Lake to explain what happened.</p></header>
 
@@ -80,7 +72,7 @@ why:
           </ul>
         </section>
         <nav class="page-nav" aria-label="Previous and next pages"><a href="getting-started.html"><small>Previous</small><strong>Getting started</strong></a><a href="checking.html"><small>Next</small><strong>Checking</strong></a></nav>
-      </article><nav class="on-this-page" aria-label="On this page"><p>On this page</p><a href="#how">How Lake decides what to rebuild</a><a href="#report">Reading a rebuild report</a><a href="#why">Tracing the cause of a rebuild</a><a href="#json">JSON report</a><a href="#limits">What a trace can and cannot explain</a></nav></div></main>
+      </article></div></main><footer class="site-footer">lev · Distributed builds and verification for Lean · <a href="https://github.com/Robertboy18/lev">Source code</a> · <a href="https://lean-lang.org/">Lean 4</a></footer>
     </div>
   </body>
 </html>

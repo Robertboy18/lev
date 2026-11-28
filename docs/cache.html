@@ -13,18 +13,10 @@
   </head>
   <body data-page="cache">
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <header class="topbar">
-      <a class="brand" href="index.html" aria-label="lev documentation home"><span class="brand-mark" aria-hidden="true">l</span><span>lev docs</span></a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="docs-nav" data-nav-toggle>Menu</button>
-      <nav class="top-links" aria-label="Related links"><a href="https://github.com/Robertboy18/lev">GitHub</a><a href="https://lean-lang.org/">Lean</a><a href="https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Lake/">Lake</a></nav>
-    </header>
-    <button class="nav-scrim" type="button" aria-label="Close menu" data-nav-close></button>
+    <header class="topbar"><a class="brand" href="index.html" aria-label="lev home"><img src="favicon.svg" alt="" width="31" height="31"><span>lev</span></a><nav class="site-links" aria-label="Main navigation"><a href="index.html" data-page-link="overview">Home</a><a href="getting-started.html" data-page-link="getting-started">Getting started</a><a href="lakefleet.html" data-page-link="lakefleet">Distributed builds</a><a href="checking.html" data-page-link="checking">Verification</a><a href="inspection.html" data-page-link="inspection">Rebuilds</a><a href="cache.html" data-page-link="cache" aria-current="page">Caches</a><a href="reference.html" data-page-link="reference">Reference</a><a href="https://github.com/Robertboy18/lev">GitHub</a></nav></header>
+    
     <div class="docs-shell">
-      <aside class="sidebar" id="docs-nav" aria-label="Documentation navigation"><div class="sidebar-inner"><nav class="section-nav" aria-label="Documentation sections">
-        <div class="nav-group"><p class="nav-group-title">Start</p><a href="index.html" data-page-link="overview">Overview</a><a href="getting-started.html" data-page-link="getting-started">Getting started</a></div>
-        <div class="nav-group"><p class="nav-group-title">Guides</p><a href="lakefleet.html" data-page-link="lakefleet">Lakefleet on Slurm</a><a href="inspection.html" data-page-link="inspection">Inspection</a><a href="checking.html" data-page-link="checking">Checking</a><a href="cache.html" data-page-link="cache">Cache</a></div>
-        <div class="nav-group"><p class="nav-group-title">Reference</p><a href="reference.html" data-page-link="reference">Command reference</a><a href="https://github.com/Robertboy18/lev/blob/main/.agents/skills/lev/SKILL.md">Agent skill</a></div>
-      </nav></div></aside>
+      
       <main id="main-content"><div class="article-shell"><article class="article">
         <header class="page-header"><p class="eyebrow">Guide</p><h1>Managing artifacts and verification caches</h1><p class="lead">As formal libraries grow, build artifacts and external checking results become valuable computational resources. We want to reuse them across repeated experiments without accumulating files that are no longer needed. Lev provides an inventory and explicit cleanup plans.</p></header>
 
@@ -85,7 +77,7 @@ lev cache gc --lake --apply</code></pre></div>
           <p><code>lev inspect build</code> and <code>lev check</code> hold a shared lock on the Lake cache they build into, and <code>lev check</code> holds a shared lock on its own caches. <code>lev cache gc</code> takes those locks exclusively before it reads the registry and any trace, and reads the registry again when it names a Lake cache it has not locked yet, so it waits for running builds and checks, sees the projects they registered, and they wait for it. Processes that do not take the locks, such as a plain <code>lake build</code>, are not excluded.</p>
         </section>
         <nav class="page-nav" aria-label="Previous and next pages"><a href="checking.html"><small>Previous</small><strong>Checking</strong></a><a href="reference.html"><small>Next</small><strong>Command reference</strong></a></nav>
-      </article><nav class="on-this-page" aria-label="On this page"><p>On this page</p><a href="#keeps">What is stored and why</a><a href="#status">Inspecting cache usage</a><a href="#gc">Planning a cleanup</a><a href="#protection">Which entries are retained?</a><a href="#locks">Coordinating concurrent operations</a></nav></div></main>
+      </article></div></main><footer class="site-footer">lev · Distributed builds and verification for Lean · <a href="https://github.com/Robertboy18/lev">Source code</a> · <a href="https://lean-lang.org/">Lean 4</a></footer>
     </div>
   </body>
 </html>

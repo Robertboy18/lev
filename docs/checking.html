@@ -13,18 +13,10 @@
   </head>
   <body data-page="checking">
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <header class="topbar">
-      <a class="brand" href="index.html" aria-label="lev documentation home"><span class="brand-mark" aria-hidden="true">l</span><span>lev docs</span></a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="docs-nav" data-nav-toggle>Menu</button>
-      <nav class="top-links" aria-label="Related links"><a href="https://github.com/Robertboy18/lev">GitHub</a><a href="https://lean-lang.org/">Lean</a><a href="https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Lake/">Lake</a></nav>
-    </header>
-    <button class="nav-scrim" type="button" aria-label="Close menu" data-nav-close></button>
+    <header class="topbar"><a class="brand" href="index.html" aria-label="lev home"><img src="favicon.svg" alt="" width="31" height="31"><span>lev</span></a><nav class="site-links" aria-label="Main navigation"><a href="index.html" data-page-link="overview">Home</a><a href="getting-started.html" data-page-link="getting-started">Getting started</a><a href="lakefleet.html" data-page-link="lakefleet">Distributed builds</a><a href="checking.html" data-page-link="checking" aria-current="page">Verification</a><a href="inspection.html" data-page-link="inspection">Rebuilds</a><a href="cache.html" data-page-link="cache">Caches</a><a href="reference.html" data-page-link="reference">Reference</a><a href="https://github.com/Robertboy18/lev">GitHub</a></nav></header>
+    
     <div class="docs-shell">
-      <aside class="sidebar" id="docs-nav" aria-label="Documentation navigation"><div class="sidebar-inner"><nav class="section-nav" aria-label="Documentation sections">
-        <div class="nav-group"><p class="nav-group-title">Start</p><a href="index.html" data-page-link="overview">Overview</a><a href="getting-started.html" data-page-link="getting-started">Getting started</a></div>
-        <div class="nav-group"><p class="nav-group-title">Guides</p><a href="lakefleet.html" data-page-link="lakefleet">Lakefleet on Slurm</a><a href="inspection.html" data-page-link="inspection">Inspection</a><a href="checking.html" data-page-link="checking">Checking</a><a href="cache.html" data-page-link="cache">Cache</a></div>
-        <div class="nav-group"><p class="nav-group-title">Reference</p><a href="reference.html" data-page-link="reference">Command reference</a><a href="https://github.com/Robertboy18/lev/blob/main/.agents/skills/lev/SKILL.md">Agent skill</a></div>
-      </nav></div></aside>
+      
       <main id="main-content"><div class="article-shell"><article class="article">
         <header class="page-header"><p class="eyebrow">Guide</p><h1>Incremental verification with external kernels</h1><p class="lead">Suppose we replace a proof with a completely different proof of the same theorem. Do we really need to replay every downstream proof again? Lev checks smaller pieces of the development, remembers their verdicts, and checks how those pieces fit together.</p></header>
 
@@ -135,7 +127,7 @@ time: build 0.2 s, export 0.4 s, check 1.8 s (kernels 0.1 s summed)</code></pre>
           <p>The fourth module is <code>Init.Prelude</code>, which the library's files import. The text summary says the verdict, how many slices were checked and reused, the fallbacks, the axioms in use and where the time went. A rejection lists the broken rules and the last line of each kernel's message. When a kernel run ends in an error, a timeout or a decline, the verdict is <code>unknown</code> and the summary lists the modules lev could not check. <code>--json</code> prints the envelope <code>lev.cli.check/v2</code>, whose data holds <code>project</code>, <code>toolchain</code>, <code>built</code>, <code>sandboxed</code>, <code>roots</code>, <code>exporter</code>, <code>reference</code>, <code>seconds</code> and <code>check</code>, the engine's full report (<code>lev-check/1</code>: verdict, kernels, slice counts, verdicts per view, fallbacks, rejections, the modules it could not check, axioms, violations, timings, and every attempt per module and kernel). Exit status 0 means accepted. 1 means rejected: a kernel rejected a slice in every view, or a linker rule failed. 2 means lev could not finish the check: no project, a failed build, a missing tool, an exporter that does not build, or a kernel run that ended in an error, a timeout or a decline. A rejection found alongside such a run still exits 1. Progress and errors go to stderr.</p>
         </section>
         <nav class="page-nav" aria-label="Previous and next pages"><a href="inspection.html"><small>Previous</small><strong>Inspection</strong></a><a href="cache.html"><small>Next</small><strong>Cache</strong></a></nav>
-      </article><nav class="on-this-page" aria-label="On this page"><p>On this page</p><a href="#what">From a Lake build to a kernel verdict</a><a href="#slices">What needs to be checked again?</a><a href="#composition">Composing the kernel verdicts</a><a href="#kernels">Which kernels can we use?</a><a href="#sandbox">Executing checks in isolation</a><a href="#numbers">Experiments on Mathlib</a><a href="#limits">What is not yet verified?</a><a href="#output">Interpreting the result</a></nav></div></main>
+      </article></div></main><footer class="site-footer">lev · Distributed builds and verification for Lean · <a href="https://github.com/Robertboy18/lev">Source code</a> · <a href="https://lean-lang.org/">Lean 4</a></footer>
     </div>
   </body>
 </html>

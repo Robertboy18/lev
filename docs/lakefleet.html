@@ -13,18 +13,10 @@
   </head>
   <body data-page="lakefleet">
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <header class="topbar">
-      <a class="brand" href="index.html" aria-label="lev documentation home"><span class="brand-mark" aria-hidden="true">l</span><span>lev docs</span></a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="docs-nav" data-nav-toggle>Menu</button>
-      <nav class="top-links" aria-label="Related links"><a href="https://github.com/Robertboy18/lev">GitHub</a><a href="https://lean-lang.org/">Lean</a><a href="https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Lake/">Lake</a></nav>
-    </header>
-    <button class="nav-scrim" type="button" aria-label="Close menu" data-nav-close></button>
+    <header class="topbar"><a class="brand" href="index.html" aria-label="lev home"><img src="favicon.svg" alt="" width="31" height="31"><span>lev</span></a><nav class="site-links" aria-label="Main navigation"><a href="index.html" data-page-link="overview">Home</a><a href="getting-started.html" data-page-link="getting-started">Getting started</a><a href="lakefleet.html" data-page-link="lakefleet" aria-current="page">Distributed builds</a><a href="checking.html" data-page-link="checking">Verification</a><a href="inspection.html" data-page-link="inspection">Rebuilds</a><a href="cache.html" data-page-link="cache">Caches</a><a href="reference.html" data-page-link="reference">Reference</a><a href="https://github.com/Robertboy18/lev">GitHub</a></nav></header>
+    
     <div class="docs-shell">
-      <aside class="sidebar" id="docs-nav" aria-label="Documentation navigation"><div class="sidebar-inner"><nav class="section-nav" aria-label="Documentation sections">
-        <div class="nav-group"><p class="nav-group-title">Start</p><a href="index.html" data-page-link="overview">Overview</a><a href="getting-started.html" data-page-link="getting-started">Getting started</a></div>
-        <div class="nav-group"><p class="nav-group-title">Guides</p><a href="lakefleet.html" data-page-link="lakefleet">Lakefleet on Slurm</a><a href="inspection.html" data-page-link="inspection">Inspection</a><a href="checking.html" data-page-link="checking">Checking</a><a href="cache.html" data-page-link="cache">Cache</a></div>
-        <div class="nav-group"><p class="nav-group-title">Reference</p><a href="reference.html" data-page-link="reference">Command reference</a><a href="https://github.com/Robertboy18/lev/blob/main/.agents/skills/lev/SKILL.md">Agent skill</a></div>
-      </nav></div></aside>
+      
       <main id="main-content"><div class="article-shell"><article class="article">
         <header class="page-header"><p class="eyebrow">Guide</p><h1>Distributed builds with Lakefleet</h1><p class="lead">A large Lean development is a graph of dependencies, not a single sequential program. Lakefleet uses the CPU and memory available across a Slurm allocation to build independent modules as soon as their imports are ready.</p></header>
         <section id="allocation"><h2>Choosing the number of workers</h2>
@@ -73,7 +65,7 @@ lake --no-build build MyLibrary</code></pre></div>
         <section id="measurements"><h2>Experiments on a CPU cluster</h2>
           <p>The important question is whether we can gain wall-clock time without changing the artifacts an ordinary Lake build produces. Here are the experiments we have run so far. These are individual experiments, not a scaling study across every Lean workload.</p><p>On the Batteries <code>v4.36.0</code> library target (commit <code>b4b25a38</code>), stock Lake took 102.9 seconds on four CPUs. Lakefleet took 66.7 seconds with four CPUs on each of two nodes. The workers compiled 88 and 99 actions. Stock Lake accepted all 376 build jobs as current, and a warm fleet run compiled zero modules. Across the same 187 modules, all 1,309 compiled Lean, IR, and generated C files compared were byte-identical to the local build.</p><p>This was one paired cold-build trial on shared NFS, with the same absolute checkout path, the project toolchain and Lake’s artifact cache disabled. Both runs began with an empty build directory. It measures a 1.54× wall-time improvement for this workload.</p><p>A separate generated executable with 512 leaf modules completed 1,027 elaboration and deferred IR actions across four nodes. The test ran the binary, checked an edit, propagated an error and verified reuse in both directions. Reproduce it with <code>python3 scripts/test-lakefleet.py --lev /shared/bin/lev --slurm --leaves 512 --scratch /shared/scratch</code> inside an allocation.</p><p>Use the same toolchain, targets, checkout and cache settings when comparing runs. Record the job allocation, wall time and worker counts. Queue time and compiler time answer different questions.</p></section>
         <nav class="page-nav" aria-label="Previous and next pages"><a href="getting-started.html"><small>Previous</small><strong>Getting started</strong></a><a href="inspection.html"><small>Next</small><strong>Inspection</strong></a></nav>
-      </article><nav class="on-this-page" aria-label="On this page"><p>On this page</p><a href="#allocation">Choosing the number of workers</a><a href="#workers">How Lakefleet works</a><a href="#reuse">Incremental builds and recovery</a><a href="#measurements">Experiments on a CPU cluster</a></nav></div></main>
+      </article></div></main><footer class="site-footer">lev · Distributed builds and verification for Lean · <a href="https://github.com/Robertboy18/lev">Source code</a> · <a href="https://lean-lang.org/">Lean 4</a></footer>
     </div>
   </body>
 </html>
