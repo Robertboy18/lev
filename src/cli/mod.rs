@@ -9,16 +9,18 @@ use clap::{Args, Parser, Subcommand};
 mod cache;
 mod check;
 mod inspect;
+mod lakefleet;
 
 pub use cache::*;
 pub use check::*;
 pub use inspect::*;
+pub use lakefleet::*;
 
 #[derive(Debug, Parser)]
 #[command(
     name = "lev",
     version,
-    about = "Explain Lake rebuilds, check modules with external kernels, prune caches, \
+    about = "Distribute Lean builds on Slurm, explain Lake rebuilds, check modules with external kernels, prune caches, \
              and report on a Lean setup",
     long_about = None,
     disable_help_subcommand = true,
@@ -59,6 +61,9 @@ pub enum Command {
 
     /// Report the tools, toolchain, and caches a build or check depends on.
     Doctor(DoctorArgs),
+
+    /// Distribute one Lake build across Slurm CPU nodes.
+    Lakefleet(LakefleetArgs),
 }
 
 #[derive(Debug, Args)]
@@ -86,10 +91,10 @@ mod tests {
             .get_subcommands()
             .map(|subcommand| subcommand.get_name().to_owned())
             .collect::<Vec<_>>();
-        assert_eq!(names, ["inspect", "check", "cache", "doctor"]);
+        assert_eq!(names, ["inspect", "check", "cache", "doctor", "lakefleet"]);
 
         let help = command.render_long_help().to_string();
-        for name in ["inspect", "check", "cache", "doctor"] {
+        for name in ["inspect", "check", "cache", "doctor", "lakefleet"] {
             assert!(help.contains(&format!("  {name} ")), "{help}");
         }
         assert!(!help.contains("  help "), "{help}");

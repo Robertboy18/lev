@@ -77,3 +77,7 @@ jobs:
         env:
           LEV_MATRIX_VERSIONS: ${{ vars.LEV_CI_TOOLCHAINS || 'stable' }}
         run: scripts/test-lean-matrix.sh
+      - name: Test Lakefleet with the exporter toolchain and local worker lanes
+        run: |
+          elan toolchain install "$(cat lean/export/lean-toolchain)"
+          python3 scripts/test-lakefleet.py --lev target/debug/lev

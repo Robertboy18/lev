@@ -364,6 +364,7 @@ impl Sandbox {
                     .collect::<Vec<_>>();
                 let mut command = Command::new(bwrap);
                 command
+                    .env_clear()
                     .args(sandbox_args(&env, readable, &[], Path::new("/tmp")))
                     .arg("--")
                     .args(inner);
@@ -393,38 +394,47 @@ pub(crate) fn sandbox_args(
     writable: &[PathBuf],
     chdir: &Path,
 ) -> Vec<OsString> {
-    let mut args: Vec<OsString> = [
-        "--ro-bind",
-        "/",
-        "/",
-        "--tmpfs",
-        "/home",
-        "--tmpfs",
-        "/root",
-        "--tmpfs",
-        "/run/user",
-        "--tmpfs",
-        "/tmp",
-        "--dir",
-        "/tmp/home",
-        "--dev",
-        "/dev",
-        "--proc",
-        "/proc",
-        "--clearenv",
-        "--tmpfs",
-        "/run",
-        "--tmpfs",
-        "/var",
-    ]
-    .into_iter()
-    .map(OsString::from)
-    .collect();
+    // Some clusters symlink /home to shared storage. Mask that mount and
+    // bind allowed subdirectories back using the same destination spelling.
+    let home_mount = std::fs::canonicalize("/home").unwrap_or_else(|_| "/home".into());
+    let destination = |path: &Path| match path.strip_prefix("/home") {
+        Ok(suffix) => home_mount.join(suffix).into_os_string(),
+        Err(_) => path.into(),
+    };
+    let mut args = vec![
+        "--ro-bind".into(),
+        "/".into(),
+        "/".into(),
+        "--tmpfs".into(),
+        home_mount.clone().into_os_string(),
+    ];
+    args.extend(
+        [
+            "--tmpfs",
+            "/root",
+            "--tmpfs",
+            "/run/user",
+            "--tmpfs",
+            "/tmp",
+            "--dir",
+            "/tmp/home",
+            "--dev",
+            "/dev",
+            "--proc",
+            "/proc",
+            "--tmpfs",
+            "/run",
+            "--tmpfs",
+            "/var",
+        ]
+        .into_iter()
+        .map(OsString::from),
+    );
     for path in readable {
-        args.extend(["--ro-bind".into(), path.into(), path.into()]);
+        args.extend(["--ro-bind".into(), path.into(), destination(path)]);
     }
     for path in writable {
-        args.extend(["--bind".into(), path.into(), path.into()]);
+        args.extend(["--bind".into(), path.into(), destination(path)]);
     }
     for (name, value) in env {
         args.extend(["--setenv".into(), (*name).into(), (*value).into()]);
@@ -552,7 +562,8 @@ mod tests {
         .collect();
         assert_eq!(args[..3], ["--ro-bind", "/", "/"]);
         let has = |window: &[&str]| args.windows(window.len()).any(|w| w == window);
-        assert!(has(&["--tmpfs", "/home"]));
+        let home = std::fs::canonicalize("/home").unwrap_or_else(|_| "/home".into());
+        assert!(has(&["--tmpfs", &home.to_string_lossy()]));
         assert!(has(&["--tmpfs", "/tmp"]));
         assert!(has(&["--tmpfs", "/var"]));
         assert!(has(&[
@@ -563,13 +574,9 @@ mod tests {
         assert!(has(&["--bind", "/out", "/out"]));
         assert!(has(&["--chdir", "/project"]));
         assert!(has(&["--setenv", "LEAN_ABORT_ON_PANIC", "1"]));
-        assert!(has(&["--clearenv"]));
         assert!(has(&["--unshare-all"]));
         assert!(has(&["--die-with-parent"]));
         assert!(!has(&["--share-net"]));
-        let clear = args.iter().position(|arg| arg == "--clearenv");
-        let setenv = args.iter().position(|arg| arg == "--setenv");
-        assert!(clear < setenv);
     }
 
     #[test]

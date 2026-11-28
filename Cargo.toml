@@ -1,9 +1,9 @@
 [package]
 name = "lev-cli"
-version = "2.0.0"
+version = "2.1.0"
 authors = ["Robert Joseph George"]
 edition = "2024"
-description = "A companion to Lake for large Lean developments: explains rebuilds, checks modules with external kernels, and prunes caches"
+description = "Distributed Slurm builds, incremental kernel checking and build diagnostics for large Lean projects"
 license = "MIT"
 readme = "README.md"
 repository = "https://github.com/robertboy18/lev"
@@ -16,7 +16,13 @@ include = [
     "/.github/**",
     "/scripts/**",
     "/src/**",
-    "/lean/**",
+    "/lean/export/*.lean",
+    "/lean/export/lakefile.toml",
+    "/lean/export/lean-toolchain",
+    "/lean/export/lake-manifest.json",
+    "/lean/export/test/**",
+    "/lean/lakefleet/*.py",
+    "/lean/lakefleet/*.lean",
     "/tests/**",
     "/schemas/**",
     "/Cargo.toml",

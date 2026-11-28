@@ -16,13 +16,13 @@
     <header class="topbar">
       <a class="brand" href="index.html" aria-label="lev documentation home"><span class="brand-mark" aria-hidden="true">l</span><span>lev docs</span></a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="docs-nav" data-nav-toggle>Menu</button>
-      <nav class="top-links" aria-label="Related links"><a href="https://github.com/Robertboy18/lev">GitHub</a><a href="https://lean-lang.org/">Lean</a><a href="https://github.com/leanprover/lake">Lake</a></nav>
+      <nav class="top-links" aria-label="Related links"><a href="https://github.com/Robertboy18/lev">GitHub</a><a href="https://lean-lang.org/">Lean</a><a href="https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Lake/">Lake</a></nav>
     </header>
     <button class="nav-scrim" type="button" aria-label="Close menu" data-nav-close></button>
     <div class="docs-shell">
       <aside class="sidebar" id="docs-nav" aria-label="Documentation navigation"><div class="sidebar-inner"><nav class="section-nav" aria-label="Documentation sections">
         <div class="nav-group"><p class="nav-group-title">Start</p><a href="index.html" data-page-link="overview">Overview</a><a href="getting-started.html" data-page-link="getting-started">Getting started</a></div>
-        <div class="nav-group"><p class="nav-group-title">Guides</p><a href="inspection.html" data-page-link="inspection">Inspection</a><a href="checking.html" data-page-link="checking">Checking</a><a href="cache.html" data-page-link="cache">Cache</a></div>
+        <div class="nav-group"><p class="nav-group-title">Guides</p><a href="lakefleet.html" data-page-link="lakefleet">Lakefleet on Slurm</a><a href="inspection.html" data-page-link="inspection">Inspection</a><a href="checking.html" data-page-link="checking">Checking</a><a href="cache.html" data-page-link="cache">Cache</a></div>
         <div class="nav-group"><p class="nav-group-title">Reference</p><a href="reference.html" data-page-link="reference">Command reference</a><a href="https://github.com/Robertboy18/lev/blob/main/.agents/skills/lev/SKILL.md">Agent skill</a></div>
       </nav></div></aside>
       <main id="main-content"><div class="article-shell"><article class="article">
@@ -73,6 +73,10 @@
           <p>Lists the entries that nothing uses any more and that are older than the gate. A Lake cache whose references lev cannot read in full is skipped with the reason, and one that projects lev has not registered may use is listed as shared. Exit status: 0. <a href="cache.html#gc">Cache</a></p>
         </section>
 
+        <section id="lakefleet"><h2>lev lakefleet build</h2>
+          <div class="command-block"><div class="command-label">Synopsis</div><pre><code>lev lakefleet build [--nodes N] [--jobs-per-node N] [--threads-per-job N] [--action-timeout SEC] [--step-retries N] [--trace] [-- LAKE_ARGS...]</code></pre></div>
+          <p>The defaults use all allocated nodes, one thread per compiler, and the CPUs per task as the number of compiler slots. Slurm receives one task per node. Compiler errors reach Lake directly. The optional action timeout is in seconds. Step retries apply only when an active build step was interrupted before Lake returned a result. See <a href="lakefleet.html">Lakefleet on Slurm</a> for the allocation worksheet and examples.</p>
+        </section>
         <section id="doctor"><h2>lev doctor</h2>
           <div class="command-block"><div class="command-label">Synopsis</div><pre><code>lev doctor [--json]</code></pre></div>
           <p>Reports elan, Lean and Lake for the project's toolchain, Git, <code>bwrap</code>, the kernel binaries in the toolchain, what <code>lev check</code> has built for the toolchain, where Lake's artifact cache lives and whether it shares the project's filesystem, and lev's cache directory, followed by the problems these facts reveal. Outside a project it reports only the machine. Exit status: 0.</p>
@@ -100,7 +104,7 @@
           </tbody></table></div>
         </section>
         <nav class="page-nav" aria-label="Previous and next pages"><a href="cache.html"><small>Previous</small><strong>Cache</strong></a><span></span></nav>
-      </article><nav class="on-this-page" aria-label="On this page"><p>On this page</p><a href="#global">Global options</a><a href="#inspect-build">lev inspect build</a><a href="#check">lev check</a><a href="#cache-status">lev cache status</a><a href="#cache-gc">lev cache gc</a><a href="#doctor">lev doctor</a><a href="#json">JSON output</a><a href="#environment">Environment</a></nav></div></main>
+      </article><nav class="on-this-page" aria-label="On this page"><p>On this page</p><a href="#global">Global options</a><a href="#inspect-build">lev inspect build</a><a href="#check">lev check</a><a href="#cache-status">lev cache status</a><a href="#cache-gc">lev cache gc</a><a href="#lakefleet">Lakefleet</a><a href="#doctor">lev doctor</a><a href="#json">JSON output</a><a href="#environment">Environment</a></nav></div></main>
     </div>
   </body>
 </html>

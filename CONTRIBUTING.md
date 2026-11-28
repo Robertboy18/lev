@@ -30,7 +30,7 @@ it finishes with the cache commands.
 
 ```text
 src/
-|-- app/      One module per command: inspect_build, check, cache, doctor;
+|-- app/      One module per command: lakefleet, inspect_build, check, cache, doctor;
 |             exporter builds and runs lev-export for check
 |-- cache/    lev's project registry, the check caches, Lake's artifact cache
 |-- check/    The checking engine: export reader, hashes, slices, slice
@@ -53,13 +53,13 @@ the toolchain's `leanexport`, run `lake build` there and then
 `lake env sh test/run.sh DIR`.
 
 lev runs Lean and Lake through elan the way `lake build` would run in the
-project, and it never changes Lake's environment. Every `--json` command goes
+project. Lakefleet installs two compiler launchers in its private session and uses Lake's CLI from the project toolchain. Every `--json` command goes
 through `core::json_output::print`. Add its schema identifier to
 `schemas/cli-envelope-v1.schema.json` and cover it with a CLI test.
 
 ## Changes
 
-- lev itself does not write to a project or to Lake's cache. Outside lev's
+- Lakefleet creates its private session and workspace lock under `.lake`. Lake writes the build outputs. Outside lev's
   own cache only `lev cache gc --lake --apply` deletes, and only what it
   listed.
 - Read Lake's files by the captions and layouts Lake writes. Report what lev
@@ -72,3 +72,14 @@ through `core::json_output::print`. Add its schema identifier to
 - Add focused unit tests for parsing and collection decisions.
 - Run `scripts/test-lean-matrix.sh` after changing how lev reads Lake's
   output, traces, or cache.
+
+## Lakefleet integration tests
+
+Install the toolchain named in `lean/export/lean-toolchain`. On Linux, run
+`python3 scripts/test-lakefleet.py --lev "$CARGO_TARGET_DIR/debug/lev"`.
+This uses real Lake, a Lean lakefile, two local compiler lanes and a native executable.
+To test Slurm placement, run the same script in a batch allocation of at least
+two CPU nodes and two CPUs per task, with `--slurm --scratch /path/to/shared/scratch`.
+It checks both directions of cache reuse, edit invalidation, failure and recovery.
+
+With real Slurm, add `--lose-worker --leaves 64` to terminate one test-owned worker after a completed module and check step recovery and trace reuse.

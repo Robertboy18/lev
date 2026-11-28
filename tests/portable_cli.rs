@@ -28,7 +28,7 @@ fn help_and_version_launch_without_a_project() {
     let help = lev().arg("--help").output().unwrap();
     assert_success(&help);
     assert!(
-        String::from_utf8_lossy(&help.stdout).contains("Explain Lake rebuilds"),
+        String::from_utf8_lossy(&help.stdout).contains("Distribute Lean builds on Slurm"),
         "{}",
         String::from_utf8_lossy(&help.stdout)
     );

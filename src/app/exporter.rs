@@ -320,6 +320,7 @@ impl Run {
             Sandbox::Bwrap(bwrap) => {
                 let mut command = Command::new(bwrap);
                 command
+                    .env_clear()
                     .args(sandbox_args(
                         &env,
                         &self.readable,
