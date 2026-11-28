@@ -1,6 +1,6 @@
 ---
 name: lev
-description: Use lev next to Lake in Lean 4 projects to explain why `lake build` rebuilt modules, to check every module with external kernels while rechecking only what an edit changed, to inventory and prune lev's and Lake's caches, and to check the tools a build or kernel check needs. Use when a build rebuilt more than expected, when a kernel check of a large project is too slow to repeat after small edits, when the Lake cache keeps growing, or when a Lake build or `lake check` fails on a machine for unclear reasons.
+description: Use lev to distribute a Lean project build across Slurm nodes with Lakefleet, to explain why `lake build` rebuilt modules, to check every module with external kernels while rechecking only what an edit changed, to inventory and prune lev's and Lake's caches, and to check the tools a build or kernel check needs. Use when a build rebuilt more than expected, when a kernel check of a large project is too slow to repeat after small edits, when the Lake cache keeps growing, or when a Lake build or `lake check` fails on a machine for unclear reasons.
 ---
 
 # Use lev Next To Lake
@@ -29,7 +29,7 @@ Inside a Linux CPU allocation with one task per node, use `lev lakefleet build`.
 Use `--jobs-per-node` to cap concurrent compilers for memory-heavy imports and
 `--threads-per-job` to choose each compiler's CPU budget. Use `--trace` for
 placement and `lake --no-build build` with the same targets to check reuse.
-The checkout, dependencies and toolchain must be visible on every worker.
+The checkout, dependencies and toolchain must be visible on every worker. Use `--step-retries 1` for interrupted Slurm steps and `--action-timeout SECONDS` to bound compiler processes.
 
 ## Explain A Rebuild
 

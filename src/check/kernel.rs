@@ -401,32 +401,35 @@ pub(crate) fn sandbox_args(
         Ok(suffix) => home_mount.join(suffix).into_os_string(),
         Err(_) => path.into(),
     };
-    let mut args: Vec<OsString> = [
-        "--ro-bind",
-        "/",
-        "/",
-        "--tmpfs",
-        home_mount.to_str().unwrap_or("/home"),
-        "--tmpfs",
-        "/root",
-        "--tmpfs",
-        "/run/user",
-        "--tmpfs",
-        "/tmp",
-        "--dir",
-        "/tmp/home",
-        "--dev",
-        "/dev",
-        "--proc",
-        "/proc",
-        "--tmpfs",
-        "/run",
-        "--tmpfs",
-        "/var",
-    ]
-    .into_iter()
-    .map(OsString::from)
-    .collect();
+    let mut args = vec![
+        "--ro-bind".into(),
+        "/".into(),
+        "/".into(),
+        "--tmpfs".into(),
+        home_mount.clone().into_os_string(),
+    ];
+    args.extend(
+        [
+            "--tmpfs",
+            "/root",
+            "--tmpfs",
+            "/run/user",
+            "--tmpfs",
+            "/tmp",
+            "--dir",
+            "/tmp/home",
+            "--dev",
+            "/dev",
+            "--proc",
+            "/proc",
+            "--tmpfs",
+            "/run",
+            "--tmpfs",
+            "/var",
+        ]
+        .into_iter()
+        .map(OsString::from),
+    );
     for path in readable {
         args.extend(["--ro-bind".into(), path.into(), destination(path)]);
     }

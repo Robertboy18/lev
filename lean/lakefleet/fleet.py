@@ -19,6 +19,63 @@ SESSION = Path(__file__).resolve().parent
 CHUNK = 65536
 
 
+def file_version(path):
+    st = os.stat(path)
+    return (st.st_ino, st.st_size, st.st_mtime_ns)
+
+
+def input_versions(tool, args, setup):
+    paths = set()
+    def collect(value):
+        if isinstance(value, str):
+            paths.add(value)
+        elif isinstance(value, list):
+            for part in value:
+                collect(part)
+    for arts in setup.get("importArts", {}).values():
+        collect(arts)
+    if tool == "leanir":
+        # leanir loads its own just-elaborated module via LEAN_PATH. Lake's
+        # importArts lists its imports, but omits the target module itself.
+        olean = Path(args[1]).with_suffix(".olean")
+        for suffix in ("", ".server", ".private"):
+            path = str(olean) + suffix
+            if os.path.isfile(path):
+                paths.add(path)
+    return {path: file_version(path) for path in paths}
+
+
+def wait_for_inputs(versions, cwd):
+    # Close-to-open consistency alone does not invalidate an earlier failed
+    # lookup on all NFS clients. Wait for the coordinator's exact versions.
+    remaining = list(versions)
+    deadline = time.monotonic() + 90
+    delay = 0.05
+    while remaining:
+        stale = []
+        for path in remaining:
+            try:
+                if file_version(os.path.join(cwd, path)) == tuple(versions[path]):
+                    continue
+            except FileNotFoundError:
+                pass
+            stale.append(path)
+        if not stale:
+            return
+        if time.monotonic() >= deadline:
+            raise RuntimeError(f"{socket.gethostname()} cannot see current build input {stale[0]}")
+        # Ask Linux to refresh directory attributes, including ancestors that
+        # the client may have cached before the build directories existed.
+        parents = {p for path in stale for p in Path(os.path.join(cwd, path)).parents}
+        ordered = sorted(parents, key=lambda p: len(p.parts))
+        for offset in range(0, len(ordered), 64):
+            subprocess.run(["stat", "--cached=never", "--", *ordered[offset:offset + 64]],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(delay)
+        delay = min(delay * 2, 1)
+        remaining = stale
+
+
 def fingerprint(value):
     return hashlib.sha256(os.fsencode(value)).hexdigest()
 
@@ -37,6 +94,11 @@ def submit(tool, args):
         outputs = [1, 2]
     else:
         outputs = [i + 1 for i, arg in enumerate(args[:-1]) if arg in ("-o", "-i", "-c", "-b")]
+    setup = setup_index(tool, args)
+    versions = {}
+    if setup is not None:
+        with open(args[setup], "rb") as source:
+            versions = input_versions(tool, args, json.load(source))
     with ExitStack() as cleanup:
         stages = {}
         for i in outputs:
@@ -49,9 +111,16 @@ def submit(tool, args):
                 stages[dest.parent] = Path(tmp)
             args[i] = str(stages[dest.parent] / dest.name)
         request = json.dumps([tool, args, os.getcwd(), changes, removed,
-                              [str(stage) for stage in stages.values()]]).encode()
+                              [str(stage) for stage in stages.values()], versions]).encode()
         client = cleanup.enter_context(Client(str(local / "submit"), family="AF_UNIX"))
         client.send_bytes(request)
+        # The coordinator just wrote this file. A remote NFS client can
+        # retain a negative lookup for the file or its parent directory.
+        if setup is not None:
+            with open(args[setup], "rb") as source:
+                for chunk in iter(lambda: source.read(CHUNK), b""):
+                    client.send_bytes(chunk)
+        client.send_bytes(b"")
         while True:
             frame = client.recv_bytes(CHUNK + 1)
             if frame.startswith(b"x"):
@@ -67,8 +136,16 @@ def submit(tool, args):
                 stream.write(frame[1:])
 
 
+def setup_index(tool, args):
+    if tool == "leanir":
+        return 0
+    if "--setup" in args:
+        return len(args) - args[::-1].index("--setup")
+    return None
+
+
 def compile_action(peer, toolchain, threads, node, request):
-    tool, args, cwd, changes, removed, stages = json.loads(request)
+    tool, args, cwd, changes, removed, stages, versions = json.loads(request)
     if tool not in ("lean", "leanir"):
         raise ValueError("unknown Lake compiler " + tool)
     env = os.environ.copy()
@@ -79,7 +156,15 @@ def compile_action(peer, toolchain, threads, node, request):
     if os.environ["LEV_FLEET_TRACE"] == "1":
         print("lakefleet [{}] {} {}".format(node, tool, json.dumps(args)), file=sys.stderr, flush=True)
     # Preserve Lake's two byte streams, with bounded memory for large diagnostics.
-    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+    with tempfile.TemporaryDirectory() as scratch, tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+        setup = Path(scratch) / "setup.json"
+        with setup.open("wb") as destination:
+            for chunk in iter(lambda: peer.recv_bytes(CHUNK), b""):
+                destination.write(chunk)
+        index = setup_index(tool, args)
+        if index is not None:
+            args[index] = str(setup)
+        wait_for_inputs(versions, cwd)
         timeout = int(os.environ["LEV_FLEET_TIMEOUT"]) or None
         try:
             code = subprocess.run([str(toolchain / "bin" / tool), *args], cwd=cwd, env=env,
@@ -127,6 +212,9 @@ def route(peer, pending):
                 return
             with client:
                 peer.send_bytes(client.recv_bytes())
+                for chunk in iter(lambda: client.recv_bytes(CHUNK), b""):
+                    peer.send_bytes(chunk)
+                peer.send_bytes(b"")
                 while True:
                     frame = peer.recv_bytes(CHUNK + 1)
                     client.send_bytes(frame)
