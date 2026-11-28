@@ -126,6 +126,8 @@ On Mathlib (11,136 modules), a historical sequence of 20 commits typically requi
 
 An important distinction: the composition condition is implemented in lev's linker, not yet established by a machine-checked theorem. An acceptance by lev therefore has a different trust boundary from replaying the full environment with `lake check`. Verdict caches must also be protected against untrusted writes. Exit status 0 indicates acceptance, 1 rejection, and 2 an incomplete check (including a timeout).
 
+The compact GRH formalization gives us a way to measure full-environment checking on a fixed input. On one Resnick CPU node, con-ron checked the 204,583-declaration export in 15 min 07 s with one CPU and 2 min 53 s with eight. Con-leche took 36 min 58 s and 7 min 58 s respectively. Both ran in verified mode. The [verification guide](https://robertboy18.github.io/lev/checking.html#grh-kernels) records the proof revision, what the timers include, and how the exports relate to the five challenged statements.
+
 ## Understanding rebuilds
 
 When a small edit causes a much larger rebuild than expected, the first question is often which inputs actually changed.

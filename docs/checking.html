@@ -112,6 +112,23 @@ theorem add_swap (a b : Nat) : a + b = b + a := by
           <p>The checking times do not include the export, which runs in full every time. With every verdict cached, <code>lev check --no-build --jobs 4</code> on the same checkout took 2:26: 84 s for the sandboxed export of all 11,136 modules and 60 s to read, hash, look up and link, with no kernel run.</p>
         </section>
 
+        <section id="grh-kernels"><h2>Checking the compact GRH proof</h2>
+          <p>Once a formalization has been built, how much work remains to verify its theorems? The <a href="https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact">compact GRH project</a> states five results about the Riemann zeta function and Dirichlet L-functions. We exported those five theorems and their dependencies from the project's pinned Lean v4.35.0 environment. Using the same root declarations as Comparator produced a 5,172,274,528-byte file, identical by SHA-256 to Andrew Sutherland's independently published compact export. The experiment uses the full terms, including imported proofs. <a href="https://math.mit.edu/~drew/shortgrh/">Verification record and exports</a>.</p>
+          <h3>Checking a fixed export</h3>
+          <p>We gave each checker the same export on a single Resnick CPU node. For con-leche and con-ron, <code>--verified --jobs=N</code> selects the verified checker and its number of worker threads. Both accepted 204,583 declarations. The times include reading the export and exclude building the project, generating the file, and waiting in the Slurm queue.</p>
+          <div class="table-wrap"><table><thead><tr><th scope="col">Verified kernel</th><th scope="col">One CPU</th><th scope="col">Eight CPUs</th><th scope="col">Speedup</th></tr></thead><tbody>
+            <tr><th scope="row">con-ron</th><td>15 min 07 s</td><td>2 min 53 s</td><td>5.23×</td></tr>
+            <tr><th scope="row">con-leche</th><td>36 min 58 s</td><td>7 min 58 s</td><td>4.64×</td></tr>
+          </tbody></table></div>
+          <p>Each cell is one run on shared Skylake nodes. Speedup is the one-CPU time divided by the eight-CPU time for the same checker, using unrounded wall times. These programs parallelize work within one machine. Lakefleet was used separately to measure compilation across machines.</p>
+          <h3>Comparing theorem statements</h3>
+          <p>A kernel can accept a well-typed proof of a different statement from the one we meant to check. Comparator also reads the challenge, compares the five named theorem statements and checks the permitted axioms. For this project they are <code>propext</code>, <code>Quot.sound</code>, and <code>Classical.choice</code>. The project's default Comparator configuration runs nanoda and Lean's default kernel. <code>--paranoid</code> also runs Lean's paranoid kernel, lean4lean, con-leche and con-ron. It invokes nanoda a second time because the project requests it explicitly.</p>
+          <div class="command-block"><div class="command-label">Run from grh-compact with the two uncompressed exports</div><pre><code>lake comparator --paranoid &#92;
+  --challenge-from-export=/shared/challenge.ndjson &#92;
+  --solution-from-export=/shared/compact-solution.ndjson</code></pre></div>
+          <p>These flags start with the supplied exports. To include the build and export in the judgment, run <code>lake comparator --paranoid</code> from the pinned checkout. Sutherland reports end-to-end Comparator runs of 2 h 11 min and 2 h 32 min for the compact edition on two different machines with different build-cache states. The <a href="lakefleet.html#measurements">Lakefleet guide</a> describes how source compilation is measured separately.</p>
+        </section>
+
         <section id="limits"><h2>What is not yet verified?</h2>
           <p>It is particularly important to distinguish the guarantees of the kernel from those of the infrastructure around it. The current checker validates individual slices and enforces a composition condition in code. A machine-checked proof of that composition argument remains a separate obligation.</p>
           <ul>
