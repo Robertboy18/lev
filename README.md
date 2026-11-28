@@ -1,10 +1,23 @@
 # lev
 
-Build and check large Lean projects. **Lakefleet** distributes a single Lake build across Slurm CPU nodes. After an edit, lev can explain what rebuilt, reuse external kernel verdicts, and show which cached artifacts your projects still use.
+**Infrastructure for scaling formal verification in Lean.**
 
-[Lakefleet guide](https://robertboy18.github.io/lev/lakefleet.html) · [Incremental checking](https://robertboy18.github.io/lev/checking.html) · [Command reference](https://robertboy18.github.io/lev/reference.html)
+[Documentation](https://robertboy18.github.io/lev/) · [Distributed builds](https://robertboy18.github.io/lev/lakefleet.html) · [Incremental checking](https://robertboy18.github.io/lev/checking.html) · [Command reference](https://robertboy18.github.io/lev/reference.html)
 
-## Install
+## Motivation
+
+A lot of the recent work on AI and Lean has focused on how to generate proofs. As we start formalizing entire areas of mathematics, verifying numerical algorithms and software, and developing agents that can work on large formal libraries, I think we also need to pay more attention to the infrastructure that makes formalization possible at scale.
+
+Suppose we have a Lean library with thousands of modules and an agent proposes a change to one of them. We need to elaborate the affected modules, rebuild their downstream dependencies where necessary, and potentially replay the resulting declarations with an external kernel. Even if generating the change is cheap, obtaining feedback on it may not be. This becomes particularly important when we want to evaluate many candidate changes to the same library.
+
+There are two fairly natural questions:
+
+- Can we use more than one machine to build a single Lean development, without replacing Lake or changing the project?
+- When we change a proof, can we avoid repeating the parts of external verification whose inputs have not changed?
+
+Lev is an attempt to address both. **Lakefleet** distributes compiler actions across Slurm CPU nodes. **Incremental checking** exports declarations into per-module slices, checks them with external kernels, and reuses verdicts when the checking inputs are identical. The two workflows are complementary: a distributed build is not itself a distributed kernel check, and a current Lake artifact is not the same thing as an independent verification result.
+
+## Installation
 
 Install [Rust](https://rustup.rs/) and [elan](https://github.com/leanprover/elan), then run:
 
@@ -13,9 +26,29 @@ cargo install --git https://github.com/Robertboy18/lev --locked lev-cli
 lev doctor
 ```
 
-## Build on a CPU cluster
+Lev works alongside the toolchain already pinned by your project. External checking uses bubblewrap on Linux by default. Multi-node Lakefleet builds require Linux, Python 3, GNU coreutils, shared storage and a trusted compute network.
 
-From a project checkout on shared storage, install its pinned toolchain and submit a build. Add your site's partition and account options to the submission.
+## Distributed builds with Lakefleet
+
+Lake already knows the dependency graph of a Lean project. Rather than distributing the graph itself or launching independent Lake builds on several machines, Lakefleet keeps one Lake scheduler and distributes the compiler actions that are ready to run. In particular, if several modules depend only on imports that have already been built, their elaboration can take place concurrently on different nodes.
+
+```mermaid
+flowchart TD
+    A["Lake: dependency graph and traces"] --> B["Lakefleet coordinator"]
+    A --> L["Native compilation and linking (local)"]
+    B --> C["Node 1: compiler slots"]
+    B --> D["Node 2: compiler slots"]
+    B --> E["Node N: compiler slots"]
+    C --> F["Shared checkout and Lake artifacts"]
+    D --> F
+    E --> F
+    L --> F
+    F --> G["Ordinary Lake can reuse artifacts"]
+```
+
+Slurm starts a persistent worker task on each selected node. The workers run ready `lean` and `leanir` actions, while native compilation, linking and custom Lakefile jobs remain on the coordinator. The checkout, dependencies and toolchain must be visible at the same absolute paths on all workers.
+
+From a project on shared storage:
 
 ```sh
 elan toolchain install "$(cat lean-toolchain)"
@@ -23,57 +56,78 @@ sbatch --nodes=2 --ntasks-per-node=1 --cpus-per-task=8 --time=00:30:00 \
   --wrap='lev lakefleet build --jobs-per-node 4 --threads-per-job 2'
 ```
 
-This requests eight CPUs on each of two nodes. Each worker can run four compiler processes with two Lean threads apiece. One Lake instance resolves imports, runs targets and records the traces. It sends ready `lean` and `leanir` actions to the workers. Native compilation, linking and custom build actions run on the coordinator node. The checkout, dependencies and toolchain must have the same absolute paths on every worker. Multi-node builds need Python 3 and a trusted network between compute nodes.
+This requests eight CPUs on each node, with four compiler slots and two threads per compiler. Add your site's partition, account and memory options as needed. For memory-heavy modules, it is often better to reduce the number of concurrent processes rather than fill every CPU.
 
-On Batteries, a two-node build took **66.7 s** versus **102.9 s** for stock Lake on one node, with four allocated CPUs per node. A separate four-node test completed 1,027 compiler actions for a generated executable.
-
-Pass ordinary Lake targets after `--` or use `--trace` to see placement. For an evaluation pipeline, these commands can run in the same batch script:
+Within the same allocation, we can build a particular target and then ask ordinary Lake whether its artifacts are current:
 
 ```sh
 lev lakefleet build --trace -- MyLibrary
 lake --no-build build MyLibrary
 ```
 
-Use `--step-retries 1` to restart an interrupted worker step once in the same allocation. Use `--action-timeout 600` for a ten-minute per-compiler budget. Slurm stops the peer ranks on worker loss, and a fresh Lake instance resumes from completed artifacts. A Lean error is returned without retrying the step.
+A wide import graph provides more opportunities for parallelism than a deep sequential chain. Memory requirements, storage contention, communication and coordinator work also affect scaling. See the [Lakefleet guide](https://robertboy18.github.io/lev/lakefleet.html) for the architecture, an allocation worksheet and recovery details, including `--step-retries 1` and `--action-timeout 600`.
 
-The second command verifies that ordinary Lake considers the requested artifacts current. A warm build submits zero compiler actions. Wide import graphs offer the most parallel work. Deep import chains, filesystem latency and per-process memory limit how much a larger allocation can help. The [guide](https://robertboy18.github.io/lev/lakefleet.html) covers sizing, failure recovery and measured results.
+### Initial experiments
 
-## Explain a rebuild
+| Workload | Configuration | Wall time |
+| --- | --- | ---: |
+| Batteries v4.36.0, cold build | Stock Lake, one node, four CPUs | 102.9 s |
+| Same target, cold build | Lakefleet, two nodes, four CPUs per node | 66.7 s |
 
-```sh
-lev inspect build --why Mathlib.Order.Basic -- Mathlib
-lev inspect build --json
-```
+This was one paired trial on shared NFS with the same checkout, pinned toolchain and artifact-cache settings (disabled). The two-node run achieved a 1.54× wall-clock speedup (102.9 / 66.7), and all 1,309 compared compiled Lean, IR and generated C files were byte-identical. Ordinary Lake considered all 376 build jobs current; a warm Lakefleet run launched zero compiler actions. In a separate generated executable experiment, four nodes completed 1,027 elaboration and deferred IR actions. These are initial experiments rather than a claim about scaling every Lean workload.
 
-lev snapshots Lake's traces before and after the build it runs. It follows changes in a source file, its imports, build options or toolchain back to the module that started a rebuild.
+## Incremental external checking
 
-## Check what changed
+Suppose module B uses a theorem proved in module A. If we replace the proof in A while keeping the theorem's type unchanged, it is possible that B's checking context is unchanged. If we change the theorem's statement, or a definition that B needs to unfold, then B may need to be checked again.
 
 ```sh
 lev check --kernel official --kernel nanoda --jobs 16
 lev check --no-build --json
 ```
 
-lev exports per-module slices, runs external kernels and caches verdicts by content hash. After a proof edit it can reuse verdicts for unchanged slices. On a historical 20-commit Mathlib run, a typical edit rechecked one to seven slices in about 20 seconds of checking. Those measurements cover kernel checking. Lakefleet compilation timings are recorded separately in the guide.
+Lev exports the project's declarations into per-module slices and checks those slices with the selected external kernels. In smaller views, imported theorems and opaques are represented by axioms of the corresponding types. The checker falls back to larger views when necessary. Each verdict is keyed by the content of the slice and the identity of the kernel; a linker checks that the accepted slices compose, including the ownership and agreement of declarations and the allowed axioms.
 
-An accept relies on lev's linker to establish that accepted slices compose. This differs from replaying the full environment with `lake check`. Exit codes are 0 for accept, 1 for reject, and 2 when a check could not finish. The [checking guide](https://robertboy18.github.io/lev/checking.html) describes the trust assumptions, checker compatibility and measurements.
+On Mathlib (11,136 modules), a historical sequence of 20 commits typically required one to seven slices to be rechecked, taking about 19–21 seconds of checking. These times exclude export, which currently runs over the entire import closure on each invocation. The [checking guide](https://robertboy18.github.io/lev/checking.html) gives the experimental setup, cold and warm measurements, and the precise composition rules.
 
-## Maintain an installation
+An important distinction: the composition condition is implemented in lev's linker, not yet established by a machine-checked theorem. An acceptance by lev therefore has a different trust boundary from replaying the full environment with `lake check`. Verdict caches must also be protected against untrusted writes. Exit status 0 indicates acceptance, 1 rejection, and 2 an incomplete check (including a timeout).
 
-| Command | Use it to |
+## Understanding rebuilds
+
+When a small edit causes a much larger rebuild than expected, the first question is often which inputs actually changed.
+
+```sh
+lev inspect build --why Mathlib.Order.Basic -- Mathlib
+lev inspect build --json
+```
+
+Lev snapshots Lake's traces before and after a real build. It follows changes in source files, imports, options and the toolchain back to the modules that initiated the rebuild. The report describes the build it just ran; it cannot reconstruct an earlier build after Lake has overwritten its traces.
+
+## Managing caches
+
+| Command | Purpose |
 | --- | --- |
-| `lev doctor` | Inspect the project toolchain, kernels, sandbox and cache locations. |
-| `lev cache status` | Inventory lev's caches and the Lake caches used by registered projects. |
-| `lev cache gc --lake` | Preview aged, unreferenced entries. Add `--apply` to delete the listed entries. |
+| `lev doctor` | Inspect the toolchain, kernels, sandbox and cache locations. |
+| `lev cache status` | Inventory lev's caches and Lake caches used by registered projects. |
+| `lev cache gc --lake` | Preview aged, unreferenced entries. Add `--apply` only after reviewing the plan. |
 
-Garbage collection uses registered projects to determine which artifacts to keep. Projects that share a cache and have never run through lev may have to rebuild collected entries.
+Compiled artifacts and kernel verdicts are different forms of reuse. A cache shared by several projects needs to account for all of them; projects that have never registered with lev may have to rebuild collected artifacts.
 
-## What Lake handles
+## Relationship to Lake
 
-Lev originally included package management, import minimization, remote-cache tools and a profiler. The [Lev 2.0 change](https://github.com/Robertboy18/lev/commit/21928a9) retired those commands as the workflows moved into Lake. Use `lake shake` for imports, `lake samply` for executable profiling, and `lake check` for full-environment checking. Lakefleet uses the project's Lake to schedule both elaboration and deferred IR compilation.
+Lev is intended to complement Lake, not replace it. Package management, dependency resolution and normal artifact tracking belong in Lake. The [Lev 2.0 change](https://github.com/Robertboy18/lev/commit/21928a9) retired several earlier commands as their workflows moved into Lake. Use `lake shake` for imports, `lake samply` for executable profiling and `lake check` for full-environment checking.
+
+For an automated workflow in a Slurm allocation, the three stages can be run separately:
+
+```sh
+lev lakefleet build
+lake --no-build build
+lev check --no-build --kernel official --json
+```
+
+The first distributes compilation, the second tests artifact reuse, and the third independently checks exported declarations using local parallelism and cached verdicts.
 
 ## Development
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for Rust, exporter, compatibility and distributed tests, and [SECURITY.md](SECURITY.md) for the build and checking trust boundaries. The [agent skill](.agents/skills/lev/SKILL.md) describes the same workflows for coding agents.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for Rust, exporter, compatibility and distributed tests, [SECURITY.md](SECURITY.md) for the build and checking trust boundaries, and the [agent skill](.agents/skills/lev/SKILL.md) for using lev in automated Lean workflows.
 
-Made by Robert Joseph George. lev is available under the [MIT License](LICENSE-MIT). The writer in [lean/export](lean/export) derives from LeanExport, under Apache-2.0.
+Developed by Robert Joseph George. Lev is available under the [MIT License](LICENSE-MIT). The writer in [lean/export](lean/export) derives from LeanExport, under Apache-2.0.
