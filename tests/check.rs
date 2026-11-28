@@ -18,10 +18,10 @@ use serde_json::Value;
 
 /// The toolchain lev-export is written against; `LEV_CHECK_TOOLCHAIN`
 /// overrides it.
-const TOOLCHAIN: &str = "leanprover/lean4:v4.36.0-rc2";
+const TOOLCHAIN: &str = include_str!("../lean/export/lean-toolchain");
 
 fn toolchain() -> String {
-    env::var("LEV_CHECK_TOOLCHAIN").unwrap_or_else(|_| TOOLCHAIN.to_owned())
+    env::var("LEV_CHECK_TOOLCHAIN").unwrap_or_else(|_| TOOLCHAIN.trim().to_owned())
 }
 
 /// Why the test cannot run here, if it cannot.

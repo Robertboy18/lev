@@ -165,3 +165,26 @@
     sections.forEach((section) => observer.observe(section));
   }
 })();
+
+(() => {
+  const sizing = document.querySelector(".fleet-sizing");
+  if (!sizing) return;
+  const fields = [...sizing.querySelectorAll("input")];
+  const capacity = document.getElementById("fleet-capacity");
+  const script = document.getElementById("fleet-script");
+  sizing.addEventListener("input", () => {
+    if (fields.some(field => !field.value || !field.validity.valid)) {
+      capacity.textContent = "Enter a whole number from 1 to 1024 in each field.";
+      script.textContent = "";
+      return;
+    }
+    const [nodes, jobs, threads] = fields.map(field => field.valueAsNumber);
+    capacity.textContent = `${nodes * jobs} compiler slots across ${nodes * jobs * threads} allocated CPUs.`;
+    script.textContent = [
+      "#!/bin/bash", `#SBATCH --nodes=${nodes}`, "#SBATCH --ntasks-per-node=1",
+      `#SBATCH --cpus-per-task=${jobs * threads}`, "#SBATCH --time=00:30:00", "set -eu",
+      `lev lakefleet build --jobs-per-node ${jobs} --threads-per-job ${threads}`,
+      "lake --no-build build"
+    ].join("\n");
+  });
+})();

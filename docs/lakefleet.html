@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Build Lean projects on Slurm with persistent CPU workers and ordinary Lake artifacts.">
+    <title>Lakefleet on Slurm | lev documentation</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script defer src="vendor/highlight.min.js"></script>
+    <script defer src="vendor/highlightjs-lean.min.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body data-page="lakefleet">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="lev documentation home"><span class="brand-mark" aria-hidden="true">l</span><span>lev docs</span></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="docs-nav" data-nav-toggle>Menu</button>
+      <nav class="top-links" aria-label="Related links"><a href="https://github.com/Robertboy18/lev">GitHub</a><a href="https://lean-lang.org/">Lean</a><a href="https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Lake/">Lake</a></nav>
+    </header>
+    <button class="nav-scrim" type="button" aria-label="Close menu" data-nav-close></button>
+    <div class="docs-shell">
+      <aside class="sidebar" id="docs-nav" aria-label="Documentation navigation"><div class="sidebar-inner"><nav class="section-nav" aria-label="Documentation sections">
+        <div class="nav-group"><p class="nav-group-title">Start</p><a href="index.html" data-page-link="overview">Overview</a><a href="getting-started.html" data-page-link="getting-started">Getting started</a></div>
+        <div class="nav-group"><p class="nav-group-title">Guides</p><a href="lakefleet.html" data-page-link="lakefleet">Lakefleet on Slurm</a><a href="inspection.html" data-page-link="inspection">Inspection</a><a href="checking.html" data-page-link="checking">Checking</a><a href="cache.html" data-page-link="cache">Cache</a></div>
+        <div class="nav-group"><p class="nav-group-title">Reference</p><a href="reference.html" data-page-link="reference">Command reference</a><a href="https://github.com/Robertboy18/lev/blob/main/.agents/skills/lev/SKILL.md">Agent skill</a></div>
+      </nav></div></aside>
+      <main id="main-content"><div class="article-shell"><article class="article">
+        <header class="page-header"><h1>Lakefleet on Slurm</h1>
+          <p class="lead">Give one Lake build a pool of CPU workers. Independent modules can compile on different machines as soon as their imports are ready.</p></header>
+        <section id="allocation"><h2>Size an allocation</h2>
+          <p>Choose a compiler budget per node. More slots let a wide import graph advance on several modules at once. A large transitive import closure can make memory the limiting resource.</p>
+          <div class="fleet-sizing">
+            <label>Nodes<input id="fleet-nodes" type="number" min="1" max="1024" value="2"></label>
+            <label>Compilers per node<input id="fleet-jobs" type="number" min="1" max="1024" value="4"></label>
+            <label>Threads per compiler<input id="fleet-threads" type="number" min="1" max="1024" value="2"></label>
+          </div>
+          <p id="fleet-capacity" aria-live="polite">8 compiler slots across 16 allocated CPUs.</p>
+          <div class="command-block"><div class="command-label">build.sbatch</div><pre><code id="fleet-script">#!/bin/bash
+#SBATCH --nodes=2
+#SBATCH --ntasks-per-node=1
+#SBATCH --cpus-per-task=8
+#SBATCH --time=00:30:00
+set -eu
+lev lakefleet build --jobs-per-node 4 --threads-per-job 2
+lake --no-build build</code></pre></div>
+          <p>From the project root, run <code>elan toolchain install "$(cat lean-toolchain)"</code>, then <code>sbatch build.sbatch</code>. Supply your site's partition, account and memory request as needed. For a smaller step in an existing allocation, pass <code>--nodes N</code>. Set the compiler and thread counts explicitly to leave spare CPUs.</p>
+        </section>
+        <section id="workers"><h2>What runs where</h2>
+          <dl><dt>Coordinator node</dt><dd>The project’s Lake resolves targets and imports, chooses stale actions, and writes its usual artifacts and traces. Native compilation, linking and arbitrary Lakefile jobs run here.</dd>
+          <dt>All selected nodes</dt><dd>One persistent Slurm task per node runs the requested number of compiler processes. Each available slot asks for a ready Lean elaboration or deferred IR compilation. Use <code>--trace</code> to see the host, compiler and arguments. Each node prints its completed action count.</dd>
+          <dt>Shared workspace</dt><dd>The checkout, dependencies, cache and elan toolchain must be visible at the same absolute paths. Use Linux and Python 3 on every node. Workers connect to a private coordinator on the compute network, using a per-build key. Place the job on a trusted fabric that permits node-to-node TCP. A single-node build uses Unix sockets.</dd></dl>
+        </section>
+        <section id="reuse"><h2>Reuse, failure and recovery</h2>
+          <div class="command-block"><div class="command-label">A named target</div><pre><code>lev lakefleet build --trace -- MyLibrary
+lake --no-build build MyLibrary</code></pre></div>
+          <p>The second command exits successfully when Lake considers the target current. The same check works after editing and rebuilding one module. After a failed build, correct the error and rerun either builder. Lake decides which completed actions it can reuse. A lost worker ends the whole Slurm step so peers cannot publish into a restarted build. Set <code>--step-retries 1</code> to launch one fresh step in the same allocation after an interrupted build. The default is zero retries. A completed Lake run with a proof error exits immediately. <code>--action-timeout 600</code> gives each compiler invocation ten minutes and reports the host on timeout. If Slurm revokes the allocation, submit a new job against the same checkout. Use a separate checkout for concurrent builds of the same sources.</p>
+        </section>
+        <section id="measurements"><h2>Measurements</h2><p>On the Batteries <code>v4.36.0</code> library target (commit <code>b4b25a38</code>), stock Lake took 83.8 seconds on four CPUs. Lakefleet took 55.2 seconds with four CPUs on each of two nodes. The workers compiled 95 and 92 actions. Stock Lake accepted all 376 build jobs as current, and a warm fleet run compiled zero modules. Across the same 187 modules, all compiled Lean, IR, and generated C files compared were byte-identical to the local build.</p><p>This was one paired cold-build trial on shared NFS, with the same absolute checkout path, the project toolchain and Lake’s artifact cache disabled. Both runs began with an empty build directory. It measures a 1.52× wall-time improvement for this workload.</p><p>A separate generated executable with 512 leaf modules completed 1,027 elaboration and deferred IR actions across four nodes. The test ran the binary, checked an edit, propagated an error and verified reuse in both directions. Reproduce it with <code>python3 scripts/test-lakefleet.py --lev /shared/bin/lev --slurm --leaves 512 --scratch /shared/scratch</code> inside an allocation.</p><p>Use the same toolchain, targets, checkout and cache settings when comparing runs. Record the job allocation, wall time and worker counts. Queue time and compiler time answer different questions.</p></section>
+        <nav class="page-nav" aria-label="Previous and next pages"><a href="getting-started.html"><small>Previous</small><strong>Getting started</strong></a><a href="inspection.html"><small>Next</small><strong>Inspection</strong></a></nav>
+      </article><nav class="on-this-page" aria-label="On this page"><p>On this page</p><a href="#allocation">Size an allocation</a><a href="#workers">What runs where</a><a href="#reuse">Reuse and recovery</a><a href="#measurements">Measurements</a></nav></div></main>
+    </div>
+  </body>
+</html>

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="lev is a small companion to Lake for large Lean developments: it explains rebuilds, checks modules with external kernels incrementally, and keeps caches in check.">
+    <meta name="description" content="Build Lean projects on Slurm CPU nodes, inspect rebuilds, reuse external kernel checks, and manage artifact caches.">
     <title>lev documentation</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="styles.css">
@@ -16,33 +16,32 @@
     <header class="topbar">
       <a class="brand" href="index.html" aria-label="lev documentation home"><span class="brand-mark" aria-hidden="true">l</span><span>lev docs</span></a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="docs-nav" data-nav-toggle>Menu</button>
-      <nav class="top-links" aria-label="Related links"><a href="https://github.com/Robertboy18/lev">GitHub</a><a href="https://lean-lang.org/">Lean</a><a href="https://github.com/leanprover/lake">Lake</a></nav>
+      <nav class="top-links" aria-label="Related links"><a href="https://github.com/Robertboy18/lev">GitHub</a><a href="https://lean-lang.org/">Lean</a><a href="https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Lake/">Lake</a></nav>
     </header>
     <button class="nav-scrim" type="button" aria-label="Close menu" data-nav-close></button>
     <div class="docs-shell">
       <aside class="sidebar" id="docs-nav" aria-label="Documentation navigation"><div class="sidebar-inner"><nav class="section-nav" aria-label="Documentation sections">
         <div class="nav-group"><p class="nav-group-title">Start</p><a href="index.html" data-page-link="overview">Overview</a><a href="getting-started.html" data-page-link="getting-started">Getting started</a></div>
-        <div class="nav-group"><p class="nav-group-title">Guides</p><a href="inspection.html" data-page-link="inspection">Inspection</a><a href="checking.html" data-page-link="checking">Checking</a><a href="cache.html" data-page-link="cache">Cache</a></div>
+        <div class="nav-group"><p class="nav-group-title">Guides</p><a href="lakefleet.html" data-page-link="lakefleet">Lakefleet on Slurm</a><a href="inspection.html" data-page-link="inspection">Inspection</a><a href="checking.html" data-page-link="checking">Checking</a><a href="cache.html" data-page-link="cache">Cache</a></div>
         <div class="nav-group"><p class="nav-group-title">Reference</p><a href="reference.html" data-page-link="reference">Command reference</a><a href="https://github.com/Robertboy18/lev/blob/main/.agents/skills/lev/SKILL.md">Agent skill</a></div>
       </nav></div></aside>
       <main id="main-content"><div class="article-shell"><article class="article">
         <header class="page-header">
-          <p class="eyebrow">Documentation</p>
-          <h1>lev, a small companion to Lake</h1>
-          <p class="lead">Lake builds large Lean developments well. lev covers four jobs around those builds: it explains why Lake rebuilt what it rebuilt, checks every module with external kernels and rechecks only what an edit changed, keeps lev's and Lake's caches from growing without bound, and reports the tools a build or check depends on.</p>
-          <div class="meta-row"><span>lev 2.0</span><span>Lake projects</span><span>Linux, macOS, Windows</span></div>
+          <h1>Build and check Lean projects at scale</h1>
+          <p class="lead">Use Lakefleet to build one checkout across Slurm CPU nodes. When a proof changes, lev can show what rebuilt and reuse kernel verdicts for the slices that stayed the same.</p>
+          <div class="overview-links"><a href="lakefleet.html">Run a distributed build →</a><a href="checking.html">Check a development →</a></div>
         </header>
-
-        <section id="why">
-          <h2>Why lev exists</h2>
-          <p>A one-line edit low in Mathlib can rebuild thousands of modules. The reasons are in Lake's <code>.trace</code> files, but nothing reads them back to you. <code>lev inspect build</code> does.</p>
-          <p><code>lake check</code> replays the whole environment through the kernel on every run: Init, Std, every dependency and the project. For Mathlib that is a 7 minute export and a 53 minute single-threaded kernel run, no matter how small the edit. <code>lev check</code> checks each module as its own slice, caches every verdict by the slice's content, and after a typical Mathlib commit rechecks a handful of slices in about 20 seconds of checking.</p>
-          <p>Lake's artifact cache only grows, and <code>lake cache clean</code> is the one way to shrink it. <code>lev cache gc --lake</code> removes what no registered project references.</p>
+        <section id="why"><h2>From a cluster build to a checked result</h2>
+          <div class="command-block"><div class="command-label">In a Slurm batch allocation</div><pre><code>lev lakefleet build
+lake --no-build build
+lev check --no-build --kernel official --json</code></pre></div>
+          <p>Lakefleet writes ordinary Lake artifacts. The middle command verifies that Lake can use the completed build. The last command runs lev’s external checking workflow and returns a machine-readable verdict.</p>
         </section>
 
         <section id="commands">
           <h2>Commands</h2>
           <div class="table-wrap"><table><thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead><tbody>
+            <tr><th scope="row"><code>lev lakefleet build</code></th><td>Build Lake targets with persistent compiler workers on the allocated CPU nodes. <a href="lakefleet.html">Lakefleet on Slurm</a></td></tr>
             <tr><th scope="row"><code>lev inspect build</code></th><td>Runs <code>lake --verbose build</code> once and reports, for every module whose trace changed, the inputs that changed. <a href="inspection.html">Inspection</a></td></tr>
             <tr><th scope="row"><code>lev check</code></th><td>Exports every module with lev-export, checks one slice per module with the official kernel, <code>leanchecker-paranoid</code> or nanoda, reuses cached verdicts, and checks that the per-module results compose. <a href="checking.html">Checking</a></td></tr>
             <tr><th scope="row"><code>lev cache status</code>, <code>lev cache gc</code></th><td>Inventory lev's cache, the check caches and the Lake caches of registered projects, and remove unreferenced or unused entries older than an age gate. <a href="cache.html">Cache</a></td></tr>
@@ -51,10 +50,10 @@
         </section>
 
         <section id="boundaries">
-          <h2>Where lev stops</h2>
+          <h2>Build and verification boundaries</h2>
           <ul>
-            <li>Lake owns packages, builds and caches, and Lean owns elaboration. lev runs Lean and Lake through elan the way a plain <code>lake build</code> in the project would, and never changes Lake's environment.</li>
-            <li>lev writes only to its own cache directory. The one exception is <code>lev cache gc --lake --apply</code>, which deletes the Lake cache entries it listed.</li>
+            <li>Lake resolves package dependencies and records artifact traces. Lakefleet supplies compiler launchers for the project’s own toolchain.</li>
+            <li>Lakefleet uses a private build session below <code>.lake</code>. The cache collector deletes only the entries listed by an applied plan.</li>
             <li><code>lev check</code> is not a replacement for the trust model of <code>lake check</code>. Its slices are checked by the same kernels, but whether the slices compose is decided by lev's own small linker, not by a proved theorem. <a href="checking.html#limits">Checking</a> says what that means.</li>
             <li><code>lev inspect build</code> explains the build it ran. Lake overwrites its traces, so an earlier build cannot be explained after the fact.</li>
           </ul>
@@ -64,6 +63,7 @@
           <h2>Guides</h2>
           <div class="table-wrap"><table><thead><tr><th scope="col">Page</th><th scope="col">Covers</th></tr></thead><tbody>
             <tr><th scope="row"><a href="getting-started.html">Getting started</a></th><td>Installing lev and a first run of each command.</td></tr>
+            <tr><th scope="row"><a href="lakefleet.html">Lakefleet on Slurm</a></th><td>Allocation sizing, worker placement, measured timings and recovery.</td></tr>
             <tr><th scope="row"><a href="inspection.html">Inspection</a></th><td>How <code>lev inspect build</code> reads Lake's traces, and how to read its report.</td></tr>
             <tr><th scope="row"><a href="checking.html">Checking</a></th><td>Slices, views, the composition check, the kernels, measured numbers on Mathlib, and the limits.</td></tr>
             <tr><th scope="row"><a href="cache.html">Cache</a></th><td>What lev keeps, what <code>lev cache gc</code> removes, and what protects an entry.</td></tr>
@@ -71,7 +71,7 @@
           </tbody></table></div>
         </section>
         <nav class="page-nav" aria-label="Previous and next pages"><span></span><a href="getting-started.html"><small>Next</small><strong>Getting started</strong></a></nav>
-      </article><nav class="on-this-page" aria-label="On this page"><p>On this page</p><a href="#why">Why lev exists</a><a href="#commands">Commands</a><a href="#boundaries">Where lev stops</a><a href="#guides">Guides</a></nav></div></main>
+      </article><nav class="on-this-page" aria-label="On this page"><p>On this page</p><a href="#why">Build and check</a><a href="#commands">Commands</a><a href="#boundaries">Build and verification boundaries</a><a href="#guides">Guides</a></nav></div></main>
     </div>
   </body>
 </html>

@@ -1,13 +1,14 @@
 //! Command dispatch and the context every command shares.
 //!
 //! lev runs Lean and Lake through elan, the way a plain `lake build` in the
-//! project would, and never changes Lake's environment.
+//! project would, with the project's toolchain.
 
 mod cache;
 mod check;
 mod doctor;
 mod exporter;
 mod inspect_build;
+mod lakefleet;
 
 use std::ffi::OsString;
 use std::path::PathBuf;
@@ -54,6 +55,9 @@ pub fn execute(cli: Cli) -> Result<i32> {
         CliCommand::Cache(args) => match args.command {
             CacheCommand::Status(args) => cache::status(&context, args),
             CacheCommand::Gc(args) => cache::gc(&context, args),
+        },
+        CliCommand::Lakefleet(args) => match args.command {
+            crate::cli::LakefleetCommand::Build(args) => lakefleet::run(&context, args),
         },
         CliCommand::Doctor(args) => doctor::run(&context, args),
     }

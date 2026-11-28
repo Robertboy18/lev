@@ -23,6 +23,14 @@ the machine is set up for a build or a kernel check.
 Do not change `lean-toolchain` unless the task calls for a project-wide
 upgrade.
 
+## Build Across Slurm Nodes
+
+Inside a Linux CPU allocation with one task per node, use `lev lakefleet build`.
+Use `--jobs-per-node` to cap concurrent compilers for memory-heavy imports and
+`--threads-per-job` to choose each compiler's CPU budget. Use `--trace` for
+placement and `lake --no-build build` with the same targets to check reuse.
+The checkout, dependencies and toolchain must be visible on every worker.
+
 ## Explain A Rebuild
 
 ```console

@@ -1,155 +1,75 @@
 # lev
 
-Lake builds large Lean developments well. I kept running into the jobs
-around those builds that it leaves to you. A one-line edit low in Mathlib
-can rebuild thousands of modules, and the reasons are sitting in Lake's
-`.trace` files, but nothing reads them back. `lake check` replays the whole
-environment through the kernel on every run, so a one-line edit costs the
-same hour as a fresh checkout. The artifact cache only grows. `lake cache
-clean` is the one way to shrink it. And when a build or a kernel check fails
-on a new machine, the cause is often a missing tool or a cache on the wrong
-filesystem.
+Build and check large Lean projects. **Lakefleet** distributes a single Lake build across Slurm CPU nodes. After an edit, lev can explain what rebuilt, reuse external kernel verdicts, and show which cached artifacts your projects still use.
 
-`lev` is a small companion to Lake for those jobs. Lake still owns packages,
-builds and caches, and Lean's kernels still check the proofs.
-
-[Documentation](https://robertboy18.github.io/lev/) |
-[Checking](https://robertboy18.github.io/lev/checking.html) |
-[Command reference](https://robertboy18.github.io/lev/reference.html)
+[Lakefleet guide](https://robertboy18.github.io/lev/lakefleet.html) · [Incremental checking](https://robertboy18.github.io/lev/checking.html) · [Command reference](https://robertboy18.github.io/lev/reference.html)
 
 ## Install
 
-The Cargo package is named `lev-cli` and installs the `lev` binary:
+Install [Rust](https://rustup.rs/) and [elan](https://github.com/leanprover/elan), then run:
 
-```console
+```sh
 cargo install --git https://github.com/Robertboy18/lev --locked lev-cli
-lev --version
 lev doctor
 ```
 
-Install [Rust](https://rustup.rs/) first if `cargo` is not already available.
-lev runs Lean and Lake through [elan](https://github.com/leanprover/elan).
+## Build on a CPU cluster
 
-## Why did that rebuild?
+From a project checkout on shared storage, install its pinned toolchain and submit a build. Add your site's partition and account options to the submission.
 
-```console
-lev inspect build
+```sh
+elan toolchain install "$(cat lean-toolchain)"
+sbatch --nodes=2 --ntasks-per-node=1 --cpus-per-task=8 --time=00:30:00 \
+  --wrap='lev lakefleet build --jobs-per-node 4 --threads-per-job 2'
+```
+
+This requests eight CPUs on each of two nodes. Each worker can run four compiler processes with two Lean threads apiece. One Lake instance resolves imports, runs targets and records the traces. It sends ready `lean` and `leanir` actions to the workers. Native compilation, linking and custom build actions run on the coordinator node. The checkout, dependencies and toolchain must have the same absolute paths on every worker. Multi-node builds need Python 3 and a trusted network between compute nodes.
+
+On Batteries, a two-node build took **55.2 s** versus **83.8 s** for stock Lake on one node, with four allocated CPUs per node. A separate four-node test completed 1,027 compiler actions for a generated executable.
+
+Pass ordinary Lake targets after `--` or use `--trace` to see placement. For an evaluation pipeline, these commands can run in the same batch script:
+
+```sh
+lev lakefleet build --trace -- MyLibrary
+lake --no-build build MyLibrary
+```
+
+Use `--step-retries 1` to restart an interrupted worker step once in the same allocation. Use `--action-timeout 600` for a ten-minute per-compiler budget. Slurm stops the peer ranks on worker loss, and a fresh Lake instance resumes from completed artifacts. A Lean error is returned without retrying the step.
+
+The second command verifies that ordinary Lake considers the requested artifacts current. A warm build submits zero compiler actions. Wide import graphs offer the most parallel work. Deep import chains, filesystem latency and per-process memory limit how much a larger allocation can help. The [guide](https://robertboy18.github.io/lev/lakefleet.html) covers sizing, failure recovery and measured results.
+
+## Explain a rebuild
+
+```sh
 lev inspect build --why Mathlib.Order.Basic -- Mathlib
 lev inspect build --json
 ```
 
-`lev inspect build` reads the trace of every module in every package, runs
-`lake --verbose build` with Lake's output passing through, and reads the
-traces again. For each module whose trace changed, it reports the inputs that
-changed: the source file, an import, the options, or the Lean commit. A trace
-that came from a cache download records no inputs, so for those modules lev
-names the changed imports that explain the rebuild. `--why MODULE` follows
-the causes back to the module that rebuilt for its own reasons.
+lev snapshots Lake's traces before and after the build it runs. It follows changes in a source file, its imports, build options or toolchain back to the module that started a rebuild.
 
-## Checking only what changed
+## Check what changed
 
-```console
-lev check
+```sh
 lev check --kernel official --kernel nanoda --jobs 16
 lev check --no-build --json
 ```
 
-`lev check` builds the project, exports every module once with lev-export
-(a per-module exporter in [`lean/export`](lean/export) that lev builds for
-each toolchain), and checks each module as its own slice: the module's own
-constants in full, imported theorems as axioms of the same type, and the
-imported definitions it needs in full. The official kernel, its statically
-linked build `leanchecker-paranoid`, and nanoda check the slices. Every
-verdict is cached under the slice's content hash. A new proof of the same
-statement rechecks the module's own slice, and the slices of importers that
-needed the closure view, since a closure slice copies imported theorem
-bodies. A new statement rechecks the importers that use it. A small linker
-then checks that the accepted slices compose into one environment. The
-exporter, Lake's queries and the kernels run in a `bwrap` sandbox like the
-one `lake check` uses. The exit status is 0 for accept and 1 for reject: a
-kernel rejected a slice in every view, or a linker rule failed. It is 2 when
-lev could not finish the check, because of a setup error or a kernel run
-that ended in an error, a timeout or a decline, and the summary names the
-modules it could not check.
+lev exports per-module slices, runs external kernels and caches verdicts by content hash. After a proof edit it can reuse verdicts for unchanged slices. On a historical 20-commit Mathlib run, a typical edit rechecked one to seven slices in about 20 seconds of checking. Those measurements cover kernel checking. Lakefleet compilation timings are recorded separately in the guide.
 
-On Mathlib (commit ae9dcc7a4b, 96-core machine), the path `lake check` takes
-is a 7:04 export plus 52:37 of single-threaded kernel time. lev-export writes
-all 11,136 modules in 26 s with 16 jobs, and a cold `lev check` with the
-official kernel takes 5:44 with 32 jobs. Its kernel time adds up to about
-three times the single full check, because every slice rechecks the imported
-definitions it copies. Over 20 consecutive Mathlib master commits, a typical
-commit rechecked 1 to 7 slices in about 20 s of checking. The `nnnorm` to
-`nnNorm` rename across 174 files rechecked 791 slices in 76 s, a definition
-change 222 slices in 31 s, and a Batteries bump 11 slices.
+An accept relies on lev's linker to establish that accepted slices compose. This differs from replaying the full environment with `lake check`. Exit codes are 0 for accept, 1 for reject, and 2 when a check could not finish. The [checking guide](https://robertboy18.github.io/lev/checking.html) describes the trust assumptions, checker compatibility and measurements.
 
-This is not a replacement for the trust model of `lake check` in one respect:
-whether the slices compose is decided by my own small linker, not by a proved
-theorem. con-leche PR #13 (Joachim Breitner, still open) checks module by
-module with a proved composition theorem. The verified kernels con-leche and
-con-ron decline lev's slices, because they reject non-standard axioms and an
-axiomized import is one. The [checking guide](https://robertboy18.github.io/lev/checking.html)
-covers the views, the linker rules and the other limits.
+## Maintain an installation
 
-## Keeping the caches in check
+| Command | Use it to |
+| --- | --- |
+| `lev doctor` | Inspect the project toolchain, kernels, sandbox and cache locations. |
+| `lev cache status` | Inventory lev's caches and the Lake caches used by registered projects. |
+| `lev cache gc --lake` | Preview aged, unreferenced entries. Add `--apply` to delete the listed entries. |
 
-```console
-lev cache status
-lev cache gc
-lev cache gc --lake
-lev cache gc --lake --apply
-```
+Garbage collection uses registered projects to determine which artifacts to keep. Projects that share a cache and have never run through lev may have to rebuild collected entries.
 
-Every `lev inspect build` and `lev check` registers its project. `lev cache
-status` inventories lev's cache, the exporter builds, references and verdicts
-of `lev check`, and the Lake caches the registered projects use, and reports
-mappings whose artifacts are missing. `lev cache gc` lists the check caches
-no check used in the last 30 days (`--max-age-days N`) and the records of
-projects that are gone. With `--lake` it also lists the Lake mappings and
-artifacts older than the same gate that no registered project's traces
-reference. `--apply` deletes the list. Lake builds of projects lev has never
-seen are not protected, and the list says when a Lake cache may serve such
-projects, as the toolchain's default cache does, so read it before applying
-it. A Lake cache whose references lev cannot read in full (an unreadable
-trace or manifest, or a lakefile that sets `buildDir`) is skipped, with the
-reason.
+## Development
 
-## Checking a machine
+See [CONTRIBUTING.md](CONTRIBUTING.md) for Rust, exporter, compatibility and distributed tests, and [SECURITY.md](SECURITY.md) for the build and checking trust boundaries. The [agent skill](.agents/skills/lev/SKILL.md) describes the same workflows for coding agents.
 
-```console
-lev doctor
-lev doctor --json
-```
-
-`lev doctor` reports elan, Lean, and Lake for the project's toolchain, Git,
-`bwrap`, the kernel checkers the toolchain ships, whether `lev check` has
-built its exporter for the toolchain yet, where Lake's artifact cache lives
-and whether it sits on the project's filesystem, and lev's own cache
-directory. Lake hard-links cached artifacts only within one filesystem and
-copies them otherwise, without saying so.
-
-## Developing lev
-
-```console
-cargo fmt --all -- --check
-cargo clippy --all-targets --all-features -- -D warnings
-cargo test
-```
-
-`cargo test` also checks that the links between the documentation pages
-resolve, and runs `lev check` end to end on a tiny Lake project when elan,
-the toolchain lev-export targets and `bwrap` are installed. On a network
-filesystem, point `CARGO_TARGET_DIR` at local scratch first.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development commands and
-[SECURITY.md](SECURITY.md) for trust boundaries. Bug reports and focused pull
-requests are welcome. The repo also ships an
-[agent skill](.agents/skills/lev/SKILL.md) for coding agents working in Lean
-projects.
-
-## License
-
-Made by Robert Joseph George. lev is available under the
-[MIT License](LICENSE-MIT). The writer in `lean/export` is a fork of
-LeanExport from the Lean toolchain, which is under the Apache-2.0 license.
+Made by Robert Joseph George. lev is available under the [MIT License](LICENSE-MIT). The writer in [lean/export](lean/export) derives from LeanExport, under Apache-2.0.

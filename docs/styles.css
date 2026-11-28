@@ -1784,3 +1784,29 @@ tbody tr:last-child td {
     transition: none;
   }
 }
+
+.overview-links, .fleet-sizing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 1rem;
+}
+.overview-links a { font-family: var(--sans); font-weight: 600; }
+.fleet-sizing label {
+  flex: 1 1 9rem;
+  display: grid;
+  gap: .35rem;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: .9rem;
+}
+.fleet-sizing input {
+  width: 100%;
+  padding: .6rem .75rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: .3rem;
+  font-family: var(--mono);
+}
+#fleet-capacity { font-weight: 600; color: var(--green-deep); }
