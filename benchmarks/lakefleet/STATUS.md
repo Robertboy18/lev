@@ -16,9 +16,9 @@ Development began at `08262814bd60648dbc03f8fc5ef7775fcf8cfc2a`, clean. Since th
 | P1-02 scaling and edit histories | in_progress | Prior GRH study is historical evidence. | Stable project scaling and 50-revision chronology |
 | P1-03 Slurm usability | in_progress | Site template and budget-checked submission rendering. | Independent reproduction |
 | P1-04 locality | deferred | Shared filesystem is the reference configuration. | G3 evidence of storage headroom |
-| P2-01 shared actions | deferred | Requires measured duplicate work after normal caching. | G3 |
+| P2-01 shared actions | implemented | The primed six-submission fixture has one exact duplicate. Independent and shared execution both returned all six expected verdicts, with six and five executions respectively. | External trace headroom and general compiler action identity remain open. |
 | P2-02 candidate scheduling | deferred | Requires queueing and overlap traces. | G3 |
-| P2-03 acceptance ledger | not_started | Requires identified checker, comparator and axiom obligations. | Fixed candidate receipts |
+| P2-03 acceptance ledger | validated | The fixed 4.36 fixture binds exact sources, compiled proof, stock checker, reference statement and axiom allowlist. Stock and two-node replay both matched all six expected verdicts. | Controlled fixture only; authentic external submissions require a protected controller. |
 | P2-04 bounded model | validated | `lean/lakefleet/model/Execution.lean` models publication, demand, coverage and differential replay. | Lean 4.36.0 checked commit `ca7c5f8`; the model README records the bridge and assumptions. |
 | P2-05 persistent contexts | deferred | Requires measured setup cost. | G3 |
 | P2-06 export/indexing | deferred | Requires measured export bottleneck. | G3 |

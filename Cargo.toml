@@ -17,6 +17,8 @@ include = [
     "/scripts/**",
     "/benchmarks/lakefleet/*.json",
     "/benchmarks/lakefleet/experiments/*.json",
+    "/benchmarks/lakefleet/candidates/**",
+    "/benchmarks/lakefleet/schemas/*.json",
     "/lean/lakefleet/model/**",
     "/src/**",
     "/lean/export/*.lean",

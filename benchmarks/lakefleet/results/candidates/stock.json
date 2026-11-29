@@ -1,0 +1,44 @@
+[
+  {
+    "candidate_id": "rfl",
+    "status": "accepted",
+    "expected": "accepted",
+    "seconds": 25.066834587603807,
+    "coverage_key": "5357c9ca467b9fce2105dd356f4a0d9c8194323ce5b4d42449bbbd59dcbec276"
+  },
+  {
+    "candidate_id": "named",
+    "status": "accepted",
+    "expected": "accepted",
+    "seconds": 7.780618879944086,
+    "coverage_key": "996315dcab0cba537ddb621d27734d7764557f8cd56e0837a4ae5f6d34893223"
+  },
+  {
+    "candidate_id": "repeat-rfl",
+    "status": "accepted",
+    "expected": "accepted",
+    "seconds": 7.229485519230366,
+    "coverage_key": "5357c9ca467b9fce2105dd356f4a0d9c8194323ce5b4d42449bbbd59dcbec276"
+  },
+  {
+    "candidate_id": "wrong-statement",
+    "status": "rejected",
+    "expected": "rejected",
+    "seconds": 8.030395399779081,
+    "coverage_key": "df90affd3729fe965a9fd8c47313e1f9cb13fa86e80298b008fe32d355e8419b"
+  },
+  {
+    "candidate_id": "extra-axiom",
+    "status": "rejected",
+    "expected": "rejected",
+    "seconds": 6.978200159966946,
+    "coverage_key": "dd03d0d950e6a3f441b23ee9ee931e214a80ebecd6e4bc182da9fc591e546496"
+  },
+  {
+    "candidate_id": "ill-typed",
+    "status": "rejected",
+    "expected": "rejected",
+    "seconds": 2.2735192105174065,
+    "coverage_key": "3560932d8b36b6f505351ee34ed4f2fcce8fedbb6c93caf4e54900bfd51cc203"
+  }
+]

@@ -1,0 +1,13 @@
+# Fixed candidate replay
+
+The controlled workload uses six small Lean 4.36 submissions for one fixed challenge. The controller compiles each exact proof body, invokes the installed `leanchecker` on the compiled `Submitted` module, tests definitional equality with the trusted reference statement, and inspects transitive axiom dependencies. Its policy requires a theorem declaration and an empty axiom set. A checker infrastructure failure or missing evidence leaves an incomplete verdict. The verifier binds receipts to the proof body, compiled module, challenge, policy and binaries and checks log digests.
+
+```sh
+python3 scripts/candidate-lakefleet.py replay "$SHARED/independent" --lanes 2
+python3 scripts/candidate-lakefleet.py replay "$SHARED/shared" --lanes 2 --share
+python3 scripts/candidate-lakefleet.py verify "$SHARED/shared"
+```
+
+Both modes seed a compiled common challenge and verify its freshness separately in each executing workspace. All candidates arrive at batch start. With sharing, the single controller coalesces exact requests for this closed fixture, checks each distinct proof body, and materializes separate subscriber evidence. The service retains demands independently and fences a replacement execution from an obsolete one. Results and execution paths belong to one invocation. The corpus and controller run in trusted directories. The implementation currently serves this controlled trace. Production Lake builds continue to use Lake's normal cache and scheduler.
+
+The workload contains one intentional duplicate, two different valid proof bodies, a weakened statement, a forbidden axiom and an ill-typed submission. It measures the mechanism under known overlap. Generalizing to naturally occurring agent submissions requires a measured real trace, a fixed model/token budget and an independently controlled execution environment.

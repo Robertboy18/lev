@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "allowed_axioms": [],
+  "challenge": "Challenge.reference",
+  "target": "Submitted.answer",
+  "arrivals": [
+    {
+      "id": "rfl",
+      "source": "theorem answer (n : Nat) : n + 0 = n := rfl",
+      "expected": "accepted"
+    },
+    {
+      "id": "named",
+      "source": "theorem answer (n : Nat) : n + 0 = n := Nat.add_zero n",
+      "expected": "accepted"
+    },
+    {
+      "id": "repeat-rfl",
+      "source": "theorem answer (n : Nat) : n + 0 = n := rfl",
+      "expected": "accepted"
+    },
+    {
+      "id": "wrong-statement",
+      "source": "theorem answer : True := True.intro",
+      "expected": "rejected"
+    },
+    {
+      "id": "extra-axiom",
+      "source": "axiom assumed (n : Nat) : n + 0 = n\ntheorem answer (n : Nat) : n + 0 = n := assumed n",
+      "expected": "rejected"
+    },
+    {
+      "id": "ill-typed",
+      "source": "theorem answer (n : Nat) : n + 0 = n := False.intro",
+      "expected": "rejected"
+    }
+  ]
+}
