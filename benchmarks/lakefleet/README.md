@@ -63,6 +63,16 @@ Verify a downloaded archive with `python3 scripts/analyze-lakefleet.py verify-pa
 
 For a measured elaboration profile, run `lev --project "$RUN/workspace" inspect imports --json > imports.json`, then `python3 scripts/analyze-lakefleet.py profile "$RUN" imports.json`. The profiler matches successful compiler intervals to direct Lake imports in the same workspace and checks their ordering. It reports observed concurrency, total compiler time and the heaviest import chain. Deferred IR, native jobs and already-built imports fall outside this profile.
 
+The matched repeat on Skylake uses one Fleet executable for all twelve stock and Fleet comparison trials, with three independently scheduled runs per layout. The stock eight-CPU median was 65.3 s. Fleet medians at one, two and four nodes with four CPUs each were 132.7 s, 87.9 s and 57.8 s. An earlier scaling batch contained two Fleet executable digests. Keep that batch separate in analyses. [Matched repeat index](results/batteries-fixed-scaling.json) · [Plot](results/batteries-fixed-scaling.png) · [Earlier batch](results/batteries-scaling.json)
+
 [Failure and recovery](RECOVERY.md) · [Chronological edit replay](history/README.md) · [Candidate evaluation](candidates/README.md)
 
 [Run index](results/batteries-436.json) · [Figure](results/batteries-436.png) · [Evidence archive](results/batteries-436.tar.gz) · [Implementation ledger](STATUS.md) · [Formal model](../../lean/lakefleet/model/README.md)
+
+## Repeated external checks
+
+A process checking the same immutable export more than once can retain its parsed modules and Merkle index using `lev::check::PreparedExport`. Each check reads and verifies the export digest and reapplies the requested scope, reference, kernels and linking policy. Drop the handle to release the index.
+
+On one stable 4.36 ITPEval submission with 670 modules, a fresh parse and check with cached slice verdicts took 27.39 s. Preparing the index once took 20.45 s and checking with it took 8.84 s. Both paths produced identical reports apart from timing. Each reused 2,243 slice verdicts across the official, paranoid and Nanoda policies. This measures the cost of repeated checking after export and initial kernel validation. [Complete check with cold and warm verdict caches](results/itpeval-horn/multi-kernel-436.json) · [Index reuse pilot](results/prepared-export-436.json) · [Runnable comparison](../../examples/prepared_export.rs)
+
+For the import pipeline and native coordinator options, see the [stable 4.36 build instructions and measurements](IMPORT_PIPELINING.md).

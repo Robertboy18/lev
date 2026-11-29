@@ -1,0 +1,715 @@
+{
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "repository": "https://github.com/leanprover-community/batteries",
+  "revision": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+  "targets": [
+    "+Batteries.Data.Fin.Lemmas:irArts",
+    "+Batteries.Data.AssocList:irArts"
+  ],
+  "deferred_modules": [
+    "Batteries.Data.Nat.Lemmas",
+    "Batteries.Data.Fin.Lemmas",
+    "Batteries.Data.AssocList.Lemmas",
+    "Batteries.Data.AssocList"
+  ],
+  "output_map_encoding": "SHA-256 of sorted, compact JSON mapping relative build paths to SHA-256 file digests",
+  "timing": "Fresh project build directory each time. Elapsed command wall time excludes allocation wait and subsequent stock freshness and inventory checks. Native warm refers only to the coordinator executable.",
+  "stock_threads": 2,
+  "fleet_jobs_per_node": 2,
+  "fleet_threads_per_job": 1,
+  "cohorts": [
+    {
+      "slurm_job": "8791071",
+      "runtime": {
+        "driver_sha256": "7c720ebef0922341bebc92b06d37711d3d9055fbb925e25f7fbfa499f56f7a6a",
+        "lev_version": "2.1.0",
+        "pipeline_driver_sha256": "5d70abfeeaa8c1196faaaae28c53b8f54238e49284735211e14b4b5ea1e60657",
+        "worker_sha256": "6fd63ad7ecc69abec59dc956ddf77f3414102a197c7ce29ce39ff351b1de39c6"
+      },
+      "runs": [
+        {
+          "arm": "stock-default",
+          "nodes": 1,
+          "cpus_per_node": 2,
+          "seconds": 11.007,
+          "files": 56,
+          "dispatch": {},
+          "output_map_sha256": "b2829ad89be14d57ead87a3ec14526f43f56a8640d0419038532f1e0c5d49378",
+          "stock_freshness": "All targets up-to-date (17 jobs)."
+        },
+        {
+          "arm": "stock",
+          "nodes": 1,
+          "cpus_per_node": 2,
+          "seconds": 12.309,
+          "files": 56,
+          "dispatch": {},
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "stock_freshness": "All targets up-to-date (17 jobs)."
+        },
+        {
+          "arm": "fleet1",
+          "nodes": 1,
+          "cpus_per_node": 2,
+          "seconds": 23.112,
+          "files": 56,
+          "dispatch": {
+            "hpc-21-15.cm.cluster lean": 8,
+            "hpc-21-15.cm.cluster leanir": 4
+          },
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "stock_freshness": "All targets up-to-date (17 jobs).",
+          "workers_ready_seconds": 0.009
+        },
+        {
+          "arm": "pipeline1",
+          "nodes": 1,
+          "cpus_per_node": 2,
+          "seconds": 40.205,
+          "files": 56,
+          "dispatch": {
+            "hpc-21-16.cm.cluster lean": 8,
+            "hpc-21-16.cm.cluster leanir": 4
+          },
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "stock_freshness": "All targets up-to-date (17 jobs).",
+          "workers_ready_seconds": 0.017
+        },
+        {
+          "arm": "pipeline2",
+          "nodes": 2,
+          "cpus_per_node": 2,
+          "seconds": 30.484,
+          "files": 56,
+          "dispatch": {
+            "hpc-21-15.cm.cluster lean": 8,
+            "hpc-21-15.cm.cluster leanir": 4
+          },
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "stock_freshness": "All targets up-to-date (17 jobs).",
+          "workers_ready_seconds": 29.939
+        },
+        {
+          "arm": "fleet2",
+          "nodes": 2,
+          "cpus_per_node": 2,
+          "seconds": 30.524,
+          "files": 56,
+          "dispatch": {
+            "hpc-21-15.cm.cluster lean": 8,
+            "hpc-21-15.cm.cluster leanir": 4
+          },
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "stock_freshness": "All targets up-to-date (17 jobs).",
+          "workers_ready_seconds": 25.054
+        }
+      ]
+    },
+    {
+      "slurm_job": "8791100",
+      "runtime": {
+        "driver_sha256": "7c720ebef0922341bebc92b06d37711d3d9055fbb925e25f7fbfa499f56f7a6a",
+        "lev_version": "2.1.0",
+        "pipeline_driver_sha256": "5d70abfeeaa8c1196faaaae28c53b8f54238e49284735211e14b4b5ea1e60657",
+        "pipeline_toolchain": "leanprover/lean4:v4.36.0",
+        "worker_sha256": "b9fc708e9dfd5224742612ab9319f0a99f7cc33c2d804d52478da52c7c1f2fe0"
+      },
+      "runs": [
+        {
+          "arm": "stock",
+          "nodes": 1,
+          "cpus_per_node": 2,
+          "seconds": 11.818,
+          "files": 56,
+          "dispatch": {},
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "stock_freshness": "All targets up-to-date (17 jobs)."
+        },
+        {
+          "arm": "fleet2",
+          "nodes": 2,
+          "cpus_per_node": 2,
+          "seconds": 16.45,
+          "files": 56,
+          "dispatch": {
+            "hpc-21-15.cm.cluster lean": 5,
+            "hpc-21-16.cm.cluster lean": 3,
+            "hpc-21-15.cm.cluster leanir": 1,
+            "hpc-21-16.cm.cluster leanir": 3
+          },
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "stock_freshness": "All targets up-to-date (17 jobs).",
+          "workers_ready_seconds": 0.166
+        },
+        {
+          "arm": "pipeline2",
+          "nodes": 2,
+          "cpus_per_node": 2,
+          "seconds": 16.702,
+          "files": 56,
+          "dispatch": {
+            "hpc-21-15.cm.cluster lean": 4,
+            "hpc-21-16.cm.cluster lean": 4,
+            "hpc-21-15.cm.cluster leanir": 2,
+            "hpc-21-16.cm.cluster leanir": 2
+          },
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "stock_freshness": "All targets up-to-date (17 jobs).",
+          "workers_ready_seconds": 0.049
+        },
+        {
+          "arm": "pipeline2b",
+          "nodes": 2,
+          "cpus_per_node": 2,
+          "seconds": 15.236,
+          "files": 56,
+          "dispatch": {
+            "hpc-21-15.cm.cluster lean": 4,
+            "hpc-21-16.cm.cluster lean": 4,
+            "hpc-21-15.cm.cluster leanir": 1,
+            "hpc-21-16.cm.cluster leanir": 3
+          },
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "stock_freshness": "All targets up-to-date (17 jobs).",
+          "workers_ready_seconds": 0.299
+        },
+        {
+          "arm": "fleet2b",
+          "nodes": 2,
+          "cpus_per_node": 2,
+          "seconds": 14.271,
+          "files": 56,
+          "dispatch": {
+            "hpc-21-15.cm.cluster lean": 3,
+            "hpc-21-16.cm.cluster lean": 5,
+            "hpc-21-15.cm.cluster leanir": 3,
+            "hpc-21-16.cm.cluster leanir": 1
+          },
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "stock_freshness": "All targets up-to-date (17 jobs).",
+          "workers_ready_seconds": 0.048
+        }
+      ]
+    },
+    {
+      "slurm_job": "8791143",
+      "runtime": {
+        "driver_sha256": "d5b28490ba08f8ad4a6e1ab4d35224cdb437b504c140c8b73ad44809b1d2f65c",
+        "lev_version": "2.1.0",
+        "pipeline_driver_sha256": "0fd4192da8d2e0cd6cfb699b3ac0f9e5ee92e0c111c12d53aea77db17dc918fe",
+        "pipeline_toolchain": "leanprover/lean4:v4.36.0",
+        "worker_sha256": "35f5d41cb6efdef6540f924fbb6d7cb323e9c8a1c81fced52f2bc2193d1df353"
+      },
+      "runs": [
+        {
+          "arm": "stock",
+          "nodes": 1,
+          "cpus_per_node": 2,
+          "seconds": 13.202,
+          "files": 56,
+          "dispatch": {},
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "stock_freshness": "All targets up-to-date (17 jobs)."
+        },
+        {
+          "arm": "fleet-source",
+          "nodes": 2,
+          "cpus_per_node": 2,
+          "seconds": 16.689,
+          "files": 56,
+          "dispatch": {
+            "hpc-90-29.cm.cluster lean": 5,
+            "hpc-90-30.cm.cluster lean": 3,
+            "hpc-90-29.cm.cluster leanir": 1,
+            "hpc-90-30.cm.cluster leanir": 3
+          },
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "stock_freshness": "All targets up-to-date (17 jobs).",
+          "workers_ready_seconds": 0.048,
+          "driver_cache": "source",
+          "driver_prepare_seconds": 3.691762685775757e-05
+        },
+        {
+          "arm": "fleet-native-first",
+          "nodes": 2,
+          "cpus_per_node": 2,
+          "seconds": 14.683,
+          "files": 56,
+          "dispatch": {
+            "hpc-90-29.cm.cluster lean": 4,
+            "hpc-90-30.cm.cluster lean": 4,
+            "hpc-90-30.cm.cluster leanir": 2,
+            "hpc-90-29.cm.cluster leanir": 2
+          },
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "stock_freshness": "All targets up-to-date (17 jobs).",
+          "workers_ready_seconds": 0.13,
+          "driver_cache": "built",
+          "driver_prepare_seconds": 5.255633931607008
+        },
+        {
+          "arm": "pipeline-native-first",
+          "nodes": 2,
+          "cpus_per_node": 2,
+          "seconds": 17.146,
+          "files": 56,
+          "dispatch": {
+            "hpc-90-30.cm.cluster lean": 4,
+            "hpc-90-29.cm.cluster lean": 4,
+            "hpc-90-30.cm.cluster leanir": 3,
+            "hpc-90-29.cm.cluster leanir": 1
+          },
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "stock_freshness": "All targets up-to-date (17 jobs).",
+          "workers_ready_seconds": 5.015,
+          "driver_cache": "built",
+          "driver_prepare_seconds": 6.238834101706743
+        },
+        {
+          "arm": "pipeline-source",
+          "nodes": 2,
+          "cpus_per_node": 2,
+          "seconds": 17.326,
+          "files": 56,
+          "dispatch": {
+            "hpc-90-29.cm.cluster lean": 3,
+            "hpc-90-30.cm.cluster lean": 5,
+            "hpc-90-29.cm.cluster leanir": 2,
+            "hpc-90-30.cm.cluster leanir": 2
+          },
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "stock_freshness": "All targets up-to-date (17 jobs).",
+          "workers_ready_seconds": 0.066,
+          "driver_cache": "source",
+          "driver_prepare_seconds": 3.411248326301575e-05
+        },
+        {
+          "arm": "pipeline-native-warm",
+          "nodes": 2,
+          "cpus_per_node": 2,
+          "seconds": 9.75,
+          "files": 56,
+          "dispatch": {
+            "hpc-90-29.cm.cluster lean": 4,
+            "hpc-90-30.cm.cluster lean": 4,
+            "hpc-90-30.cm.cluster leanir": 2,
+            "hpc-90-29.cm.cluster leanir": 2
+          },
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "stock_freshness": "All targets up-to-date (17 jobs).",
+          "workers_ready_seconds": 0.145,
+          "driver_cache": "hit",
+          "driver_prepare_seconds": 0.008074939250946045
+        },
+        {
+          "arm": "fleet-native-warm",
+          "nodes": 2,
+          "cpus_per_node": 2,
+          "seconds": 11.818,
+          "files": 56,
+          "dispatch": {
+            "hpc-90-29.cm.cluster lean": 5,
+            "hpc-90-30.cm.cluster lean": 3,
+            "hpc-90-30.cm.cluster leanir": 1,
+            "hpc-90-29.cm.cluster leanir": 3
+          },
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "stock_freshness": "All targets up-to-date (17 jobs).",
+          "workers_ready_seconds": 5.069,
+          "driver_cache": "hit",
+          "driver_prepare_seconds": 0.006434883922338486
+        },
+        {
+          "arm": "pipeline-source-repeat",
+          "nodes": 2,
+          "cpus_per_node": 2,
+          "seconds": 19.08,
+          "files": 56,
+          "dispatch": {
+            "hpc-90-29.cm.cluster lean": 3,
+            "hpc-90-30.cm.cluster lean": 5,
+            "hpc-90-29.cm.cluster leanir": 3,
+            "hpc-90-30.cm.cluster leanir": 1
+          },
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "stock_freshness": "All targets up-to-date (17 jobs).",
+          "workers_ready_seconds": 0.013,
+          "driver_cache": "source",
+          "driver_prepare_seconds": 3.904476761817932e-05
+        },
+        {
+          "arm": "fleet-source-repeat",
+          "nodes": 2,
+          "cpus_per_node": 2,
+          "seconds": 13.132,
+          "files": 56,
+          "dispatch": {
+            "hpc-90-29.cm.cluster lean": 5,
+            "hpc-90-30.cm.cluster lean": 3,
+            "hpc-90-29.cm.cluster leanir": 1,
+            "hpc-90-30.cm.cluster leanir": 3
+          },
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "stock_freshness": "All targets up-to-date (17 jobs).",
+          "workers_ready_seconds": 0.124,
+          "driver_cache": "source",
+          "driver_prepare_seconds": 4.46811318397522e-05
+        },
+        {
+          "arm": "fleet-native-warm-repeat",
+          "nodes": 2,
+          "cpus_per_node": 2,
+          "seconds": 10.651,
+          "files": 56,
+          "dispatch": {
+            "hpc-90-29.cm.cluster lean": 3,
+            "hpc-90-30.cm.cluster lean": 5,
+            "hpc-90-29.cm.cluster leanir": 3,
+            "hpc-90-30.cm.cluster leanir": 1
+          },
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "stock_freshness": "All targets up-to-date (17 jobs).",
+          "workers_ready_seconds": 0.154,
+          "driver_cache": "hit",
+          "driver_prepare_seconds": 0.0061990320682525635
+        },
+        {
+          "arm": "pipeline-native-warm-repeat",
+          "nodes": 2,
+          "cpus_per_node": 2,
+          "seconds": 10.282,
+          "files": 56,
+          "dispatch": {
+            "hpc-90-29.cm.cluster lean": 5,
+            "hpc-90-30.cm.cluster lean": 3,
+            "hpc-90-29.cm.cluster leanir": 1,
+            "hpc-90-30.cm.cluster leanir": 3
+          },
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "stock_freshness": "All targets up-to-date (17 jobs).",
+          "workers_ready_seconds": 0.111,
+          "driver_cache": "hit",
+          "driver_prepare_seconds": 0.006376214325428009
+        }
+      ]
+    },
+    {
+      "slurm_job": "8791181",
+      "runtime": {
+        "driver_sha256": "d5b28490ba08f8ad4a6e1ab4d35224cdb437b504c140c8b73ad44809b1d2f65c",
+        "lev_version": "2.1.0",
+        "pipeline_driver_sha256": "f525f0a694d0a349197df0f69a6f54fd926449e5a42c450131cec634dbfa9e81",
+        "pipeline_toolchain": "leanprover/lean4:v4.36.0",
+        "worker_sha256": "437cccea6c4b506c87a9706fdfa4c3d2cc963aae125f5d75c124a2c49af5c66e"
+      },
+      "reference_files": {
+        "ir/Batteries/Data/AssocList/Basic.c": "0a1747569f725ff1c187a567277f6c710890743e2001385092789dea137b5d1e",
+        "ir/Batteries/Data/AssocList/Lemmas.c": "83c8cb35ac44fcbf2cf876d0815c832ae1e1b0a84ea4ac89a68a9adf37223ed1",
+        "ir/Batteries/Data/AssocList.c": "ab701dee1a48539c3dd79b9570fc3c8dc6d690d8a1e69194807c06a868e8e91b",
+        "ir/Batteries/Data/Fin/Basic.c": "238826ec6c8c191178af3c81bbef8a21dd24bcdacd152c2bfbf4480b4d3ece21",
+        "ir/Batteries/Data/Fin/Lemmas.c": "a93456a89ae6acb4906740de9d8a0ae39e5991f77a6fe7a7d2abbfb8868920e7",
+        "ir/Batteries/Data/List/Basic.c": "9b727e3186104d9c44a17d8d1d5d362ee4fc4f8fbffa0ead4d4e8837ec43606e",
+        "ir/Batteries/Data/Nat/Basic.c": "6735b01741be0d95f9ba5a80d8db1c668391a57a1a23f396b3a03ce4452edc85",
+        "ir/Batteries/Data/Nat/Lemmas.c": "4395266f3a9abaff750876853a09db57c5e49e15dc5555b7ea38468cfba1b5a8",
+        "lib/lean/Batteries/Data/AssocList/Basic.ilean": "db00c31798dd67ef60922d9726da9c17b783feae956e0287fe9e53c8ade778a2",
+        "lib/lean/Batteries/Data/AssocList/Basic.ir": "5e128429f10cb1a9e8543e3a456901c139574b471a62b1546caebd952439a407",
+        "lib/lean/Batteries/Data/AssocList/Basic.ir.sig": "551b6fade4c38eaedaf136eb8fcb7acc7960a2cf47638ba51377fb6508a16810",
+        "lib/lean/Batteries/Data/AssocList/Basic.olean": "5cb3fc736afa3582d59e30063036bfd4d8f81cb579bcd4221ebf8198d3546655",
+        "lib/lean/Batteries/Data/AssocList/Basic.olean.private": "0a918841c600f82f1dbd37c3b2dd3123647bcdbbf0671442d96283ac76bed978",
+        "lib/lean/Batteries/Data/AssocList/Basic.olean.server": "856ab258f38f8db70920f34bd462d04129683baaf985b3aa63184938458daa82",
+        "lib/lean/Batteries/Data/AssocList/Lemmas.ilean": "5ff1bcad3704d0d041fcef686fafb11d94cf41c72de51a585b02598f6b895d38",
+        "lib/lean/Batteries/Data/AssocList/Lemmas.ir": "0afa4cf2e57c85af1834651fcdbb6ca6c63f2f04e121cdd3c7353ec5113c528e",
+        "lib/lean/Batteries/Data/AssocList/Lemmas.ir.sig": "60d7a67805f829e76ce6fa11d71b7136660d3d0a5aa3c2a7864e3b5f4a78c1c1",
+        "lib/lean/Batteries/Data/AssocList/Lemmas.olean": "7a7d29f82fde1234fd72fe16b597d2407f1a3a31205d751c5382763ce4615f47",
+        "lib/lean/Batteries/Data/AssocList/Lemmas.olean.private": "611093cdfdf2d15ab8b7cc9d58b9393346adfd2553e1bb8106bcda93036b814c",
+        "lib/lean/Batteries/Data/AssocList/Lemmas.olean.server": "3a9fedcbb728c64f13797826761ecd9f0595c0adabcad79954c59f77db7c5f4d",
+        "lib/lean/Batteries/Data/AssocList.ilean": "a7582aae20ad43315888c9f19f76546cd099ba5d79e211d377a8c01eda266846",
+        "lib/lean/Batteries/Data/AssocList.ir": "0e9e54e7423018337560a1bab9d05768b98ce1e54d80c387af627e88a35aabf8",
+        "lib/lean/Batteries/Data/AssocList.ir.sig": "921b2bc0cfd06eca7d78390a8be9ed8a0e321fc8269bf1d8ab2c943070aabe55",
+        "lib/lean/Batteries/Data/AssocList.olean": "7737962e75be10040db86beb359158a421dc6a27898dd6b232b4385a108e9545",
+        "lib/lean/Batteries/Data/AssocList.olean.private": "eadc9c25f9ecfb89ebf2ee9b536a7b0aa9ea0002c3877a704380af3ee344bb0e",
+        "lib/lean/Batteries/Data/AssocList.olean.server": "0a1f6d17045450435965d98bc87af8b259fa2c9f12b139dc702cadb5d6c036ae",
+        "lib/lean/Batteries/Data/Fin/Basic.ilean": "ba54c878b2870ed203ee8dff74631e3e07107f62f0f83078f797bf6da9834071",
+        "lib/lean/Batteries/Data/Fin/Basic.ir": "4456b977401337e56614bb239ce9fdf79dd9a48cd3440ce353a2dcc78e3c4342",
+        "lib/lean/Batteries/Data/Fin/Basic.ir.sig": "f72f4afb55ea25e5cb745d3b842cf918c4c244e984444bf32a58b33ca96b24a6",
+        "lib/lean/Batteries/Data/Fin/Basic.olean": "e32a0159434ad7e69d33ab5445e4ec0fc5647b512101a108c90bb163d53e8771",
+        "lib/lean/Batteries/Data/Fin/Basic.olean.private": "7e56ecbcfb2d66abce6dadb68bb1605c35f7fac1acf3437ca50a6759fd927e8b",
+        "lib/lean/Batteries/Data/Fin/Basic.olean.server": "bcbd8b0b744ecc1178586d81cf5c70d203091b2466c2aaef008eb10f0160620d",
+        "lib/lean/Batteries/Data/Fin/Lemmas.ilean": "8bff473cc24a007c525f825671bc4ada50f50b67c90e2a7fff8d5b0341cb812a",
+        "lib/lean/Batteries/Data/Fin/Lemmas.ir": "2a3f3381ac327d1582cc9268e27c00bf29c120d4f1b9ab4ae45c42ce2926c3de",
+        "lib/lean/Batteries/Data/Fin/Lemmas.ir.sig": "b30c8255dab077aeab59dfecb80b04461a11ab2f16f8df5752571be17914c10d",
+        "lib/lean/Batteries/Data/Fin/Lemmas.olean": "fcb950b285b0ab11799395b3b6ede05330eaaac99a175382e215018ccabbe818",
+        "lib/lean/Batteries/Data/Fin/Lemmas.olean.private": "ed6f9ea7f1f87f558e720b7b2a559337e37125204fb34df790fcdd53592a8443",
+        "lib/lean/Batteries/Data/Fin/Lemmas.olean.server": "674145e4b18454c6e1778a2f96f8fa095441d073f6545b296613428c937c81b6",
+        "lib/lean/Batteries/Data/List/Basic.ilean": "310e648e6a2d16beacac319392ac0f7409fa6a351ba50c9623ae648695497978",
+        "lib/lean/Batteries/Data/List/Basic.ir": "6e663976cc71d311ea03fb19b5902c157d4b81e61c85107c036a5b9e3e317a7b",
+        "lib/lean/Batteries/Data/List/Basic.ir.sig": "1685e350657e11692a18348226e849f7e25ef0c3f8749a12f64049e50a202795",
+        "lib/lean/Batteries/Data/List/Basic.olean": "5e1bbbd274d8813f510de0ac21008a11c163e55dcd6bbc414790b11db739ddac",
+        "lib/lean/Batteries/Data/List/Basic.olean.private": "cb0d4659657eca6ea6ed55ddb0f92803c1188f826c14043b68c34f658ff0d2cb",
+        "lib/lean/Batteries/Data/List/Basic.olean.server": "2581c86914980ad1c8ba8c22e7fdac6b6bcf3e9484e81a151d669ca661ec1861",
+        "lib/lean/Batteries/Data/Nat/Basic.ilean": "1f3914bd1bafb4661fc838ad6b9959b19330d378b319a954979b402323ef1058",
+        "lib/lean/Batteries/Data/Nat/Basic.ir": "8a7cef7fcb2f6e14962b78e1bbc0e56fa40aa4975a3836aea3c4dd1ad3db97f6",
+        "lib/lean/Batteries/Data/Nat/Basic.ir.sig": "7e6fb8b499e7fd3e3122b01800a845b3333aca823d1a37bddf555ce815913f41",
+        "lib/lean/Batteries/Data/Nat/Basic.olean": "c869e363a139a28a3c513217c0bfb5484cceb9a9923bdb68777d0dfd940c9b27",
+        "lib/lean/Batteries/Data/Nat/Basic.olean.private": "8fd6dd0b225835eaf695674bc0c29e6a7018012f93f35b275c663d6e1578cb6e",
+        "lib/lean/Batteries/Data/Nat/Basic.olean.server": "65874832ec16b50955ffbdd9d00d451db0918ed666f04bba341c2a8c8bf840dc",
+        "lib/lean/Batteries/Data/Nat/Lemmas.ilean": "5d11f228cee0bb1a3e48442921f0da4eb05163646d4f1964835d3309a9560f01",
+        "lib/lean/Batteries/Data/Nat/Lemmas.ir": "980108e4ef6b1c512bb6ee7de7a91731f1d710a62ff847a2645dad4e00bebffe",
+        "lib/lean/Batteries/Data/Nat/Lemmas.ir.sig": "422752f42a4e78414f3b662a584287518bc053bae04725fb1f65fa6dce11f5d8",
+        "lib/lean/Batteries/Data/Nat/Lemmas.olean": "82527d7f667083c239af1d410730952a85f9cd3e34710d72ee9ddfb409ca634a",
+        "lib/lean/Batteries/Data/Nat/Lemmas.olean.private": "188cd1dc378310724de3ab7dc25798c07cd3736915115a07e1d9e161b18e4086",
+        "lib/lean/Batteries/Data/Nat/Lemmas.olean.server": "1e230549351fd64eb17965931516751f02f7e6eeb702985c90fe7b25c37ab4c7"
+      },
+      "runs": [
+        {
+          "arm": "stock",
+          "nodes": 1,
+          "cpus_per_node": 2,
+          "seconds": 13.312,
+          "files": 56,
+          "dispatch": {},
+          "stock_freshness": "All targets up-to-date (17 jobs).",
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce"
+        },
+        {
+          "arm": "fleet-source",
+          "nodes": 2,
+          "cpus_per_node": 2,
+          "seconds": 17.352,
+          "files": 56,
+          "dispatch": {
+            "hpc-90-29.cm.cluster lean": 5,
+            "hpc-90-30.cm.cluster lean": 3,
+            "hpc-90-30.cm.cluster leanir": 3,
+            "hpc-90-29.cm.cluster leanir": 1
+          },
+          "stock_freshness": "All targets up-to-date (17 jobs).",
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "workers_ready_seconds": 0.059,
+          "driver_cache": "source",
+          "driver_prepare_seconds": 4e-05
+        },
+        {
+          "arm": "fleet-native-first",
+          "nodes": 2,
+          "cpus_per_node": 2,
+          "seconds": 17.695,
+          "files": 56,
+          "dispatch": {
+            "hpc-90-29.cm.cluster lean": 5,
+            "hpc-90-30.cm.cluster lean": 3,
+            "hpc-90-29.cm.cluster leanir": 1,
+            "hpc-90-30.cm.cluster leanir": 3
+          },
+          "stock_freshness": "All targets up-to-date (17 jobs).",
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "workers_ready_seconds": 0.037,
+          "driver_cache": "built",
+          "driver_prepare_seconds": 5.80009
+        },
+        {
+          "arm": "pipeline-native-first",
+          "nodes": 2,
+          "cpus_per_node": 2,
+          "seconds": 16.228,
+          "files": 56,
+          "dispatch": {
+            "hpc-90-29.cm.cluster lean": 5,
+            "hpc-90-30.cm.cluster lean": 3,
+            "hpc-90-29.cm.cluster leanir": 1,
+            "hpc-90-30.cm.cluster leanir": 3
+          },
+          "stock_freshness": "All targets up-to-date (17 jobs).",
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "workers_ready_seconds": 4.992,
+          "driver_cache": "built",
+          "driver_prepare_seconds": 6.4893
+        },
+        {
+          "arm": "pipeline-source",
+          "nodes": 2,
+          "cpus_per_node": 2,
+          "seconds": 14.241,
+          "files": 56,
+          "dispatch": {
+            "hpc-90-29.cm.cluster lean": 3,
+            "hpc-90-30.cm.cluster lean": 5,
+            "hpc-90-29.cm.cluster leanir": 3,
+            "hpc-90-30.cm.cluster leanir": 1
+          },
+          "stock_freshness": "All targets up-to-date (17 jobs).",
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "workers_ready_seconds": 0.017,
+          "driver_cache": "source",
+          "driver_prepare_seconds": 4e-05
+        },
+        {
+          "arm": "pipeline-native-warm",
+          "nodes": 2,
+          "cpus_per_node": 2,
+          "seconds": 10.232,
+          "files": 56,
+          "dispatch": {
+            "hpc-90-29.cm.cluster lean": 4,
+            "hpc-90-30.cm.cluster lean": 4,
+            "hpc-90-29.cm.cluster leanir": 2,
+            "hpc-90-30.cm.cluster leanir": 2
+          },
+          "stock_freshness": "All targets up-to-date (17 jobs).",
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "workers_ready_seconds": 0.022,
+          "driver_cache": "hit",
+          "driver_prepare_seconds": 0.00716
+        },
+        {
+          "arm": "fleet-native-warm",
+          "nodes": 2,
+          "cpus_per_node": 2,
+          "seconds": 10.982,
+          "files": 56,
+          "dispatch": {
+            "hpc-90-29.cm.cluster lean": 5,
+            "hpc-90-30.cm.cluster lean": 3,
+            "hpc-90-29.cm.cluster leanir": 1,
+            "hpc-90-30.cm.cluster leanir": 3
+          },
+          "stock_freshness": "All targets up-to-date (17 jobs).",
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "workers_ready_seconds": 0.134,
+          "driver_cache": "hit",
+          "driver_prepare_seconds": 0.00677
+        },
+        {
+          "arm": "pipeline-source-repeat",
+          "nodes": 2,
+          "cpus_per_node": 2,
+          "seconds": 15.276,
+          "files": 56,
+          "dispatch": {
+            "hpc-90-29.cm.cluster lean": 4,
+            "hpc-90-30.cm.cluster lean": 4,
+            "hpc-90-29.cm.cluster leanir": 2,
+            "hpc-90-30.cm.cluster leanir": 2
+          },
+          "stock_freshness": "All targets up-to-date (17 jobs).",
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "workers_ready_seconds": 0.041,
+          "driver_cache": "source",
+          "driver_prepare_seconds": 5e-05
+        },
+        {
+          "arm": "fleet-source-repeat",
+          "nodes": 2,
+          "cpus_per_node": 2,
+          "seconds": 14.635,
+          "files": 56,
+          "dispatch": {
+            "hpc-90-29.cm.cluster lean": 5,
+            "hpc-90-30.cm.cluster lean": 3,
+            "hpc-90-30.cm.cluster leanir": 3,
+            "hpc-90-29.cm.cluster leanir": 1
+          },
+          "stock_freshness": "All targets up-to-date (17 jobs).",
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "workers_ready_seconds": 5.053,
+          "driver_cache": "source",
+          "driver_prepare_seconds": 5e-05
+        },
+        {
+          "arm": "fleet-native-warm-repeat",
+          "nodes": 2,
+          "cpus_per_node": 2,
+          "seconds": 9.911,
+          "files": 56,
+          "dispatch": {
+            "hpc-90-29.cm.cluster lean": 3,
+            "hpc-90-30.cm.cluster lean": 5,
+            "hpc-90-29.cm.cluster leanir": 3,
+            "hpc-90-30.cm.cluster leanir": 1
+          },
+          "stock_freshness": "All targets up-to-date (17 jobs).",
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "workers_ready_seconds": 0.053,
+          "driver_cache": "hit",
+          "driver_prepare_seconds": 0.00621
+        },
+        {
+          "arm": "pipeline-native-warm-repeat",
+          "nodes": 2,
+          "cpus_per_node": 2,
+          "seconds": 10.152,
+          "files": 56,
+          "dispatch": {
+            "hpc-90-29.cm.cluster lean": 3,
+            "hpc-90-30.cm.cluster lean": 5,
+            "hpc-90-29.cm.cluster leanir": 4
+          },
+          "stock_freshness": "All targets up-to-date (17 jobs).",
+          "output_map_sha256": "5dc5b3a0435570e023f97cfd2529115f3e038f286a93569f236822519ff96cce",
+          "workers_ready_seconds": 0.1,
+          "driver_cache": "hit",
+          "driver_prepare_seconds": 0.00671
+        }
+      ]
+    }
+  ],
+  "aesop_compatibility": {
+    "project": "https://github.com/leanprover-community/aesop",
+    "revision": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a",
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "target": "+Aesop.Options:irArts",
+    "profile": "unmodified",
+    "slurm_job": "8791188",
+    "runs": [
+      {
+        "name": "stock",
+        "wall_seconds": 3.881,
+        "nodes": 1,
+        "cpus_per_node": 1,
+        "files": 28,
+        "output_map_sha256": "8184d6129e964f0cd65b4543c73b6e472b2fdf4f36b7d06c817c572a65a317e1",
+        "stock_freshness": "All targets up-to-date (9 jobs).",
+        "dispatched": {},
+        "lean_threads": 2
+      },
+      {
+        "name": "pipeline-native",
+        "wall_seconds": 13.144,
+        "nodes": 2,
+        "cpus_per_node": 1,
+        "files": 28,
+        "output_map_sha256": "8184d6129e964f0cd65b4543c73b6e472b2fdf4f36b7d06c817c572a65a317e1",
+        "stock_freshness": "All targets up-to-date (9 jobs).",
+        "dispatched": {
+          "hpc-90-29.cm.cluster": 2,
+          "hpc-90-30.cm.cluster": 2
+        },
+        "threads_per_job": 1
+      }
+    ],
+    "slurm_allocation": {
+      "nodes": 2,
+      "cpus_per_node": 1
+    }
+  },
+  "fault_regression": {
+    "slurm_job": "8791224",
+    "nodes": 2,
+    "cpus_per_node": 2,
+    "flags": [
+      "--slurm",
+      "--lose-worker",
+      "--lose-ack",
+      "--pipeline-imports",
+      "--native-driver",
+      "--leaves",
+      "8"
+    ],
+    "receipt": [
+      "Injected worker loss: one restart, completed trace reused.",
+      "cold compiler counts: [('hpc-90-30.cm.cluster', '7'), ('hpc-90-29.cm.cluster', '8')]",
+      "Lost publication acknowledgment: reverted source rebuilt correctly.",
+      "Lakefleet cold, warm, edit, failure, recovery and native executable passed."
+    ]
+  }
+}

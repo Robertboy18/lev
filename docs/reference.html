@@ -71,7 +71,8 @@
 
         <section id="lakefleet"><h2>lev lakefleet build</h2>
           <p>Run this command inside a Slurm CPU allocation. Lakefleet delegates ready compiler actions to persistent workers while keeping one Lake scheduler; pass project-specific Lake arguments after the separator.</p>
-          <div class="command-block"><div class="command-label">Synopsis</div><pre><code>lev lakefleet build [--nodes N] [--jobs-per-node N] [--threads-per-job N] [--action-timeout SEC] [--step-retries N] [--events FILE] [--trace] [--guard-inputs] [-- LAKE_ARGS...]</code></pre></div>
+          <div class="command-block"><div class="command-label">Synopsis</div><pre><code>lev lakefleet build [--nodes N] [--jobs-per-node N] [--threads-per-job N] [--memory-per-job-mib MiB] [--memory-reserve-mib MiB] [--pipeline-imports] [--native-driver] [--action-timeout SEC] [--step-retries N] [--events FILE] [--trace] [--guard-inputs] [-- LAKE_ARGS...]</code></pre></div>
+          <p>On stable Lean 4.36.0, <code>--pipeline-imports</code> overlaps eligible batch imports with deferred code generation. <code>--native-driver</code> compiles and caches the coordinator. They can be used independently. <a href="lakefleet.html#import-pipeline">Scope and measurements</a></p>
           <p>The defaults use all allocated nodes, one thread per compiler, and the CPUs per task as the number of compiler slots. Slurm receives one task per node. Compiler errors reach Lake directly. The optional action timeout is in seconds. Step retries apply only when an active build step was interrupted before Lake returned a result. See <a href="lakefleet.html">Lakefleet on Slurm</a> for the allocation worksheet and examples.</p>
         </section>
         <section id="fleet-runtime"><h2>lev lakefleet runtime</h2>

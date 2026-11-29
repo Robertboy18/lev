@@ -71,6 +71,17 @@ The ambition is to make very large CPU allocations useful for building formal li
 
 A wide import graph provides more opportunities for parallelism than a deep sequential chain. In an idealized dependency DAG with total work $W$, critical-path duration $S$ and $P$ identical slots, the makespan satisfies $T_P \geq \max(W/P,S)$. Memory requirements, storage contention, communication and coordinator work also affect scaling. See the [Lakefleet guide](https://robertboy18.github.io/lev/lakefleet.html) for the architecture, an allocation worksheet and recovery details, including `--step-retries 1` and `--action-timeout 600`.
 
+### Overlapping compilation across an import
+
+On the stable 4.36 release, `--pipeline-imports` can start checking B after A publishes its public interface, while another slot generates A’s intermediate representation. This applies to ordinary module imports when the project enables deferred compilation. Meta imports, `import all`, and native plugins keep their required dependencies. If A’s code generation later fails, the build fails even if B already finished.
+
+```sh
+lev lakefleet build --pipeline-imports --native-driver -- MyLibrary
+lake --no-build build MyLibrary
+```
+
+The two flags are independent. `--native-driver` compiles and caches the coordinator on its first use. Existing invocations keep the project’s normal Lake scheduler. Both options, their measured startup costs, and a small two-node Batteries comparison are documented in the [import pipeline study](benchmarks/lakefleet/IMPORT_PIPELINING.md).
+
 ### Mathlib on one node and four nodes
 
 We cold-built the full Mathlib library with sixteen allocated CPUs. Stock Lake on one node took 46 min 51 s. Lakefleet took 46 min 48 s on one node and 46 min 27 s on four nodes with four CPUs each. All three completed 18,249 Lake jobs and passed ordinary Lake’s freshness check. Each layout ran once. The small difference shows comparable wall time for these allocations. [Measurements and artifact comparison](https://robertboy18.github.io/lev/lakefleet.html#stable-mathlib)

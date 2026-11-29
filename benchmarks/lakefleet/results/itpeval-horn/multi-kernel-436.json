@@ -1,0 +1,120 @@
+{
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "slurm_job": "8790426",
+  "candidate_source_sha256": "a39013762d2d152049d1667a9dc088801888f94c22554f1bb4b8c41561a93f76",
+  "roots": [
+    "Submitted"
+  ],
+  "observations": [
+    {
+      "arm": "cold",
+      "wall_seconds": 298.222469857,
+      "stage_seconds": {
+        "build": 0.0,
+        "exporter": 14.628822262,
+        "reference": 9.243523977,
+        "export": 8.307781262,
+        "check": 263.819926142,
+        "total": 296.039016193
+      },
+      "built": false,
+      "sandboxed": true,
+      "verdict": "accept",
+      "checked_modules": 670,
+      "kernels": [
+        {
+          "kernel": "official",
+          "binary": "/home/rgeorge/.elan/toolchains/leanprover--lean4---v4.36.0/bin/leanchecker",
+          "identity": "c92a0f551dda76f30478809f27a65eab832b7c870eb47bd27427ff8d3c489240"
+        },
+        {
+          "kernel": "paranoid",
+          "binary": "/home/rgeorge/.elan/toolchains/leanprover--lean4---v4.36.0/bin/leanchecker-paranoid",
+          "identity": "a0f12501e53645c54cbd46aef46d8ae931f3b274cc59c5eb2caa77b1fd564f2d"
+        },
+        {
+          "kernel": "nanoda",
+          "binary": "/home/rgeorge/.elan/toolchains/leanprover--lean4---v4.36.0/bin/nanoda_bin",
+          "identity": "27cbc8c50a2b557e5d5400d313ac90224f2156b253da539e0f3a993ab3bd56f7"
+        }
+      ],
+      "slices": {
+        "checked": 1973,
+        "reused": 270,
+        "written": 659,
+        "written_bytes": 1232325745
+      },
+      "check_timings": {
+        "read": 19.28187005,
+        "hash": 18.042491398,
+        "reference": 41.479226244,
+        "check": 218.707199065,
+        "link": 0.879762375,
+        "total": 262.185413294,
+        "slices": 7.755943211999996,
+        "write": 103.25721470900012,
+        "kernels": 633.4382151800003
+      },
+      "full_report_sha256": "681706161cbb5be246685f691d8702f3e04875006cd82f53a9929ae0009b14c4",
+      "fallbacks_count": 229,
+      "rejections_count": 233,
+      "unchecked_count": 0,
+      "violations_count": 0
+    },
+    {
+      "arm": "warm",
+      "wall_seconds": 42.339750831,
+      "stage_seconds": {
+        "build": 0.0,
+        "exporter": 0.002480529,
+        "reference": 0.002013018,
+        "export": 9.247584881,
+        "check": 31.201892185,
+        "total": 40.470223248
+      },
+      "built": false,
+      "sandboxed": true,
+      "verdict": "accept",
+      "checked_modules": 670,
+      "kernels": [
+        {
+          "kernel": "official",
+          "binary": "/home/rgeorge/.elan/toolchains/leanprover--lean4---v4.36.0/bin/leanchecker",
+          "identity": "c92a0f551dda76f30478809f27a65eab832b7c870eb47bd27427ff8d3c489240"
+        },
+        {
+          "kernel": "paranoid",
+          "binary": "/home/rgeorge/.elan/toolchains/leanprover--lean4---v4.36.0/bin/leanchecker-paranoid",
+          "identity": "a0f12501e53645c54cbd46aef46d8ae931f3b274cc59c5eb2caa77b1fd564f2d"
+        },
+        {
+          "kernel": "nanoda",
+          "binary": "/home/rgeorge/.elan/toolchains/leanprover--lean4---v4.36.0/bin/nanoda_bin",
+          "identity": "27cbc8c50a2b557e5d5400d313ac90224f2156b253da539e0f3a993ab3bd56f7"
+        }
+      ],
+      "slices": {
+        "checked": 0,
+        "reused": 2243,
+        "written": 0,
+        "written_bytes": 0
+      },
+      "check_timings": {
+        "read": 13.050974268,
+        "hash": 10.305071735,
+        "reference": 4.220671916,
+        "check": 5.888676017,
+        "link": 0.845754841,
+        "total": 30.997357534,
+        "slices": 7.882447713999989,
+        "write": 0.0,
+        "kernels": 0.0
+      },
+      "full_report_sha256": "501731dc77339e0e2e517c71a4df0984b696bcc1e238bf93b04d40ad82159648",
+      "fallbacks_count": 229,
+      "rejections_count": 233,
+      "unchecked_count": 0,
+      "violations_count": 0
+    }
+  ]
+}

@@ -20,3 +20,5 @@ If a worker lane breaks, the Slurm step ends. With `--step-retries 1` the launch
 | Subscriber cancellation | One cancellation preserves remaining demand. A new epoch's result survives a late obsolete completion. |
 
 Run `python3 -B tests/test_fleet_contract.py` and `python3 -B tests/test_fleet_candidates.py` for the deterministic cases. In a dedicated two-node allocation run `python3 scripts/test-lakefleet.py --lev /absolute/path/to/lev --scratch /shared/scratch --slurm --lose-worker --lose-ack`. The fault shims operate only inside the integration harness.
+
+The stable 4.36 native coordinator and import pipeline also ran this fixture together on two CPU nodes in job `8791224`. Killing one worker caused one step restart and preserved an already completed trace. After an injected publication acknowledgement loss and a source reversion, stock Lake required a rebuild and the repaired executable returned the expected value. [Job receipt](results/import-build-436.json)
