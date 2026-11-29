@@ -97,6 +97,7 @@ pub(super) fn run(context: &AppContext, args: FleetBuildArgs) -> Result<i32> {
         None
     };
     let mut input_generation = None;
+    let mut run_id = env::var_os("LEV_FLEET_RUN_ID");
     let mut retries_left = args.step_retries;
     loop {
         let session = tempfile::Builder::new()
@@ -104,6 +105,8 @@ pub(super) fn run(context: &AppContext, args: FleetBuildArgs) -> Result<i32> {
             .permissions(fs::Permissions::from_mode(0o700))
             .tempdir_in(&lake_dir)?;
         let dir = session.path();
+        let run_id =
+            run_id.get_or_insert_with(|| session.path().file_name().unwrap_or_default().into());
         fs::write(
             dir.join("Build.lean"),
             include_str!("../../lean/lakefleet/Build.lean"),
@@ -163,7 +166,8 @@ pub(super) fn run(context: &AppContext, args: FleetBuildArgs) -> Result<i32> {
             .env("LEV_FLEET_TRACE", if args.trace { "1" } else { "0" })
             .env("LEV_FLEET_QUIET", if context.quiet { "1" } else { "0" });
         if let Some(path) = &events {
-            step.env("LEV_FLEET_EVENTS", path);
+            step.env("LEV_FLEET_EVENTS", path)
+                .env("LEV_FLEET_RUN_ID", &*run_id);
         } else {
             step.env_remove("LEV_FLEET_EVENTS");
         }
@@ -177,6 +181,7 @@ pub(super) fn run(context: &AppContext, args: FleetBuildArgs) -> Result<i32> {
                 .arg("finish-events")
                 .arg(path)
                 .arg(code.to_string())
+                .env("LEV_FLEET_RUN_ID", &*run_id)
                 .status()?;
             ensure!(
                 finalized.success(),

@@ -61,6 +61,16 @@ def project(name, manifest=None):
     for pin in [p["revision"], p.get("edit_base", p["revision"])]:
         if not re.fullmatch("[0-9a-f]{40}", pin):
             raise ValueError(f"unresolved revision {pin}")
+    if not isinstance(p.get("targets"), list) or not all(isinstance(t, str) and t for t in p["targets"]):
+        raise ValueError("targets must be an explicit list")
+    if not isinstance(p.get("checks"), list) or any(not isinstance(c, list) or not c or
+            not all(isinstance(v, str) and v for v in c) for c in p["checks"]):
+        raise ValueError("checks must contain Lake argument lists")
+    if "edit_patch" in p:
+        patch = p["edit_patch"]
+        if any(not re.fullmatch("[a-f0-9]{40}", patch[k]) for k in ("parent", "commit")) or not re.fullmatch(
+                "[a-f0-9]{64}", patch["sha256"]):
+            raise ValueError("invalid edit patch provenance")
     return p
 
 
@@ -158,6 +168,7 @@ def artifacts(work):
 
 def run(a):
     a.out.mkdir(parents=True, exist_ok=True)
+    entered = time.monotonic()
     rid = uuid.uuid4().hex
     trial = a.out / rid
     trial.mkdir(mode=0o700)
@@ -169,6 +180,7 @@ def run(a):
               "start_time": datetime.datetime.now(datetime.timezone.utc).isoformat(),
               "slurm_job_id": os.getenv("SLURM_JOB_ID"), "slurm_nodelist": os.getenv("SLURM_JOB_NODELIST"),
               "requested_nodes": a.nodes, "cpus_per_node": a.cpus, "threads_per_job": a.threads,
+              "memory_per_job_mib": a.memory_per_job_mib, "memory_reserve_mib": a.memory_reserve_mib,
               "telemetry": a.events, "runner_sha256": digest(Path(__file__)), "raw_logs": ["prepare.log"]}
     save(trial / "run.json", record)
     print(trial, flush=True)
@@ -178,8 +190,14 @@ def run(a):
         record["project_manifest_digest"] = identity(p)
         record.update(target_spec=p["targets"], checks=p["checks"], toolchain_name=p["toolchain"],
                       repository_revision=p["revision"], lakefleet_revision=capture([*GIT, "rev-parse", "HEAD"], ROOT))
+        if p.get("unsupported_reason"):
+            raise ValueError(p["unsupported_reason"])
         if a.nodes < 1 or a.cpus < 1 or a.threads < 1 or a.threads > a.cpus:
             raise ValueError("invalid resource request")
+        if a.memory_per_job_mib is not None and (a.system != "fleet" or a.memory_per_job_mib < 1 or a.memory_reserve_mib < 0):
+            raise ValueError("invalid Fleet memory admission settings")
+        if a.memory_reserve_mib and not a.memory_per_job_mib:
+            raise ValueError("memory reserve requires a per-job estimate")
         if a.events and a.system != "fleet":
             raise ValueError("action telemetry requires Fleet")
         if a.system == "stock" and a.nodes != 1:
@@ -203,6 +221,7 @@ def run(a):
         env = {**os.environ, "ELAN_TOOLCHAIN": p["toolchain"], "LEAN_NUM_THREADS": str(a.cpus),
                "LAKE_ARTIFACT_CACHE": "1" if a.mode == "remote_restore" else "0",
                "LAKE_NO_CACHE": "0" if a.mode == "remote_restore" else "1",
+               "MATHLIB_CACHE_DIR": str(trial / "mathlib-cache"),
                "LAKE_RESTORE_ARTIFACTS": "1", "LAKE_CACHE_DIR": str(trial / "lake-cache"), "LEV_CACHE_DIR": str(trial / "lev-cache")}
         for name in ("LEAN_PATH", "LEAN_SRC_PATH", "LEAN_SYSROOT", "LAKE_PACKAGES_DIR", "LAKE_OVERRIDE_LEAN"):
             if name in env:
@@ -223,6 +242,7 @@ def run(a):
         record["toolchain_version"] = capture([toolroot / "lean", "--version"], work, env)
         record["original_lev_path"] = str(a.lev) if a.system == "fleet" else None
         command([lake, "--help"], work, trial / "lake-help.log", env)
+        command(["lscpu", "--json"], work, trial / "cpu-topology.log", env)
         record["declared_environment"] = {k: env[k] for k in ("ELAN_TOOLCHAIN", "LEAN_NUM_THREADS",
                                                             "LAKE_ARTIFACT_CACHE", "LAKE_NO_CACHE", "LAKE_RESTORE_ARTIFACTS")}
         record["filesystem_type"] = capture(["stat", "-f", "-c", "%T", work])
@@ -243,9 +263,14 @@ def run(a):
                 if digest(patchfile) != patch["sha256"]:
                     raise ValueError("upstream patch digest mismatch")
                 command([*GIT, "apply", "--reverse", patchfile], work, log)
-            command(stock, work, log, env)
+            seed = p.get("prepare_dependencies") if a.mode == "cached_dependencies" else None
+            if seed:
+                command([lake, *seed], work, log, env)
+            else:
+                command(stock, work, log, env)
             if a.mode == "cached_dependencies":
-                shutil.rmtree(work / ".lake/build")
+                if (work / ".lake/build").exists():
+                    shutil.rmtree(work / ".lake/build")
                 if (trial / "lake-cache").is_dir():
                     shutil.rmtree(trial / "lake-cache")
                 if not any(dest.glob("*/.lake/build/lib/lean/**/*.olean")):
@@ -259,6 +284,9 @@ def run(a):
             record["edit_precondition"] = p.get("edit_patch") or {"edit_base": base}
         record["generation"] = inputs
         record["generation_id"] = identity(inputs)
+        record["patch_digests"] = ([p["edit_patch"]["sha256"]] if a.mode == "edit" and p.get("edit_patch") else [])
+        record["validation_policy_digest"] = identity({"targets": p["targets"], "checks": p["checks"],
+                                                      "files": p.get("check_files", [])})
         cache_before = {str(path.relative_to(work)): digest(path) for path in sorted(work.rglob("*.olean"))
                         if ".lake" in path.relative_to(work).parts}
         save(trial / "initial-oleans.json", cache_before)
@@ -268,10 +296,13 @@ def run(a):
         argv = stock if a.system == "stock" else [
             str(pinned_lev), "lakefleet", "build", "--nodes", str(a.nodes), "--jobs-per-node",
             str(a.cpus // a.threads), "--threads-per-job", str(a.threads),
+            *(["--memory-per-job-mib", str(a.memory_per_job_mib), "--memory-reserve-mib", str(a.memory_reserve_mib)]
+              if a.memory_per_job_mib else []),
             *(["--events", str(trial / "actions.jsonl")] if a.events else []), "--", *p["targets"]]
         env["LEV_FLEET_GENERATION"] = record["generation_id"]
         env["LEV_FLEET_RUN_ID"] = rid
-        record.update(command_argv=argv, stage="build", raw_logs=["prepare.log", "lake-help.log", "build.log"])
+        record["stage_durations_seconds"]["prepare"] = time.monotonic() - entered
+        record.update(command_argv=argv, stage="build", raw_logs=["prepare.log", "lake-help.log", "cpu-topology.log", "build.log"])
         save(trial / "run.json", record)
         start = time.monotonic()
         try:
@@ -280,16 +311,21 @@ def run(a):
             record["stage_durations_seconds"]["build"] = time.monotonic() - start
         generation(work, p, p["revision"])
         record["terminal_status"] = "built"
+        record["exit_code"] = 0
         record["stage"] = "complete"
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
         record.update(terminal_status="failed", status_reason=str(exc), exit_code=getattr(exc, "returncode", None))
         raise
     finally:
+        total = time.monotonic() - entered
+        record["stage_durations_seconds"].setdefault("prepare", total)
+        record["stage_durations_seconds"]["total"] = total
+        record["end_time"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
         save(trial / "run.json", record)
     return trial
 
 
-def check(trial):
+def check(trial, policy_projects=None):
     record = read(trial / "run.json")
     if record["terminal_status"] != "built":
         raise ValueError("a successful measured build is required")
@@ -302,13 +338,20 @@ def check(trial):
         p = project(record["project_id"])
     if p["revision"] != record["repository_revision"] or p["targets"] != record["target_spec"]:
         raise ValueError("project manifest no longer matches run")
+    if policy_projects:
+        updated = project(record["project_id"], policy_projects)
+        if any(p.get(k) != updated.get(k) for k in ("toolchain", "revision", "repository", "targets", "checks")):
+            raise ValueError("revalidation cannot substitute the project, command or target scope")
+        p = updated
     generation(work, p, p["revision"])
     lake = Path(capture(["elan", "which", "lake"], work, {**os.environ, "ELAN_TOOLCHAIN": p["toolchain"]}))
     if digest(lake) != record["binary_digests"]["lake"]:
         raise ValueError("Lake binary changed after build")
+    started = time.monotonic()
     checks = trial / ("check-" + uuid.uuid4().hex)
     checks.mkdir()
-    receipt = {"run_id": record["run_id"], "generation_id": record["generation_id"], "status": "incomplete"}
+    receipt = {"run_id": record["run_id"], "generation_id": record["generation_id"], "status": "incomplete",
+               "validation_policy_digest": identity({"checks": p["checks"], "files": p.get("check_files", [])})}
     env = {**os.environ, **record["declared_environment"], "LAKE_CACHE_DIR": str(trial / "lake-cache")}
     try:
         command([lake, "--no-build", "build", *p["targets"]], work, checks / "freshness.log", env)
@@ -317,11 +360,18 @@ def check(trial):
         for index, args in enumerate(p["checks"]):
             command([lake, *args], work, checks / f"project-test-{index}.log", env)
         generation(work, p, p["revision"])
-        receipt.update(status="passed", project_checks=p["checks"])
+        products = {}
+        for name in p.get("check_files", []):
+            path = work / name
+            if not path.is_file() or not path.stat().st_size:
+                raise ValueError(f"project test did not produce {name}")
+            products[name] = digest(path)
+        receipt.update(status="passed", project_checks=p["checks"], checked_products=products)
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         receipt.update(status="failed", status_reason=str(exc))
         raise
     finally:
+        receipt["elapsed_seconds"] = time.monotonic() - started
         save(checks / "receipt.json", receipt)
         print(checks, flush=True)
 
@@ -333,6 +383,10 @@ def submit(a):
         raise ValueError("supply a built --lev and a positive repetition count")
     project(exp["project"], a.projects)
     for variant in exp["variants"]:
+        if variant["system"] not in ("stock", "fleet") or variant["system"] == "stock" and variant["nodes"] != 1:
+            raise ValueError("invalid experiment variant")
+        if exp["threads_per_job"] > variant["cpus_per_node"]:
+            raise ValueError("threads exceed per-node CPUs")
         for mode in exp["modes"]:
             for _ in range(exp["repetitions"]):
                 nodes, cpus = variant["nodes"], variant["cpus_per_node"]
@@ -343,26 +397,33 @@ def submit(a):
                             "--projects", str(a.projects), "--store", str(a.store), "--out", str(a.out), "--lev", str(a.lev),
                             "--system", variant["system"], "--nodes", str(nodes), "--cpus", str(cpus),
                             "--threads", str(exp["threads_per_job"]), "--mode", mode, "--check-after"]
-                if variant["system"] == "fleet" and exp.get("telemetry", True):
+                if variant.get("memory_per_job_mib"):
+                    run_args.extend(["--memory-per-job-mib", str(variant["memory_per_job_mib"]),
+                                     "--memory-reserve-mib", str(variant.get("memory_reserve_mib", 0))])
+                if variant["system"] == "fleet" and variant.get("telemetry", exp.get("telemetry", True)):
                     run_args.append("--events")
                 options = ["sbatch", "--parsable", "--ntasks-per-node=1", f"--nodes={nodes}",
                            f"--cpus-per-task={cpus}", f"--time={minutes}", "--mem=" + site["memory_per_node"],
                            "--output=" + str(a.out / "slurm-%j.log")]
-                for key in ("account", "partition", "constraint"):
+                for key in ("account", "partition", "constraint", "nodelist", "dependency"):
                     if site.get(key):
                         options.append("--" + key + "=" + site[key])
                 jobs.append((nodes * cpus * minutes, [*options, "--wrap", shlex.join(run_args)]))
+    submit_reserved(jobs, site, a.out, a.execute)
+
+
+def submit_reserved(jobs, site, output, execute):
     if not jobs or sum(j[0] for j in jobs) > 60 * site["budget_cpu_hours"]:
         raise ValueError("empty campaign or campaign exceeds its allocation budget")
-    if not a.execute:
+    if not execute:
         for _, cmd in jobs:
             print(shlex.join(cmd))
         return
     import fcntl
-    a.out.mkdir(parents=True, exist_ok=True)
+    output.mkdir(parents=True, exist_ok=True)
     # Reserve the full wall limit before submission. A crash between sbatch and
     # its acknowledgment can lose a job ID, but cannot overspend on a retry.
-    ledger = a.out / "reservations.jsonl"
+    ledger = output / "reservations.jsonl"
     with ledger.open("a+") as out:
         fcntl.flock(out, fcntl.LOCK_EX)
         out.seek(0)
@@ -381,6 +442,150 @@ def submit(a):
             print(job, flush=True)
 
 
+def history(a):
+    """Replay adjacent upstream revisions in one private incremental checkout."""
+    specs = config(a.projects)["projects"]
+    if not specs:
+        raise ValueError("empty chronological sample")
+    if len({p["repository"] for p in specs.values()}) != 1:
+        raise ValueError("one project per history run")
+    if a.system == "fleet" and (not a.lev or not os.environ.get("SLURM_JOB_ID")):
+        raise ValueError("Fleet history needs a built binary and a Slurm allocation")
+    if a.nodes < 1 or a.cpus < 1 or a.system == "stock" and a.nodes != 1:
+        raise ValueError("invalid history resource shape")
+    if os.getenv("SLURM_JOB_ID") and (a.nodes > int(os.environ["SLURM_JOB_NUM_NODES"])
+                                     or a.cpus > int(os.getenv("SLURM_CPUS_PER_TASK", "1"))):
+        raise ValueError("history exceeds allocation")
+    a.out.mkdir(parents=True, exist_ok=True)
+    root = a.out / ("history-" + uuid.uuid4().hex)
+    root.mkdir(mode=0o700)
+    print(root, flush=True)
+    save(root / "projects.json", config(a.projects))
+    work = root / "workspace"
+    log = root / "acquire.log"
+    ledger = {name: {"status": "unknown", "reason": "pending"} for name in specs}
+    save(root / "history.json", ledger)
+    first = next(iter(specs.values()))
+    command([*GIT, "init", "-q", work], root, log)
+    command([*GIT, "remote", "add", "origin", first["repository"]], work, log)
+    if not re.fullmatch("[0-9a-f]{40}", a.tip):
+        raise ValueError("history acquisition tip must be a full SHA")
+    command([*GIT, "fetch", "--no-tags", "--depth", str(a.window + 1), "origin", a.tip], work, log)
+    env = {**os.environ, "ELAN_TOOLCHAIN": "leanprover/lean4:v4.36.0", "LAKE_NO_CACHE": "1",
+           "LAKE_ARTIFACT_CACHE": "0", "LAKE_RESTORE_ARTIFACTS": "1", "LEAN_NUM_THREADS": str(a.cpus),
+           "LEV_CACHE_DIR": str(root / "lev-cache"), "LAKE_CACHE_DIR": str(root / "lake-cache"),
+           "MATHLIB_CACHE_DIR": str(root / "mathlib-cache")}
+    lake = capture(["elan", "which", "lake"], env=env)
+    lev = root / "lev"
+    if a.system == "fleet":
+        shutil.copy2(a.lev, lev)
+    save(root / "configuration.json", {"schema_version": 1, "tip": a.tip, "window": a.window,
+         "system": a.system, "nodes": a.nodes, "cpus_per_node": a.cpus,
+         "slurm_job_id": os.getenv("SLURM_JOB_ID"), "lake_sha256": digest(Path(lake)),
+         "lev_sha256": digest(lev) if lev.exists() else None,
+         "runner_sha256": digest(Path(__file__)), "revision": capture([*GIT, "rev-parse", "HEAD"], ROOT)})
+    active_deps = None
+    unavailable_deps = {}
+    for name, p in specs.items():
+        if not re.fullmatch("[A-Za-z0-9_-]+", name):
+            raise ValueError("unsafe revision identifier")
+        trial = root / name
+        trial.mkdir()
+        row = ledger[name]
+        row.update(status="incomplete", reason=None, stage="parent", revision=p["revision"],
+                   edit_base=p["edit_base"], project=name)
+        save(root / "history.json", ledger)
+        try:
+            if p["toolchain"] != env["ELAN_TOOLCHAIN"]:
+                raise ValueError("history outside the 4.36.0 cohort")
+            command([*GIT, "checkout", "--detach", "-q", p["edit_base"]], work, trial / "parent.log")
+            manifest = read(work / "lake-manifest.json")
+            key = identity(manifest)
+            if key in unavailable_deps:
+                row.update(status="blocked", reason=unavailable_deps[key])
+                continue
+            if key != active_deps:
+                base = package_dir(work, manifest)
+                # This checkout and dependency directory belong exclusively to this fresh trial.
+                if base.exists():
+                    shutil.rmtree(base)
+                base.mkdir(parents=True)
+                for dep in packages(manifest):
+                    import fcntl
+                    a.store.mkdir(parents=True, exist_ok=True)
+                    with (a.store / "prepare.lock").open("a") as lock:
+                        fcntl.flock(lock, fcntl.LOCK_EX)
+                        mirror(a.store, dep["url"], [dep["rev"]], trial / "parent.log")
+                    checkout(a.store, dep["url"], dep["rev"], base / dep["name"], trial / "parent.log")
+                if p.get("prepare_dependencies"):
+                    try:
+                        command([lake, *p["prepare_dependencies"]], work, trial / "parent.log", env)
+                    except subprocess.CalledProcessError as exc:
+                        unavailable_deps[key] = str(exc)
+                        raise
+                active_deps = key
+            generation(work, p, p["edit_base"])
+            command([lake, "build", *p["targets"]], work, trial / "parent.log", env)
+            command([*GIT, "checkout", "--detach", "-q", p["revision"]], work, trial / "parent.log")
+            inputs = generation(work, p, p["revision"])
+            if identity(read(work / "lake-manifest.json")) != key:
+                raise ValueError("dependency transition outside fixed-dependency replay")
+            row.update(stage="measured_build", generation=inputs, targets=p["targets"])
+            cmd = [lake, "build", *p["targets"]] if a.system == "stock" else [
+                str(lev), "lakefleet", "build", "--nodes", str(a.nodes), "--jobs-per-node", str(a.cpus),
+                "--events", str(trial / "actions.jsonl"), "--", *p["targets"]]
+            row["command_argv"] = cmd
+            start = time.monotonic()
+            try:
+                command(cmd, work, trial / "build.log", {**env, "LEV_FLEET_GENERATION": identity(inputs),
+                                                        "LEV_FLEET_RUN_ID": name})
+            finally:
+                row["build_seconds"] = time.monotonic() - start
+            row["stage"] = "freshness"
+            command([lake, "--no-build", "build", *p["targets"]], work, trial / "freshness.log", env)
+            generation(work, p, p["revision"])
+            row.update(status="built_and_current", stage="complete")
+        except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
+            row.update(status="failed", reason=str(exc))
+        finally:
+            save(root / "history.json", ledger)
+    if any(r["status"] != "built_and_current" for r in ledger.values()):
+        raise ValueError("history contains failed or unfinished revisions; see history.json")
+
+
+def settle(root):
+    """Credit unused reservation time only after sacct reports a final allocation."""
+    import fcntl
+    path = root / "reservations.jsonl"
+    with path.open("r+") as out:
+        fcntl.flock(out, fcntl.LOCK_EX)
+        data = [json.loads(line) for line in out]
+        reservations = {r["reservation"]: r for r in data if "command" in r}
+        settled = {r["reservation"] for r in data if "actual_cpu_seconds" in r}
+        for entry in data:
+            if "job_id" not in entry or entry["reservation"] in settled:
+                continue
+            job = entry["job_id"].split(";")[0]
+            rows = capture(["sacct", "-n", "-P", "-j", job, "--format=JobIDRaw,State,CPUTimeRAW"]).splitlines()
+            rows = [l.split("|") for l in rows if l.split("|", 1)[0] == job]
+            if len(rows) != 1:
+                continue
+            _, state, seconds = rows[0][:3]
+            if state.split()[0] not in {"COMPLETED", "FAILED", "CANCELLED", "TIMEOUT", "OUT_OF_MEMORY",
+                                       "NODE_FAIL", "BOOT_FAIL", "DEADLINE", "PREEMPTED"}:
+                continue
+            actual = int(seconds)
+            charged = (actual + 59) // 60
+            r = reservations[entry["reservation"]]
+            adjustment = {"reservation": entry["reservation"], "actual_cpu_seconds": actual,
+                          "cpu_minutes": charged - r["cpu_minutes"], "slurm_state": state}
+            out.write(json.dumps(adjustment) + "\n")
+            out.flush()
+            os.fsync(out.fileno())
+            settled.add(entry["reservation"])
+            print(job, actual, "allocated CPU-seconds", flush=True)
+
+
 def cli():
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest="cmd", required=True)
@@ -388,6 +593,8 @@ def cli():
     execute = subs.add_parser("run")
     for cmd in (prep, execute):
         cmd.add_argument("project")
+    validate = subs.add_parser("validate")
+    validate.add_argument("projects", type=Path, nargs="?", default=CONFIG / "projects.json")
     scheduler = subs.add_parser("submit")
     for cmd in (prep, execute, scheduler):
         cmd.add_argument("--projects", type=lambda x: Path(x).resolve(), default=CONFIG / "projects.json")
@@ -400,16 +607,57 @@ def cli():
     execute.add_argument("--nodes", type=int, default=1)
     execute.add_argument("--cpus", type=int, required=True)
     execute.add_argument("--threads", type=int, default=1)
+    execute.add_argument("--memory-per-job-mib", type=int)
+    execute.add_argument("--memory-reserve-mib", type=int, default=0)
     execute.add_argument("--events", action="store_true")
     execute.add_argument("--check-after", action="store_true", help="validate after the timed run")
     scheduler.add_argument("--site", type=Path, required=True)
     scheduler.add_argument("--experiment", type=Path, required=True)
     scheduler.add_argument("--execute", action="store_true")
+    replay = subs.add_parser("history")
+    replay.add_argument("--projects", required=True, type=lambda x: Path(x).resolve())
+    replay.add_argument("--out", required=True, type=lambda x: Path(x).resolve())
+    replay.add_argument("--store", required=True, type=lambda x: Path(x).resolve())
+    replay.add_argument("--tip", required=True)
+    replay.add_argument("--window", type=int, default=140)
+    replay.add_argument("--system", choices=("stock", "fleet"), required=True)
+    replay.add_argument("--nodes", type=int, default=1)
+    replay.add_argument("--cpus", type=int, required=True)
+    replay.add_argument("--lev", type=lambda x: Path(x).resolve())
+    replay.add_argument("--submit-site", type=Path, help="submit this history as one budgeted Slurm job")
+    balance = subs.add_parser("settle")
+    balance.add_argument("out", type=Path)
     verify = subs.add_parser("check")
     verify.add_argument("trial", type=lambda x: Path(x).resolve())
+    verify.add_argument("--policy-projects", type=Path, help="explicitly recheck expected products using this manifest")
     a = parser.parse_args()
-    if a.cmd == "check":
-        check(a.trial)
+    if a.cmd == "validate":
+        names = config(a.projects)["projects"]
+        for name in names:
+            project(name, a.projects)
+        print(f"{len(names)} stable project manifests validated")
+    elif a.cmd == "history":
+        if a.submit_site:
+            site = config(a.submit_site)
+            argv = [sys.executable, str(Path(__file__).resolve()), "history", "--projects", str(a.projects),
+                    "--store", str(a.store), "--out", str(a.out), "--tip", a.tip, "--window", str(a.window),
+                    "--system", a.system, "--nodes", str(a.nodes), "--cpus", str(a.cpus)]
+            if a.lev:
+                argv.extend(["--lev", str(a.lev)])
+            opts = ["sbatch", "--parsable", "--ntasks-per-node=1", f"--nodes={a.nodes}",
+                    f"--cpus-per-task={a.cpus}", "--time=" + str(site["wall_minutes"]),
+                    "--mem=" + site["memory_per_node"], "--output=" + str(a.out / "slurm-%j.log")]
+            for key in ("account", "partition", "constraint"):
+                if site.get(key):
+                    opts.append("--" + key + "=" + site[key])
+            submit_reserved([(a.nodes * a.cpus * site["wall_minutes"], opts + ["--wrap", shlex.join(argv)])],
+                            site, a.out, True)
+        else:
+            history(a)
+    elif a.cmd == "settle":
+        settle(a.out)
+    elif a.cmd == "check":
+        check(a.trial, a.policy_projects)
     elif a.cmd == "prepare":
         prepare(a)
     elif a.cmd == "run":

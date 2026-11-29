@@ -375,9 +375,12 @@ def route(peer, pending):
             with client:
                 request = client.recv_bytes()
                 data = json.loads(request)
-                emit("dispatch", action, worker_id=node, action_kind=data[0], module=data[-1])
+                setup_bytes = diagnostic_bytes = 0
+                emit("dispatch", action, worker_id=node, action_kind=data[0], module=data[-1],
+                     cache_decision="execute", cache_reason="compiler requested by Lake")
                 peer.send_bytes(request)
                 for chunk in iter(lambda: client.recv_bytes(CHUNK), b""):
+                    setup_bytes += len(chunk)
                     peer.send_bytes(chunk)
                 peer.send_bytes(b"")
                 while True:
@@ -403,9 +406,12 @@ def route(peer, pending):
                     else:
                         if frame.startswith(b"x") and result["status_reason"] == "publication_rejected":
                             frame = b"x74"
+                        if frame[:1] in (b"o", b"e"):
+                            diagnostic_bytes += len(frame) - 1
                         client.send_bytes(frame)
                         if frame.startswith(b"x"):
-                            emit("terminal", action, **result)
+                            emit("terminal", action, request_bytes=len(request), setup_bytes=setup_bytes,
+                                 diagnostic_bytes=diagnostic_bytes, **result)
                             break
 
 

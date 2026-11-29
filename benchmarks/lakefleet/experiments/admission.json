@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "project": "batteries",
+  "variants": [
+    {
+      "system": "fleet",
+      "nodes": 1,
+      "cpus_per_node": 4,
+      "telemetry": false
+    },
+    {
+      "system": "fleet",
+      "nodes": 1,
+      "cpus_per_node": 4,
+      "telemetry": true
+    },
+    {
+      "system": "fleet",
+      "nodes": 1,
+      "cpus_per_node": 4,
+      "memory_per_job_mib": 3072,
+      "memory_reserve_mib": 1024
+    },
+    {
+      "system": "fleet",
+      "nodes": 1,
+      "cpus_per_node": 4,
+      "memory_per_job_mib": 6144,
+      "memory_reserve_mib": 1024
+    }
+  ],
+  "threads_per_job": 1,
+  "modes": [
+    "cold"
+  ],
+  "repetitions": 1
+}

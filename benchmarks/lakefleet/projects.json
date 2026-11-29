@@ -53,6 +53,11 @@
         [
           "test"
         ]
+      ],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
       ]
     },
     "physlib": {
@@ -63,7 +68,12 @@
         "Physlib",
         "QuantumInfo"
       ],
-      "checks": []
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ]
     },
     "verso": {
       "repository": "https://github.com/leanprover/verso",
@@ -74,6 +84,28 @@
         [
           "test"
         ]
+      ],
+      "unsupported_reason": "The default documentation build invokes an upstream example pinned to Lean 4.31.0; the stable campaign permits only 4.36.0."
+    },
+    "verso-literate": {
+      "repository": "https://github.com/leanprover/verso",
+      "revision": "6674cf83c82a2c260bf5827d44e58f26568f7cbe",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Verso",
+        "verso-html",
+        "Verso.Hover:literate"
+      ],
+      "checks": [
+        [
+          "exe",
+          "verso-html",
+          ".lake/build/literate",
+          ".lake/verified-html"
+        ]
+      ],
+      "check_files": [
+        ".lake/verified-html/Verso/Hover/index.html"
       ]
     }
   }

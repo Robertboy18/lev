@@ -15,7 +15,7 @@
   ],
   "threads_per_job": 1,
   "modes": [
-    "cold"
+    "cached_dependencies"
   ],
   "repetitions": 1
 }

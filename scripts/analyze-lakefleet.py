@@ -134,7 +134,9 @@ def index(root, path):
             events = reconcile(event_file)
             if events["run_id"] != r["run_id"]:
                 raise ValueError("trace run id differs from recorded build")
-        entries.append({"run_id": r["run_id"], "project": r["project_id"], "mode": r["cache_policy"],
+        account = source.parent / "accounting.json"
+        cost = read(account)["allocated_cpu_seconds"] if account.exists() else None
+        entries.append({"allocated_cpu_seconds": cost, "run_id": r["run_id"], "project": r["project_id"], "mode": r["cache_policy"],
                         "system": r["system_variant"], "nodes": r["requested_nodes"],
                         "cpus_per_node": r["cpus_per_node"], "job": r["slurm_job_id"],
                         "status": r["terminal_status"], "reason": r.get("status_reason"),
@@ -158,7 +160,7 @@ def package(runs, output):
                     raise ValueError("run directory identity mismatch")
                 selected = {root / "run.json"}
                 for name in ("actions.jsonl", "prepare.log", "lake-help.log", "build.log", "project.json",
-                             "initial-oleans.json", "edit.patch", "accounting.json"):
+                             "initial-oleans.json", "edit.patch", "accounting.json", "cpu-topology.log"):
                     if (root / name).is_file():
                         selected.add(root / name)
                 for check in root.glob("check-*/receipt.json"):
