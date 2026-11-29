@@ -13,11 +13,19 @@ pub(crate) mod schema {
     pub const CHECK: &str = "lev.cli.check/v2";
     pub const DOCTOR: &str = "lev.cli.doctor/v2";
     pub const CACHE_STATUS: &str = "lev.cli.cache.status/v2";
+    pub const FLEET_RUNTIME: &str = "lev.cli.lakefleet.runtime/v2";
     pub const CACHE_GC: &str = "lev.cli.cache.gc/v2";
 
     /// Every identifier, checked against the published envelope schema.
     #[cfg(test)]
-    pub const ALL: &[&str] = &[INSPECT_BUILD, CHECK, DOCTOR, CACHE_STATUS, CACHE_GC];
+    pub const ALL: &[&str] = &[
+        INSPECT_BUILD,
+        CHECK,
+        DOCTOR,
+        CACHE_STATUS,
+        CACHE_GC,
+        FLEET_RUNTIME,
+    ];
 }
 
 #[derive(Debug, Serialize)]

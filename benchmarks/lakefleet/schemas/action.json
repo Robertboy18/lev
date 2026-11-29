@@ -29,6 +29,7 @@
     "event_type": {
       "enum": [
         "step_start",
+        "worker_registered",
         "workers_ready",
         "lake_start",
         "lake_exit",

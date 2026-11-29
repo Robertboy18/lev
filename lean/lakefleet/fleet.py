@@ -2,6 +2,7 @@
 """Persistent Slurm compiler workers. One Lake process owns the build graph."""
 from contextlib import ExitStack
 import hashlib
+from functools import lru_cache
 import json
 from multiprocessing.connection import Client, Listener
 import os
@@ -94,7 +95,8 @@ def snapshot(extra):
     for path in sorted(paths):
         # ctime detects an edit followed by reversion even if bytes and mtime match.
         st = path.stat()
-        entry = [str(path), st.st_mode, st.st_ctime_ns, file_digest(path)]
+        link = os.readlink(path) if path.is_symlink() else None
+        entry = [str(path), link, st.st_mode, st.st_ctime_ns, file_digest(path)]
         h.update(json.dumps(entry).encode() + b"\n")
     return h.hexdigest()
 
@@ -182,6 +184,15 @@ def validate_bundle(bundle, stages, required):
         files.append((source, dest / name))
     if not set(required).issubset(outputs_seen):
         raise ValueError("compiler did not produce all requested outputs")
+    allowed = set(required)
+    for index, name in required:
+        if name.endswith(".olean"):
+            allowed.update((index, name + ext) for ext in (".server", ".private"))
+            allowed.update((index, Path(name).with_suffix(ext).name) for ext in (".ir", ".ir.sig"))
+        elif name.endswith(".ir"):
+            allowed.add((index, name + ".sig"))
+    if outputs_seen - allowed:
+        raise ValueError("unexpected compiler output in private staging")
     return files
 
 
@@ -199,6 +210,13 @@ def submit(tool, args):
         outputs = [1, 2]
     else:
         outputs = [i + 1 for i, arg in enumerate(args[:-1]) if arg in ("-o", "-i", "-c", "-b")]
+    # The old Lake trace refers to the previous materialization. Fence it before
+    # the first rename so a crash followed by source reversion forces a rebuild.
+    trace = None
+    if tool == "leanir":
+        trace = Path(args[1] + ".trace")
+    elif "-o" in args:
+        trace = Path(args[args.index("-o") + 1]).with_suffix(".trace")
     setup = setup_index(tool, args)
     versions = {}
     module = None
@@ -255,6 +273,8 @@ def submit(tool, args):
                         raise ValueError("source changed during compilation")
                     if setup is not None and Path(args[setup]).read_bytes() != setup_bytes:
                         raise ValueError("setup changed during compilation")
+                    if trace is not None:
+                        trace.unlink(missing_ok=True)
                     for source, dest in files:
                         os.replace(source, dest)
                 except (ValueError, OSError) as exc:
@@ -350,11 +370,27 @@ def connect_worker(endpoint):
     return Client(address, family=family, authkey=bytes.fromhex(key))
 
 
+@lru_cache(maxsize=1)
+def placement():
+    cpus = sorted(os.sched_getaffinity(0))
+    physical = set()
+    for cpu in cpus:
+        topology = Path(f"/sys/devices/system/cpu/cpu{cpu}/topology")
+        try:
+            physical.add(((topology / "physical_package_id").read_text().strip(),
+                          (topology / "core_id").read_text().strip()))
+        except OSError:
+            physical = None
+            break
+    return {"worker_id": socket.gethostname(), "logical_cpu_affinity": cpus,
+            "physical_cores_in_affinity": len(physical) if physical is not None else None}
+
+
 def worker(endpoint, toolchain, threads):
     node = socket.gethostname()
     count = 0
     with connect_worker(endpoint) as peer:
-        peer.send_bytes(node.encode())
+        peer.send_bytes(json.dumps(placement()).encode())
         while True:
             request = peer.recv_bytes()
             if not request:
@@ -365,7 +401,9 @@ def worker(endpoint, toolchain, threads):
 
 def route(peer, pending):
     with peer:
-        node = peer.recv_bytes(1024).decode()
+        host = json.loads(peer.recv_bytes(CHUNK))
+        node = host["worker_id"]
+        emit("worker_registered", **host)
         while True:
             item = pending.get()
             if item is None:

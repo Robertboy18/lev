@@ -15,7 +15,8 @@
         "lev.cli.cache.status/v2",
         "lev.cli.check/v2",
         "lev.cli.doctor/v2",
-        "lev.cli.inspect.build/v2"
+        "lev.cli.inspect.build/v2",
+        "lev.cli.lakefleet.runtime/v2"
       ]
     },
     "data": {

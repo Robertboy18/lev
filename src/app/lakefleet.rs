@@ -4,6 +4,27 @@ use anyhow::Result;
 use super::AppContext;
 use crate::cli::FleetBuildArgs;
 
+const DRIVER: &str = include_str!("../../lean/lakefleet/Build.lean");
+const WORKER: &str = include_str!("../../lean/lakefleet/fleet.py");
+
+pub(super) fn runtime(json: bool) -> Result<i32> {
+    use crate::core::json_output::{self, schema};
+    let driver_sha256 = crate::cache::digest(DRIVER.as_bytes());
+    let worker_sha256 = crate::cache::digest(WORKER.as_bytes());
+    if json {
+        json_output::print(
+            schema::FLEET_RUNTIME,
+            &serde_json::json!({
+                "lev_version": env!("CARGO_PKG_VERSION"), "driver_sha256": driver_sha256,
+                "worker_sha256": worker_sha256,
+            }),
+        )?;
+    } else {
+        println!("Lake driver SHA-256  {driver_sha256}\nWorker SHA-256       {worker_sha256}");
+    }
+    Ok(0)
+}
+
 #[cfg(not(target_os = "linux"))]
 pub(super) fn run(_: &AppContext, _: FleetBuildArgs) -> Result<i32> {
     anyhow::bail!("Lakefleet requires a Linux Slurm allocation")
@@ -107,12 +128,9 @@ pub(super) fn run(context: &AppContext, args: FleetBuildArgs) -> Result<i32> {
         let dir = session.path();
         let run_id =
             run_id.get_or_insert_with(|| session.path().file_name().unwrap_or_default().into());
-        fs::write(
-            dir.join("Build.lean"),
-            include_str!("../../lean/lakefleet/Build.lean"),
-        )?;
+        fs::write(dir.join("Build.lean"), DRIVER)?;
         let worker = dir.join("fleet.py");
-        fs::write(&worker, include_str!("../../lean/lakefleet/fleet.py"))?;
+        fs::write(&worker, WORKER)?;
         fs::set_permissions(&worker, fs::Permissions::from_mode(0o700))?;
         for name in ["lean", "leanir"] {
             std::os::unix::fs::symlink("fleet.py", dir.join(name))?;

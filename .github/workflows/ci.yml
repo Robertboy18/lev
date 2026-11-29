@@ -85,4 +85,4 @@ jobs:
           python3 scripts/bench-lakefleet.py validate
           elan run "$(cat lean/export/lean-toolchain)" lean lean/lakefleet/model/Execution.lean
           elan run "$(cat lean/export/lean-toolchain)" lean lean/lakefleet/model/Schedule.lean
-          python3 scripts/test-lakefleet.py --lev target/debug/lev
+          python3 scripts/test-lakefleet.py --lev target/debug/lev --lose-ack

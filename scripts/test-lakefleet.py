@@ -15,6 +15,7 @@ parser.add_argument("--slurm", action="store_true")
 parser.add_argument("--toolchain", help="exact Lean toolchain for the compatibility fixture")
 parser.add_argument("--scratch", type=Path, help="shared directory when testing on Slurm")
 parser.add_argument("--leaves", type=int, default=16, help="number of parallel Lean modules")
+parser.add_argument("--lose-ack", action="store_true", help="drop a proxy acknowledgment after publication")
 parser.add_argument("--lose-worker", action="store_true", help="kill a worker and verify bounded step recovery")
 args = parser.parse_args()
 if args.lose_worker and not args.slurm:
@@ -151,5 +152,26 @@ lean_lib Fleet where
     call(lake + ["--no-build", "build"], success=False)
     call(fleet)
     assert call([str(root / ".lake/build/bin/smoke")]).strip() == "5"
+    if args.lose_ack:
+        original = source.read_bytes()
+        downstream_srun = shutil.which("srun", path=env["PATH"])
+        fault_dir = root / "fault-bin"
+        fault_dir.mkdir()
+        shim = fault_dir / "srun"
+        shutil.copyfile(Path(__file__).resolve().parents[1] / "tests/fixtures/slurm-ack.py", shim)
+        shim.chmod(0o700)
+        marker = root / ".lake/ack-lost"
+        old_env = env.copy()
+        env.update(PATH=str(fault_dir) + os.pathsep + env["PATH"], LEV_TEST_ACK_SRUN=downstream_srun,
+                   LEV_TEST_ACK_MARKER=str(marker))
+        source.write_text("module\npublic def Leaf0 := 9\n")
+        call(fleet + ["--step-retries", "0", "--", "+Fleet.Leaf0"], success=False)
+        env = old_env
+        assert marker.is_file(), "test did not reach publication"
+        source.write_bytes(original)
+        call(lake + ["--no-build", "build"], success=False)
+        call(lake + ["build"])
+        assert call([str(root / ".lake/build/bin/smoke")]).strip() == "5"
+        print("Lost publication acknowledgment: reverted source rebuilt correctly.", flush=True)
     assert not list((root / ".lake").glob("lev-lakefleet-*/"))
     print("Lakefleet cold, warm, edit, failure, recovery and native executable passed.")

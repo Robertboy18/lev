@@ -58,6 +58,7 @@ pub fn execute(cli: Cli) -> Result<i32> {
         },
         CliCommand::Lakefleet(args) => match args.command {
             crate::cli::LakefleetCommand::Build(args) => lakefleet::run(&context, args),
+            crate::cli::LakefleetCommand::Runtime { json } => lakefleet::runtime(json),
         },
         CliCommand::Doctor(args) => doctor::run(&context, args),
     }

@@ -14,6 +14,12 @@ pub struct LakefleetArgs {
 pub enum LakefleetCommand {
     /// Build Lake targets on the CPU nodes of the current Slurm allocation.
     Build(FleetBuildArgs),
+    /// Identify the worker and Lake integration embedded in this executable.
+    Runtime {
+        /// Print the versioned machine-readable record.
+        #[arg(long)]
+        json: bool,
+    },
 }
 
 #[derive(Debug, Args)]
