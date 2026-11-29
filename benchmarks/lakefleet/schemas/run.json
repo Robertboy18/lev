@@ -17,6 +17,12 @@
     "native_driver": {
       "type": "boolean"
     },
+    "shared_allocation": {
+      "type": "boolean"
+    },
+    "slurm_driver_step_id": {
+      "type": ["string", "null"]
+    },
     "pipeline_imports": {
       "type": "boolean"
     },

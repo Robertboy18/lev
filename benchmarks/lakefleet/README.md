@@ -20,6 +20,19 @@ python3 scripts/bench-lakefleet.py submit --experiment benchmarks/lakefleet/pilo
 
 The last command prints each proposed submission. Add `--execute` to submit across actual allocations. Keep the same output directory for a campaign. Its locked reservation ledger charges the full requested node × CPU × wall limit before each submission, including an ambiguous submission after a launcher crash. A 40-minute nine-trial Batteries pilot reserves 24 CPU-hours. Slurm's final accounting gives actual allocation cost.
 
+To run a matrix in a CPU allocation you already hold, use the same manifest with `within-allocation`. The driver starts each variant in its own compute-node step, waits for the build and checks, then starts the next variant. It checks the entire matrix against the running allocation before the first step. Supply `--job-id JOB` if your shell is outside the allocation.
+
+```sh
+python3 scripts/bench-lakefleet.py within-allocation \
+  --experiment benchmarks/lakefleet/experiments/batteries-scaling.json \
+  --store "$SHARED/lakefleet/store" --out "$SHARED/lakefleet/runs" \
+  --lev "$PWD/target/debug/lev" --execute
+```
+
+Choose a uniform allocation large enough for every variant. This Batteries manifest requires at least four nodes with eight CPUs available per node to accommodate its one-node stock baseline and four-node Fleet runs. Each trial records its driver step. The report charges the shared allocation once for all its steps, including unused slots. For a dedicated allocation per trial, use `submit`.
+
+We checked the workflow on the stable Aesop project. A one-node stock step and a two-node Fleet step both built `+Aesop.Options:olean` and passed freshness. Each Fleet node compiled two modules. All 28 compiler outputs matched. The two setup files and four Lake traces differed between the two workspace paths. [Logs, digests and receipts](results/allocation-steps-436.tar.gz)
+
 To execute a single trial within a two-node batch allocation with two CPUs per node:
 
 ```sh
@@ -76,3 +89,9 @@ A process checking the same immutable export more than once can retain its parse
 On one stable 4.36 ITPEval submission with 670 modules, a fresh parse and check with cached slice verdicts took 27.39 s. Preparing the index once took 20.45 s and checking with it took 8.84 s. Both paths produced identical reports apart from timing. Each reused 2,243 slice verdicts across the official, paranoid and Nanoda policies. This measures the cost of repeated checking after export and initial kernel validation. [Complete check with cold and warm verdict caches](results/itpeval-horn/multi-kernel-436.json) · [Index reuse pilot](results/prepared-export-436.json) · [Runnable comparison](../../examples/prepared_export.rs)
 
 For the import pipeline and native coordinator options, see the [stable 4.36 build instructions and measurements](IMPORT_PIPELINING.md).
+
+## Whole-file proof feedback
+
+In a fixed ITPEval replay, we opened a published proof, submitted an ill-typed replacement, then repaired it. Three fresh Lean server sessions took 3.079 and 3.046 seconds across two repetitions. Retaining the session for all three file versions took 1.371 and 1.486 seconds. Each timing includes startup and shutdown. Fresh and retained sessions returned identical errors at the same source positions for the bad file and cleared them after the repair.
+
+Run `python3 benchmarks/lakefleet/context_feedback.py "$SHARED/feedback-trial" --memory-mib 2048` on a Linux CPU node. The harness samples the server process tree every 50 ms. The highest sampled RSS was 727 MiB. Shared pages can count toward more than one process. This measures editor feedback on one trusted sequence. The candidate validator separately checks the exact submitted proof, target and kernel policy. [Per-version diagnostics, times and memory](results/whole-file-feedback-436.json) · [Acceptance protocol](candidates/README.md)

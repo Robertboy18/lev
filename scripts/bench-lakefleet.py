@@ -181,6 +181,8 @@ def run(a):
               "cache_policy": a.mode, "stage": "prepare", "terminal_status": "incomplete",
               "stage_durations_seconds": {}, "hostname": socket.gethostname(),
               "start_time": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "shared_allocation": os.getenv("LEV_BENCH_SHARED_ALLOCATION") == "1",
+              "slurm_driver_step_id": os.getenv("SLURM_STEP_ID"),
               "slurm_job_id": os.getenv("SLURM_JOB_ID"), "slurm_nodelist": os.getenv("SLURM_JOB_NODELIST"),
               "requested_nodes": a.nodes, "cpus_per_node": a.cpus, "threads_per_job": a.threads,
               "memory_per_job_mib": a.memory_per_job_mib, "memory_reserve_mib": a.memory_reserve_mib,
@@ -394,9 +396,9 @@ def check(trial, policy_projects=None):
         print(checks, flush=True)
 
 
-def submit(a):
-    exp, site = config(a.experiment), config(a.site)
-    jobs = []
+def experiment_runs(a):
+    exp = config(a.experiment)
+    runs = []
     if exp["repetitions"] < 1 or not a.lev or not Path(a.lev).is_file():
         raise ValueError("supply a built --lev and a positive repetition count")
     project(exp["project"], a.projects)
@@ -408,8 +410,7 @@ def submit(a):
         for mode in exp["modes"]:
             for _ in range(exp["repetitions"]):
                 nodes, cpus = variant["nodes"], variant["cpus_per_node"]
-                minutes = site["wall_minutes"]
-                if min(nodes, cpus, minutes, exp["threads_per_job"]) < 1 or mode not in MODES:
+                if min(nodes, cpus, exp["threads_per_job"]) < 1 or mode not in MODES:
                     raise ValueError("invalid experiment parameters")
                 run_args = [sys.executable, str(Path(__file__).resolve()), "run", exp["project"],
                             "--projects", str(a.projects), "--store", str(a.store), "--out", str(a.out), "--lev", str(a.lev),
@@ -425,14 +426,71 @@ def submit(a):
                                      "--memory-reserve-mib", str(variant.get("memory_reserve_mib", 0))])
                 if variant["system"] == "fleet" and variant.get("telemetry", exp.get("telemetry", True)):
                     run_args.append("--events")
-                options = ["sbatch", "--parsable", "--ntasks-per-node=1", f"--nodes={nodes}",
-                           f"--cpus-per-task={cpus}", f"--time={minutes}", "--mem=" + site["memory_per_node"],
-                           "--output=" + str(a.out / "slurm-%j.log")]
-                for key in ("account", "partition", "constraint", "nodelist", "dependency"):
-                    if site.get(key):
-                        options.append("--" + key + "=" + site[key])
-                jobs.append((nodes * cpus * minutes, [*options, "--wrap", shlex.join(run_args)]))
+                runs.append((variant["system"], nodes, cpus, run_args))
+    if not runs:
+        raise ValueError("empty experiment")
+    return runs
+
+
+def submit(a):
+    site = config(a.site)
+    minutes = site["wall_minutes"]
+    if minutes < 1:
+        raise ValueError("invalid wall limit")
+    jobs = []
+    for _, nodes, cpus, run_args in experiment_runs(a):
+        options = ["sbatch", "--parsable", "--ntasks-per-node=1", f"--nodes={nodes}",
+                   f"--cpus-per-task={cpus}", f"--time={minutes}", "--mem=" + site["memory_per_node"],
+                   "--output=" + str(a.out / "slurm-%j.log")]
+        for key in ("account", "partition", "constraint", "nodelist", "dependency"):
+            if site.get(key):
+                options.append("--" + key + "=" + site[key])
+        jobs.append((nodes * cpus * minutes, [*options, "--wrap", shlex.join(run_args)]))
     submit_reserved(jobs, site, a.out, a.execute)
+
+
+def within_allocation(a):
+    # One outer step pins the driver, preparation and post-build checks to a CPU
+    # node even if salloc left the user's shell on a login node. Fleet's inner
+    # srun can share that driver step's CPUs. Runs are strictly sequential.
+    runs = experiment_runs(a)
+    job = a.job_id or os.getenv("SLURM_JOB_ID")
+    step_env = ["env", "SLURM_OVERLAP=1", "LEV_BENCH_SHARED_ALLOCATION=1"]
+    if a.execute:
+        if not job:
+            raise ValueError("within-allocation --execute requires an existing Slurm job ID")
+        # Some Slurm installations narrow JOB_NODELIST to the outer one-node
+        # step and omit JOB_NUM_NODES. Ask the scheduler for the real envelope.
+        description = capture(["scontrol", "-d", "-o", "show", "job", str(job)])
+        fields = dict(part.split("=", 1) for part in description.split() if "=" in part)
+        if fields["JobState"] != "RUNNING":
+            raise ValueError("the requested allocation is not running")
+        nodes = int(fields["NumNodes"])
+        bounds = [int(fields[key]) for key in ("MinCPUsNode", "CPUs/Task") if fields.get(key, "").isdigit()]
+        # An exclusive or multi-task job can own more CPUs than its requested
+        # task size. Detailed records group nodes with identical CPU ID sets.
+        assigned = re.findall(r"\bCPU_IDs=(\S+)", description)
+        if assigned and all(re.fullmatch(r"\d+(?:-\d+)?(?:,\d+(?:-\d+)?)*", ids) for ids in assigned):
+            counts = []
+            for ids in assigned:
+                count = 0
+                for item in ids.split(","):
+                    limits = item.split("-")
+                    count += int(limits[-1]) - int(limits[0]) + 1
+                counts.append(count)
+            bounds.append(min(counts))
+        cpus = max(bounds, default=1)
+        if any(n > nodes or c > cpus for _, n, c, _ in runs):
+            raise ValueError("one or more variants exceeds the active allocation")
+        step_env += [f"SLURM_JOB_NUM_NODES={nodes}", f"SLURM_NNODES={nodes}",
+                     "SLURM_JOB_NODELIST=" + fields["NodeList"], "SLURM_NODELIST=" + fields["NodeList"]]
+    for _, _, cpus, argv in runs:
+        command = ["srun", *([f"--jobid={job}"] if job else []), "--overlap", "--exact", "--nodes=1",
+                   "--ntasks=1", "--cpu-bind=cores", "--export=ALL", f"--cpus-per-task={cpus}",
+                   *step_env, *argv]
+        print(shlex.join(command), flush=True)
+        if a.execute:
+            subprocess.run(command, check=True)
 
 
 def submit_reserved(jobs, site, output, execute):
@@ -682,10 +740,11 @@ def cli():
     validate = subs.add_parser("validate")
     validate.add_argument("projects", type=Path, nargs="?", default=CONFIG / "projects.json")
     scheduler = subs.add_parser("submit")
-    for cmd in (prep, execute, scheduler):
+    allocated = subs.add_parser("within-allocation", help="run a matrix sequentially in the current Slurm job")
+    for cmd in (prep, execute, scheduler, allocated):
         cmd.add_argument("--projects", type=lambda x: Path(x).resolve(), default=CONFIG / "projects.json")
         cmd.add_argument("--store", required=True, type=lambda x: Path(x).resolve())
-    for cmd in (execute, scheduler):
+    for cmd in (execute, scheduler, allocated):
         cmd.add_argument("--out", required=True, type=lambda x: Path(x).resolve())
         cmd.add_argument("--lev", type=lambda x: Path(x).resolve(), default=shutil.which("lev"))
     execute.add_argument("--mode", choices=MODES, required=True)
@@ -699,9 +758,11 @@ def cli():
     execute.add_argument("--memory-reserve-mib", type=int, default=0)
     execute.add_argument("--events", action="store_true")
     execute.add_argument("--check-after", action="store_true", help="validate after the timed run")
+    allocated.add_argument("--job-id", help="reuse this running job (defaults to SLURM_JOB_ID)")
     scheduler.add_argument("--site", type=Path, required=True)
-    scheduler.add_argument("--experiment", type=Path, required=True)
-    scheduler.add_argument("--execute", action="store_true")
+    for cmd in (scheduler, allocated):
+        cmd.add_argument("--experiment", type=Path, required=True)
+        cmd.add_argument("--execute", action="store_true")
     replay = subs.add_parser("history")
     replay.add_argument("--projects", required=True, type=lambda x: Path(x).resolve())
     replay.add_argument("--out", required=True, type=lambda x: Path(x).resolve())
@@ -755,6 +816,8 @@ def cli():
         trial = run(a)
         if a.check_after:
             check(trial)
+    elif a.cmd == "within-allocation":
+        within_allocation(a)
     else:
         submit(a)
 

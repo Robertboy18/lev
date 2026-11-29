@@ -1,0 +1,221 @@
+{
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "slurm_job": "8790225",
+  "sampled_tree_rss_limit_mib": 2048,
+  "sampling_seconds": 0.05,
+  "scope": "sequential trusted whole-file feedback; session start and shutdown included",
+  "runs": [
+    {
+      "mode": "fresh",
+      "seconds": 3.078722096979618,
+      "sessions": [
+        {
+          "session_seconds": 0.960663940757513,
+          "sampled_tree_peak_rss_kib": 682092,
+          "responses": [
+            {
+              "proposal": "published",
+              "source_sha256": "a39013762d2d152049d1667a9dc088801888f94c22554f1bb4b8c41561a93f76",
+              "version": 1,
+              "errors": [],
+              "feedback_seconds": 0.8444048129022121
+            }
+          ]
+        },
+        {
+          "session_seconds": 1.111132550984621,
+          "sampled_tree_peak_rss_kib": 700552,
+          "responses": [
+            {
+              "proposal": "ill-typed",
+              "source_sha256": "c753b562372160a79e11900abb1dac1d15f23197e4c01d7fd2bc7020696dc546",
+              "version": 1,
+              "errors": [
+                [
+                  {
+                    "end": {
+                      "character": 18,
+                      "line": 15
+                    },
+                    "start": {
+                      "character": 2,
+                      "line": 15
+                    }
+                  },
+                  "Type mismatch\n  hpermitted\nhas type\n  permitted item\nbut is expected to have type\n  complete item"
+                ]
+              ],
+              "feedback_seconds": 0.98957659304142
+            }
+          ]
+        },
+        {
+          "session_seconds": 1.006925605237484,
+          "sampled_tree_peak_rss_kib": 689028,
+          "responses": [
+            {
+              "proposal": "repaired",
+              "source_sha256": "a39013762d2d152049d1667a9dc088801888f94c22554f1bb4b8c41561a93f76",
+              "version": 1,
+              "errors": [],
+              "feedback_seconds": 0.8960174731910229
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "retained",
+      "seconds": 1.3705013878643513,
+      "sessions": [
+        {
+          "session_seconds": 1.3705013878643513,
+          "sampled_tree_peak_rss_kib": 728660,
+          "responses": [
+            {
+              "proposal": "published",
+              "source_sha256": "a39013762d2d152049d1667a9dc088801888f94c22554f1bb4b8c41561a93f76",
+              "version": 1,
+              "errors": [],
+              "feedback_seconds": 0.8312613219022751
+            },
+            {
+              "proposal": "ill-typed",
+              "source_sha256": "c753b562372160a79e11900abb1dac1d15f23197e4c01d7fd2bc7020696dc546",
+              "version": 2,
+              "errors": [
+                [
+                  {
+                    "end": {
+                      "character": 18,
+                      "line": 15
+                    },
+                    "start": {
+                      "character": 2,
+                      "line": 15
+                    }
+                  },
+                  "Type mismatch\n  hpermitted\nhas type\n  permitted item\nbut is expected to have type\n  complete item"
+                ]
+              ],
+              "feedback_seconds": 0.20580881088972092
+            },
+            {
+              "proposal": "repaired",
+              "source_sha256": "a39013762d2d152049d1667a9dc088801888f94c22554f1bb4b8c41561a93f76",
+              "version": 3,
+              "errors": [],
+              "feedback_seconds": 0.20834007859230042
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "retained",
+      "seconds": 1.4863080233335495,
+      "sessions": [
+        {
+          "session_seconds": 1.4863080233335495,
+          "sampled_tree_peak_rss_kib": 744988,
+          "responses": [
+            {
+              "proposal": "published",
+              "source_sha256": "a39013762d2d152049d1667a9dc088801888f94c22554f1bb4b8c41561a93f76",
+              "version": 1,
+              "errors": [],
+              "feedback_seconds": 0.9542515873908997
+            },
+            {
+              "proposal": "ill-typed",
+              "source_sha256": "c753b562372160a79e11900abb1dac1d15f23197e4c01d7fd2bc7020696dc546",
+              "version": 2,
+              "errors": [
+                [
+                  {
+                    "end": {
+                      "character": 18,
+                      "line": 15
+                    },
+                    "start": {
+                      "character": 2,
+                      "line": 15
+                    }
+                  },
+                  "Type mismatch\n  hpermitted\nhas type\n  permitted item\nbut is expected to have type\n  complete item"
+                ]
+              ],
+              "feedback_seconds": 0.20473699271678925
+            },
+            {
+              "proposal": "repaired",
+              "source_sha256": "a39013762d2d152049d1667a9dc088801888f94c22554f1bb4b8c41561a93f76",
+              "version": 3,
+              "errors": [],
+              "feedback_seconds": 0.20494773238897324
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "fresh",
+      "seconds": 3.045564003288746,
+      "sessions": [
+        {
+          "session_seconds": 0.9692176841199398,
+          "sampled_tree_peak_rss_kib": 719300,
+          "responses": [
+            {
+              "proposal": "published",
+              "source_sha256": "a39013762d2d152049d1667a9dc088801888f94c22554f1bb4b8c41561a93f76",
+              "version": 1,
+              "errors": [],
+              "feedback_seconds": 0.8601678870618343
+            }
+          ]
+        },
+        {
+          "session_seconds": 1.0415579415857792,
+          "sampled_tree_peak_rss_kib": 723656,
+          "responses": [
+            {
+              "proposal": "ill-typed",
+              "source_sha256": "c753b562372160a79e11900abb1dac1d15f23197e4c01d7fd2bc7020696dc546",
+              "version": 1,
+              "errors": [
+                [
+                  {
+                    "end": {
+                      "character": 18,
+                      "line": 15
+                    },
+                    "start": {
+                      "character": 2,
+                      "line": 15
+                    }
+                  },
+                  "Type mismatch\n  hpermitted\nhas type\n  permitted item\nbut is expected to have type\n  complete item"
+                ]
+              ],
+              "feedback_seconds": 0.9204738289117813
+            }
+          ]
+        },
+        {
+          "session_seconds": 1.0347883775830269,
+          "sampled_tree_peak_rss_kib": 726128,
+          "responses": [
+            {
+              "proposal": "repaired",
+              "source_sha256": "a39013762d2d152049d1667a9dc088801888f94c22554f1bb4b8c41561a93f76",
+              "version": 1,
+              "errors": [],
+              "feedback_seconds": 0.9309186153113842
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

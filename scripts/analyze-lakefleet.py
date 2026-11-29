@@ -136,6 +136,7 @@ def accounting(run):
     if primary is None and "oom" in findings.values():
         primary = "oom"
     return {"scope": "entire allocation including preparation and checks", "rows": rows,
+            "shared_allocation": run.get("shared_allocation", False),
             "resource_outcome": primary, "resource_outcome_by_job_or_step": findings,
             "allocated_cpu_seconds": int(allocation["CPUTimeRAW"])}
 
@@ -194,8 +195,11 @@ def index(root, path):
             if events and events["run_id"] != r["run_id"]:
                 raise ValueError("trace run id differs from recorded build")
         account = source.parent / "accounting.json"
-        cost = read(account)["allocated_cpu_seconds"] if account.exists() else None
-        entries.append({"revision": r.get("repository_revision"), "targets": r.get("target_spec"),
+        allocation_cost = read(account)["allocated_cpu_seconds"] if account.exists() else None
+        shared = r.get("shared_allocation", False)
+        cost = None if shared else allocation_cost
+        entries.append({"shared_allocation": shared, "shared_allocation_cpu_seconds": allocation_cost if shared else None,
+                        "revision": r.get("repository_revision"), "targets": r.get("target_spec"),
                         "threads_per_job": r.get("threads_per_job"), "telemetry": r.get("telemetry"),
                         "pipeline_imports": r.get("pipeline_imports", False), "native_driver": r.get("native_driver", False),
                         "memory_per_job_mib": r.get("memory_per_job_mib"), "binary_digests": r.get("binary_digests"),
@@ -210,6 +214,274 @@ def index(root, path):
     with path.open("x") as f:
         json.dump(entries, f, indent=2)
         f.write("\n")
+
+
+def phase_bounds(elabs, irs, imports, headers, slots):
+    """Critical-path lower bounds in a fixed-duration, direct module-action model."""
+    from graphlib import TopologicalSorter
+
+    durations = {
+        (kind, n): (r["process_exit"] - r["worker_start"]) / 1e9
+        for kind, observed in (("lean", elabs), ("leanir", irs))
+        for n, r in observed.items()
+    }
+    direct = {}
+    for row in headers:
+        if row["module"] in direct:
+            raise ValueError("duplicate import header")
+        modes = {}
+        for imp in row["imports"]:
+            name = imp["module"]
+            # Multiple paths in a single header keep the stronger dependency.
+            modes[name] = name not in modes and row["isModule"] and not imp["meta"] and not imp["all"]
+        direct[row["module"]] = modes
+    if (set(elabs) | set(irs)) - set(direct):
+        raise ValueError("missing compiler-parsed headers for observed modules")
+    if (set(elabs) | set(irs)) - set(imports):
+        raise ValueError("missing import graph entry for observed modules")
+
+    # The stable driver releases this edge only when both endpoints defer IR.
+    # Strong transitive imports and project settings can still keep it waiting.
+    candidates = {
+        (child, parent)
+        for child in irs
+        if child in elabs
+        for parent in imports[child]
+        if parent in irs and direct[child].get(parent, False)
+    }
+    participating = {m for edge in candidates for m in edge}
+
+    def span(relax):
+        deps = {}
+        for kind, child in durations:
+            parents = set()
+            if kind == "leanir" and child in elabs:
+                parents.add(("lean", child))
+            for p in imports.get(child, []):
+                if p in elabs and p not in direct[child]:
+                    raise ValueError(f"import map and compiler header differ for {child} -> {p}")
+                if p in irs and not (relax and kind == "lean" and (child, p) in candidates):
+                    parents.add(("leanir", p))
+                elif p in elabs:
+                    parents.add(("lean", p))
+            deps[kind, child] = parents
+        finishes, predecessor = {}, {}
+        for job in TopologicalSorter(deps).static_order():
+            parent = max(deps[job], key=lambda p: (finishes[p], p), default=None)
+            finishes[job] = durations[job] + (finishes[parent] if parent else 0)
+            predecessor[job] = parent
+        end = max(finishes, key=lambda p: (finishes[p], p), default=None)
+        chain, job = [], end
+        while job:
+            kind, name = job
+            chain.append({"action": kind, "module": name, "seconds": durations[job]})
+            job = predecessor[job]
+        return (finishes[end] if end else 0), list(reversed(chain))
+
+    work = sum(durations.values())
+    (stock, stock_chain), (public, public_chain) = span(False), span(True)
+    return {
+        "scope": "fixed observed process durations and direct edges; excludes setup, publication, transitive promotion and scheduler overhead",
+        "candidate_direct_edges": len(candidates),
+        "participating_deferred_modules": sorted(participating),
+        "deferred_modules_outside_candidate_edges": sorted(set(irs) - participating),
+        "ordinary_critical_chain": stock_chain,
+        "relaxed_public_critical_chain": public_chain,
+        "work_seconds": work,
+        "ordinary_span_seconds": stock,
+        "relaxed_public_span_seconds": public,
+        "ideal_lower_bounds": [
+            {
+                "slots": p,
+                "ordinary_seconds": max(work / p, stock),
+                "relaxed_public_seconds": max(work / p, public),
+            }
+            for p in sorted({1, 2, 4, 8, 16, 32, 64, slots})
+        ],
+    }
+
+
+def phase_profile(events, graph, headers=None):
+    """Measure observable producer/consumer overlap on one coordinator's clock."""
+    from collections import defaultdict
+
+    trace = reconcile(events)
+    if len(trace["attempt_timings"]) != 1 or set(trace["terminal_reasons"]) - {"success"}:
+        raise ValueError("phase attribution requires a single successful attempt")
+    if graph.get("schema") != "lev.cli.inspect.imports/v2" or graph["data"]["warnings"]:
+        raise ValueError("phase attribution needs an unambiguous direct-import graph")
+    imports = graph["data"]["imports"]
+    actions = {}
+    by_module = defaultdict(dict)
+    by_kind = Counter()
+    activity = Counter()
+    overlap_intervals = []
+    startup_ns = setup_bytes = 0
+    with events.open() as stream:
+        for line in stream:
+            event = json.loads(line)
+            kind, action, t = event["event_type"], event["action_id"], event["monotonic_ns"]
+            if kind == "step_start":
+                begin, slots, clock = t, event["slots"], event["clock_domain"]
+            elif kind == "step_end":
+                end = t
+                if event["exit_code"] != 0 or event["clock_domain"] != clock:
+                    raise ValueError("phase attribution requires a successful step on one clock")
+            elif kind == "dispatch":
+                if event["clock_domain"] != clock:
+                    raise ValueError("mixed coordinator clocks")
+                tool, name = event["action_kind"], event["module"]
+                row = {"host": event["worker_id"], "tool": tool, "dispatch": t}
+                if name:
+                    if name in by_module[tool]:
+                        raise ValueError(f"ambiguous {tool} actions for {name}")
+                    by_module[tool][name] = row
+                actions[action] = row
+                by_kind[tool] += 1
+            elif kind in ("worker_start", "process_exit", "published"):
+                actions[action][kind] = t
+                if kind == "worker_start":
+                    activity[t] += 1
+                    startup_ns += t - actions[action]["dispatch"]
+                elif kind == "process_exit":
+                    activity[t] -= 1
+                    actions[action]["cpu_seconds"] = event["cpu_seconds"]
+            elif kind == "terminal":
+                if setup_bytes is not None:
+                    setup_bytes = setup_bytes + event["setup_bytes"] if "setup_bytes" in event else None
+    busy, previous = 0, begin
+    histogram = Counter()
+    for now, delta in sorted(activity.items()):
+        if now < begin or now > end:
+            raise ValueError("compiler interval outside the recorded step")
+        histogram[busy] += now - previous
+        busy += delta
+        if not 0 <= busy <= slots:
+            raise ValueError("compiler concurrency exceeds the recorded allocation")
+        previous = now
+    histogram[busy] += end - previous
+    if busy or end <= begin:
+        raise ValueError("invalid compiler timeline")
+
+    measured = early = simultaneous = cross_node = 0
+    early_consumers = set()
+    elabs, irs = by_module["lean"], by_module["leanir"]
+    for child, c in elabs.items():
+        if child not in imports:
+            raise ValueError(f"missing import graph entry for {child}")
+        for parent in set(imports[child]):
+            ir, producer = irs.get(parent), elabs.get(parent)
+            if ir is None or producer is None:
+                continue
+            measured += 1
+            if c["worker_start"] >= ir["published"]:
+                continue
+            if c["worker_start"] < producer["published"]:
+                raise ValueError(f"{child} started before {parent}'s measured interface publication")
+            early += 1
+            early_consumers.add(child)
+            left = max(c["worker_start"], ir["worker_start"])
+            right = min(c["process_exit"], ir["process_exit"])
+            if left < right:
+                simultaneous += 1
+                cross_node += c["host"] != ir["host"]
+                overlap_intervals.append((left, right))
+    covered, last = 0, begin
+    for left, right in sorted(overlap_intervals):
+        covered += max(0, right - max(left, last))
+        last = max(last, right)
+    cost_by_tool = {}
+    for tool in by_kind:
+        observed = [r for r in actions.values() if r["tool"] == tool]
+        cost_by_tool[tool] = {
+            "process_seconds_sum": sum(r["process_exit"] - r["worker_start"] for r in observed) / 1e9,
+            "cpu_seconds_sum": sum(r["cpu_seconds"] for r in observed),
+            "dispatch_to_worker_start_seconds_sum": sum(r["worker_start"] - r["dispatch"] for r in observed)
+            / 1e9,
+        }
+    model = (
+        {"fixed_work_model": phase_bounds(elabs, irs, imports, headers, slots)}
+        if headers is not None
+        else {}
+    )
+    return {
+        **model,
+        "run_id": trace["run_id"],
+        "slots": slots,
+        "action_kinds": dict(by_kind),
+        "worker_actions": trace["by_node"],
+        "step_seconds": (end - begin) / 1e9,
+        "mean_busy_compiler_slots": sum(k * v for k, v in histogram.items()) / (end - begin),
+        "compiler_occupancy_seconds": {str(k): v / 1e9 for k, v in sorted(histogram.items())},
+        "compiler_cpu_seconds": trace["observed_compiler_cpu_seconds"],
+        "cost_by_tool": cost_by_tool,
+        "dispatch_to_worker_start_seconds_sum": startup_ns / 1e9,
+        "transferred_setup_bytes": setup_bytes,
+        "staged_output_bytes": trace["staged_artifact_bytes"],
+        "observed_edges_to_deferred_parents": measured,
+        "edges_started_before_parent_ir_publication": early,
+        "early_consumers": len(early_consumers),
+        "edges_with_simultaneous_compiler_processes": simultaneous,
+        "cross_host_simultaneous_edges": cross_node,
+        "wall_seconds_with_related_compilers_overlapping": covered / 1e9,
+    }
+
+
+def phase_study(root):
+    """Join independently checked rebuild receipts to their measured phase traces."""
+    study = read(root / "study.json")
+    graph = read(root / "imports.json")
+    headers = [json.loads(line) for line in (root / "headers.jsonl").read_text().splitlines()]
+    parts = ("olean", "olean.server", "olean.private", "ilean", "ir", "ir.sig", "c")
+    outputs = {("ir/" if part == "c" else "lib/lean/") + name.replace(".", "/") + "." + part
+               for name in study["modules"] for part in parts}
+    for kind in ("default", "deferred"):
+        if read(root / f"stock-{kind}-hashes.json").keys() != outputs:
+            raise ValueError(f"{kind} stock reference lacks the expected compiler outputs")
+    by_arm = {}
+    layouts = sorted({r["slots_per_node"] for r in study["runs"]})
+    expected = {f"default-{when}-{n}" for n in layouts for when in ("start", "end")}
+    expected.update(
+        f"pair{i}-{n}-{mode}" for i in (1, 2) for n in layouts for mode in ("ordinary", "pipeline")
+    )
+    if not layouts or {r["arm"] for r in study["runs"]} != expected or len(study["runs"]) != len(expected):
+        raise ValueError("incomplete or duplicate phase study arms")
+    for r in study["runs"]:
+        label = r["arm"]
+        fresh = (root / "logs" / (label + "-fresh.log")).read_text().strip().splitlines()[-1]
+        if (r["output_files"] != len(outputs) or not r["stock_equal"] or
+                fresh != r["stock_freshness"] or "up-to-date" not in fresh):
+            raise ValueError(f"missing stock equivalence or freshness for {label}")
+        profile = phase_profile(root / "logs" / (label + ".jsonl"), graph, headers)
+        if (
+            profile["slots"] != r["slots_per_node"] * r["nodes"]
+            or profile["action_kinds"] != r["action_kinds"]
+            or profile["worker_actions"] != r["worker_actions"]
+        ):
+            raise ValueError(f"layout or workload differs from its trace for {label}")
+        by_arm[label] = dict(r, phase=profile)
+    pairs = []
+    for lanes in layouts:
+        for i in (1, 2):
+            ordinary, pipeline = [by_arm[f"pair{i}-{lanes}-{mode}"] for mode in ("ordinary", "pipeline")]
+            pairs.append(
+                {
+                    "slots_per_node": lanes,
+                    "pair": i,
+                    "ordinary_seconds": ordinary["seconds"],
+                    "pipeline_seconds": pipeline["seconds"],
+                    "ordinary_over_pipeline": ordinary["seconds"] / pipeline["seconds"],
+                }
+            )
+    return {
+        "revision": study["revision"],
+        "toolchain": study["toolchain"],
+        "allocation": study["allocation"],
+        "selected_modules": len(study["modules"]),
+        "deferred_modules": len(study["deferred_modules"]),
+        "pairs": pairs,
+        "runs": list(by_arm.values()),
+    }
 
 
 def profile(run_dir, graph):
@@ -306,6 +578,19 @@ def report(path):
             setting += " + native driver"
         print(f"| {project} | {mode} | {setting} | {n} × {c} | {len(rows)} | "
               f"{statistics.median(seconds):.1f} [{min(seconds):.1f}, {max(seconds):.1f}] | {csum} | {ids} |")
+    shared = {}
+    for r in entries:
+        if r.get("shared_allocation"):
+            job = r["job"]
+            cost = r.get("shared_allocation_cpu_seconds")
+            if cost is not None and shared.get(job) not in (None, cost):
+                raise ValueError(f"inconsistent allocation cost for Slurm job {job}")
+            shared[job] = cost if cost is not None else shared.get(job)
+    if shared:
+        print("\n### Shared allocations\n")
+        for job, cost in sorted(shared.items()):
+            value = "accounting pending" if cost is None else f"{cost} allocated CPU-seconds"
+            print(f"- Slurm job {job} used by multiple experiment steps ({value}).")
     if excluded:
         print("\n### Runs without a passing receipt\n")
         for rid, status, reason in excluded:
@@ -409,8 +694,20 @@ def candidate_files(root):
 def package(runs, output, kind="run"):
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         staged = Path(tmp) / "evidence.tar.gz"
-        write_package(runs, staged, {"run": run_files, "history": history_files, "candidates": candidate_files}[kind])
+        write_package(runs, staged, {"run": run_files, "history": history_files, "candidates": candidate_files,
+                                     "phases": phase_files}[kind])
         os.link(staged, output)
+
+
+def phase_files(root):
+    selected = {root / name for name in ("study.json", "imports.json", "headers.jsonl", "selection.json",
+                                        "stock-default-hashes.json", "stock-deferred-hashes.json")}
+    selected.update((root / "logs").glob("*.log"))
+    selected.update((root / "logs").glob("*.jsonl"))
+    selected.update((root / "logs").glob("*-mismatches.json"))
+    selected.update(root / name for name in ("hosts.log", "prepare.py", "runner.py", "resume-stock.py",
+                                            "batch.sh", "continue.sh") if (root / name).is_file())
+    return selected
 
 
 def write_package(runs, output, select):
@@ -492,6 +789,37 @@ def plot(index_file, output):
     plt.close(fig)
 
 
+def plot_phase_pairs(study_file, output):
+    """Plot each matched pair of scheduling policies at the same slot count."""
+    import matplotlib
+    matplotlib.use("Agg")
+    from matplotlib import pyplot as plt
+    study = read(study_file)
+    runs = {r["arm"]: r for r in study["runs"]}
+    layouts = sorted({r["slots_per_node"] for r in runs.values()})
+    fig, axes = plt.subplots(1, len(layouts), figsize=(3.5 * len(layouts), 3.8), sharey=True, squeeze=False)
+    for ax, lanes in zip(axes[0], layouts):
+        for pair, color in [(1, "#24687b"), (2, "#a55226")]:
+            rows = [runs[f"pair{pair}-{lanes}-{mode}"] for mode in ("ordinary", "pipeline")]
+            if any(not r["stock_equal"] or "up-to-date" not in r["stock_freshness"] for r in rows):
+                raise ValueError("pair lacks stock correctness evidence")
+            values = [row["seconds"] for row in rows]
+            ax.plot([0, 1], values, marker="o", linewidth=2, color=color, label=f"Pair {pair}")
+        ax.set_title(f"{rows[0]['nodes']} nodes × {lanes} slots")
+        ax.set_xticks([0, 1])
+        ax.set_xticklabels(["Ordinary", "Pipelined"])
+        ax.set_xlim(-0.22, 1.22)
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
+        ax.grid(axis="y", alpha=0.20)
+    axes[0][0].set_ylabel("Build wall time (s)")
+    fig.legend(*axes[0][0].get_legend_handles_labels(), loc="lower center", ncol=2, frameon=False)
+    fig.suptitle(f"{len(study['modules'])} Mathlib modules · {len(study['deferred_modules'])} with deferred IR")
+    fig.tight_layout(rect=(0, .1, 1, .97))
+    fig.savefig(output, dpi=160)
+    plt.close(fig)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     cmds = parser.add_subparsers(dest="cmd", required=True)
@@ -506,13 +834,18 @@ def main():
     inv.add_argument("runs", type=Path)
     inv.add_argument("output", type=Path)
     pack = cmds.add_parser("package")
-    pack.add_argument("--kind", choices=("run", "history", "candidates"), default="run")
+    pack.add_argument("--kind", choices=("run", "history", "candidates", "phases"), default="run")
     pack.add_argument("output", type=Path)
     pack.add_argument("runs", nargs="+", type=Path)
     paired = cmds.add_parser("histories")
     paired.add_argument("stock", type=Path)
     paired.add_argument("fleet", type=Path)
     paired.add_argument("census", type=Path)
+    phase = cmds.add_parser("phases", help="attribute observed overlap between importing modules and deferred IR")
+    phase.add_argument("events", type=Path)
+    phase.add_argument("imports", type=Path, help="lev inspect imports --json for the measured project")
+    phase.add_argument("--headers", type=Path, help="JSON lines emitted by ImportHeaders.lean for the observed modules")
+    cmds.add_parser("phase-study", help="summarize and compare all arms in a phase study").add_argument("root", type=Path)
     graph = cmds.add_parser("profile")
     graph.add_argument("run", type=Path)
     graph.add_argument("imports", type=Path, help="lev inspect imports --json for this completed workspace")
@@ -521,6 +854,9 @@ def main():
     chart = cmds.add_parser("plot")
     chart.add_argument("index", type=Path)
     chart.add_argument("output", type=Path)
+    phase_chart = cmds.add_parser("phase-plot", help="plot the matched scheduling pairs from study.json")
+    phase_chart.add_argument("study", type=Path)
+    phase_chart.add_argument("output", type=Path)
     a = parser.parse_args()
     if a.cmd == "verify-package":
         verify_package(a.archive)
@@ -531,8 +867,18 @@ def main():
     if a.cmd == "plot":
         plot(a.index, a.output)
         return 0
+    if a.cmd == "phase-plot":
+        plot_phase_pairs(a.study, a.output)
+        return 0
     if a.cmd == "histories":
         histories(a.stock, a.fleet, a.census)
+        return 0
+    if a.cmd == "phases":
+        headers = [json.loads(s) for s in a.headers.read_text().splitlines()] if a.headers else None
+        print(json.dumps(phase_profile(a.events, read(a.imports), headers), indent=2))
+        return 0
+    if a.cmd == "phase-study":
+        print(json.dumps(phase_study(a.root), indent=2))
         return 0
     if a.cmd == "profile":
         profile(a.run, a.imports)

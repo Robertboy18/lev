@@ -1,11 +1,14 @@
 """Deterministic publication, generation and trace regression cases on a CPU node."""
 import importlib.util
+from contextlib import redirect_stdout
+import io
 import json
 from multiprocessing import Pipe
 import queue
 import threading
 import os
 from pathlib import Path
+from types import SimpleNamespace
 import subprocess
 import tempfile
 import unittest
@@ -23,9 +26,39 @@ def module(name, filename):
 
 fleet = module("fleet", "lean/lakefleet/fleet.py")
 analysis = module("analysis", "scripts/analyze-lakefleet.py")
+bench = module("bench", "scripts/bench-lakefleet.py")
 
 
 class Contract(unittest.TestCase):
+    def test_shared_allocation_runs_only_steps_and_validates_the_entire_matrix(self):
+        args = SimpleNamespace(job_id="42", execute=True)
+        cases = [("stock", 1, 2, ["stock"]), ("fleet", 2, 4, ["fleet"])]
+        envelope = ("JobState=RUNNING NumNodes=2 CPUs/Task=N/A MinCPUsNode=1 NodeList=n[1-2] "
+                    "Nodes=n1 CPU_IDs=0-1,3,7 Nodes=n2 CPU_IDs=4-7")
+        with patch.object(bench, "experiment_runs", return_value=cases), \
+                patch.object(bench, "capture", return_value=envelope), \
+                patch.object(bench.subprocess, "run") as run, redirect_stdout(io.StringIO()):
+            bench.within_allocation(args)
+            commands = [call.args[0] for call in run.call_args_list]
+            self.assertEqual([c[-1] for c in commands], ["stock", "fleet"])
+            for command in commands:
+                self.assertEqual(command[:2], ["srun", "--jobid=42"])
+                self.assertIn("SLURM_JOB_NODELIST=n[1-2]", command)
+            cases.append(("fleet", 3, 1, ["too-large"]))
+            run.reset_mock()
+            with self.assertRaisesRegex(ValueError, "exceeds"):
+                bench.within_allocation(args)
+            run.assert_not_called()
+
+    def test_shared_allocation_cost_is_printed_once(self):
+        row = dict(job="42", shared_allocation=True, shared_allocation_cpu_seconds=900,
+                   status="failed", checks=[], reason="control")
+        out = io.StringIO()
+        with patch.object(analysis, "read", return_value=[dict(row, run_id=k) for k in ("a", "b")]), \
+                redirect_stdout(out):
+            analysis.report(None)
+        self.assertEqual(out.getvalue().count("900 allocated CPU-seconds"), 1)
+
     def test_native_driver_cache_checks_recipe_inputs_and_rebuilds_damaged_bytes(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -228,6 +261,62 @@ class Contract(unittest.TestCase):
             self.assertEqual(len({r["run_id"] for r in records}), 2)
             self.assertTrue(all(r["terminal_status"] == "failed" and r["stage"] == "prepare" for r in records))
             self.assertTrue(all(r["target_spec"] == ["Batteries", "runLinter"] for r in records))
+
+    def test_phase_overlap_counts_edges_and_unions_wall_intervals(self):
+        rows = []
+
+        def event(t, kind, action=None, **fields):
+            rows.append(dict(schema_version=1, attempt_id="one", run_id="r", clock_domain="coord",
+                             monotonic_ns=t * 10**9, event_type=kind, action_id=action, **fields))
+
+        def compiled(name, tool, host, start, end):
+            key = name + tool
+            event(start - 2, "enqueue", key)
+            event(start - 1, "dispatch", key, worker_id=host, action_kind=tool, module=name)
+            event(start, "worker_start", key)
+            event(end, "process_exit", key, status_reason="success", cpu_seconds=1, peak_rss_bytes=100)
+            event(end + 1, "staged", key, bytes_written=50, output_manifest_digest=key)
+            event(end + 2, "published", key, output_manifest_digest=key)
+            event(end + 3, "terminal", key, status_reason="success", setup_bytes=30)
+
+        event(0, "step_start", slots=3)
+        compiled("A", "lean", "one", 3, 7)
+        compiled("A", "leanir", "one", 15, 30)
+        compiled("B", "lean", "two", 20, 29)
+        compiled("C", "lean", "one", 22, 33)
+        event(40, "step_end", exit_code=0)
+        graph = {"schema":"lev.cli.inspect.imports/v2", "data":{"warnings":[], "imports":{
+            "A":[], "B":["A"], "C":["A"]}}}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "events"
+            path.write_text("".join(json.dumps(row) + "\n" for row in sorted(rows, key=lambda x:x["monotonic_ns"])))
+            profile = analysis.phase_profile(path, graph)
+            rows[-1]["clock_domain"] = "another-rank"
+            path.write_text("".join(json.dumps(row) + "\n" for row in sorted(rows, key=lambda x:x["monotonic_ns"])))
+            with self.assertRaisesRegex(ValueError, "one clock"):
+                analysis.phase_profile(path, graph)
+        self.assertEqual(profile["early_consumers"], 2)
+        self.assertEqual(profile["cross_host_simultaneous_edges"], 1)
+        self.assertEqual(profile["wall_seconds_with_related_compilers_overlapping"], 10)
+        self.assertAlmostEqual(profile["mean_busy_compiler_slots"], 39 / 40)
+
+    def test_modeled_phase_edges_preserve_meta_and_codegen_dependencies(self):
+        def action(duration):
+            return {"worker_start":0, "process_exit":duration * 10**9}
+        elabs = {"A":action(1), "B":action(6)}
+        irs = {"A":action(8), "B":action(1)}
+        imports = {"A":[], "B":["A"]}
+        edge = {"module":"A", "meta":False, "all":False}
+        headers = [{"module":"A", "isModule":True, "imports":[]},
+                   {"module":"B", "isModule":True, "imports":[edge]}]
+        ordinary = analysis.phase_bounds(elabs, irs, imports, headers, 2)
+        self.assertEqual(ordinary["ordinary_span_seconds"], 16)
+        self.assertEqual(ordinary["relaxed_public_span_seconds"], 10)
+        self.assertEqual(ordinary["participating_deferred_modules"], ["A", "B"])
+        edge["meta"] = True
+        strong = analysis.phase_bounds(elabs, irs, imports, headers, 2)
+        self.assertEqual(strong["relaxed_public_span_seconds"], 16)
+        self.assertEqual(strong["deferred_modules_outside_candidate_edges"], ["A", "B"])
 
     def test_empty_event_file_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
