@@ -1,0 +1,226 @@
+[
+  {
+    "run_id": "2bb61bf9a7704d708fbb75b0d6e1fb2c",
+    "project": "batteries",
+    "mode": "cold",
+    "system": "fleet",
+    "nodes": 2,
+    "cpus_per_node": 2,
+    "job": "8789432",
+    "status": "built",
+    "reason": null,
+    "seconds": 166.4278128668666,
+    "checks": [
+      "passed"
+    ],
+    "events": {
+      "run_id": "2bb61bf9a7704d708fbb75b0d6e1fb2c",
+      "action_kinds": {
+        "lean": 188
+      },
+      "by_node": {
+        "hpc-93-08.cm.cluster": 111,
+        "hpc-93-15.cm.cluster": 77
+      },
+      "terminal_reasons": {
+        "success": 188
+      },
+      "published_actions": 188,
+      "observed_compiler_cpu_seconds": 259.39723599999996,
+      "peak_single_compiler_rss_bytes": 1753063424,
+      "wrapper_queue_seconds_sum": 769.788266604
+    }
+  },
+  {
+    "run_id": "307c78d999ff4908b377956d35744389",
+    "project": "batteries",
+    "mode": "warm",
+    "system": "fleet",
+    "nodes": 1,
+    "cpus_per_node": 4,
+    "job": "8789430",
+    "status": "built",
+    "reason": null,
+    "seconds": 5.036439960822463,
+    "checks": [
+      "passed"
+    ],
+    "events": {
+      "run_id": "307c78d999ff4908b377956d35744389",
+      "action_kinds": {},
+      "by_node": {},
+      "terminal_reasons": {},
+      "published_actions": 0,
+      "observed_compiler_cpu_seconds": 0,
+      "peak_single_compiler_rss_bytes": null,
+      "wrapper_queue_seconds_sum": 0.0
+    }
+  },
+  {
+    "run_id": "46e682bfb6784e4e9c72f0ef93021fe9",
+    "project": "batteries",
+    "mode": "edit",
+    "system": "fleet",
+    "nodes": 2,
+    "cpus_per_node": 2,
+    "job": "8789434",
+    "status": "built",
+    "reason": null,
+    "seconds": 49.14295768272132,
+    "checks": [
+      "passed"
+    ],
+    "events": {
+      "run_id": "46e682bfb6784e4e9c72f0ef93021fe9",
+      "action_kinds": {
+        "lean": 11
+      },
+      "by_node": {
+        "hpc-24-14.cm.cluster": 7,
+        "hpc-25-08.cm.cluster": 4
+      },
+      "terminal_reasons": {
+        "success": 11
+      },
+      "published_actions": 11,
+      "observed_compiler_cpu_seconds": 42.90818900000001,
+      "peak_single_compiler_rss_bytes": 1773088768,
+      "wrapper_queue_seconds_sum": 0.030827586
+    }
+  },
+  {
+    "run_id": "4971979ebb284edbabe3d0c2ccffde82",
+    "project": "batteries",
+    "mode": "edit",
+    "system": "stock",
+    "nodes": 1,
+    "cpus_per_node": 4,
+    "job": "8789428",
+    "status": "built",
+    "reason": null,
+    "seconds": 19.899393673986197,
+    "checks": [
+      "passed"
+    ],
+    "events": null
+  },
+  {
+    "run_id": "67244d85996140139382a428890f45f2",
+    "project": "batteries",
+    "mode": "cold",
+    "system": "fleet",
+    "nodes": 1,
+    "cpus_per_node": 4,
+    "job": "8789429",
+    "status": "built",
+    "reason": null,
+    "seconds": 155.91082663834095,
+    "checks": [
+      "passed"
+    ],
+    "events": {
+      "run_id": "67244d85996140139382a428890f45f2",
+      "action_kinds": {
+        "lean": 188
+      },
+      "by_node": {
+        "hpc-90-11.cm.cluster": 188
+      },
+      "terminal_reasons": {
+        "success": 188
+      },
+      "published_actions": 188,
+      "observed_compiler_cpu_seconds": 219.3113660000001,
+      "peak_single_compiler_rss_bytes": 1760280576,
+      "wrapper_queue_seconds_sum": 672.280824101
+    }
+  },
+  {
+    "run_id": "68c5a83479c7424b9ee657fc336be98a",
+    "project": "batteries",
+    "mode": "warm",
+    "system": "stock",
+    "nodes": 1,
+    "cpus_per_node": 4,
+    "job": "8789427",
+    "status": "built",
+    "reason": null,
+    "seconds": 0.6628453391604125,
+    "checks": [
+      "passed"
+    ],
+    "events": null
+  },
+  {
+    "run_id": "9a06a8ecb3c64a84bf6f72b3e830e760",
+    "project": "batteries",
+    "mode": "warm",
+    "system": "fleet",
+    "nodes": 2,
+    "cpus_per_node": 2,
+    "job": "8789433",
+    "status": "built",
+    "reason": null,
+    "seconds": 6.951153859496117,
+    "checks": [
+      "passed"
+    ],
+    "events": {
+      "run_id": "9a06a8ecb3c64a84bf6f72b3e830e760",
+      "action_kinds": {},
+      "by_node": {},
+      "terminal_reasons": {},
+      "published_actions": 0,
+      "observed_compiler_cpu_seconds": 0,
+      "peak_single_compiler_rss_bytes": null,
+      "wrapper_queue_seconds_sum": 0.0
+    }
+  },
+  {
+    "run_id": "b15f197cfc6e4559a4d12483a5a80b6f",
+    "project": "batteries",
+    "mode": "cold",
+    "system": "stock",
+    "nodes": 1,
+    "cpus_per_node": 4,
+    "job": "8789426",
+    "status": "built",
+    "reason": null,
+    "seconds": 131.62989049917087,
+    "checks": [
+      "passed"
+    ],
+    "events": null
+  },
+  {
+    "run_id": "ce3b0af1b15344539fa41a0b9c9c98b5",
+    "project": "batteries",
+    "mode": "edit",
+    "system": "fleet",
+    "nodes": 1,
+    "cpus_per_node": 4,
+    "job": "8789431",
+    "status": "built",
+    "reason": null,
+    "seconds": 28.529133513569832,
+    "checks": [
+      "passed"
+    ],
+    "events": {
+      "run_id": "ce3b0af1b15344539fa41a0b9c9c98b5",
+      "action_kinds": {
+        "lean": 11
+      },
+      "by_node": {
+        "hpc-92-09.cm.cluster": 11
+      },
+      "terminal_reasons": {
+        "success": 11
+      },
+      "published_actions": 11,
+      "observed_compiler_cpu_seconds": 39.180029,
+      "peak_single_compiler_rss_bytes": 1768218624,
+      "wrapper_queue_seconds_sum": 0.031808309
+    }
+  }
+]

@@ -6,20 +6,20 @@ Development began at `08262814bd60648dbc03f8fc5ef7775fcf8cfc2a`, clean. Since th
 
 | Task | State | Implementation and evidence | Remaining requirement |
 | --- | --- | --- | --- |
-| P0-01 pinned runner | in_progress | `scripts/bench-lakefleet.py`, project and experiment manifests. Preparation checks actual toolchain and locked dependency revisions. | Stable Batteries cold, warm and real-edit receipts |
+| P0-01 pinned runner | in_progress | `scripts/bench-lakefleet.py`, project and experiment manifests. Preparation checks actual toolchain and locked dependency revisions. | Nine stable Batteries receipts in `results/batteries-436.tar.gz`. Runner commit `8b13d84`; later increments pin a private executable. |
 | P0-02 telemetry | in_progress | `fleet.py`, `--events`, `scripts/analyze-lakefleet.py events` and `account`. | Reconcile real failure and success, measure overhead |
 | P0-03 generations | in_progress | Each trial has independent project, package, build and cache directories. Every declared Git revision and clean tree is checked at both ends. | Mutable-source and generated-input campaign |
-| P0-04 publication | in_progress | Each requested output is checked before coordinator rename. The launcher finalizes interrupted attempts after srun exits. | Dedicated fault matrix, including lost acknowledgment and interrupted materialization |
+| P0-04 publication | in_progress | Each requested output is checked before coordinator rename. The launcher finalizes interrupted attempts after srun exits. | Two-node job `8789435` passed worker death, one bounded retry and completed trace reuse. Lost success acknowledgment and mid-rename interruption still need dedicated evidence. |
 | P0-05 differential | in_progress | `check` runs stock freshness, records exact file hashes, then invokes the pinned project checks. `compare` retains all differences. | Plugin/custom and broader corpus |
 | P0-06 baselines | in_progress | Stock and Fleet share the same manifest. CPU slots and compiler threads are recorded separately. | Equal-resource stable runs and cache baselines |
 | P1-01 admission | in_progress | Fixed CPU slots, finite Slurm memory budget and bounded coordinator queue. | Grid and measured resource limits |
-| P1-02 scaling and edit histories | not_started | Prior GRH study is historical evidence. | Stable project scaling and 50-revision chronology |
+| P1-02 scaling and edit histories | in_progress | Prior GRH study is historical evidence. | Stable project scaling and 50-revision chronology |
 | P1-03 Slurm usability | in_progress | Site template and budget-checked submission rendering. | Independent reproduction |
 | P1-04 locality | deferred | Shared filesystem is the reference configuration. | G3 evidence of storage headroom |
 | P2-01 shared actions | deferred | Requires measured duplicate work after normal caching. | G3 |
 | P2-02 candidate scheduling | deferred | Requires queueing and overlap traces. | G3 |
 | P2-03 acceptance ledger | not_started | Requires identified checker, comparator and axiom obligations. | Fixed candidate receipts |
-| P2-04 bounded model | in_progress | `lean/lakefleet/model/Execution.lean` models publication, demand, coverage and differential replay. | Proof checks and runtime bridge |
+| P2-04 bounded model | validated | `lean/lakefleet/model/Execution.lean` models publication, demand, coverage and differential replay. | Lean 4.36.0 checked commit `ca7c5f8`; the model README records the bridge and assumptions. |
 | P2-05 persistent contexts | deferred | Requires measured setup cost. | G3 |
 | P2-06 export/indexing | deferred | Requires measured export bottleneck. | G3 |
 | P3-01 phase release | deferred | Research follow-on. | Valid phase-specific dependency model |

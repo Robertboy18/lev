@@ -54,8 +54,8 @@ def config(path):
     return data
 
 
-def project(name):
-    p = config(CONFIG / "projects.json")["projects"][name]
+def project(name, manifest=None):
+    p = config(manifest or CONFIG / "projects.json")["projects"][name]
     if p["toolchain"] != "leanprover/lean4:v4.36.0":
         raise ValueError("the benchmark cohort is pinned to Lean 4.36.0")
     for pin in [p["revision"], p.get("edit_base", p["revision"])]:
@@ -96,7 +96,7 @@ def packages(manifest):
 
 def prepare(a):
     import fcntl
-    p = project(a.project)
+    p = project(a.project, a.projects)
     a.store.mkdir(parents=True, exist_ok=True)
     # Multiple Slurm jobs may prepare the same content concurrently.
     with (a.store / "prepare.lock").open("a") as lock:
@@ -173,11 +173,15 @@ def run(a):
     save(trial / "run.json", record)
     print(trial, flush=True)
     try:
-        p = project(a.project)
+        p = project(a.project, a.projects)
+        save(trial / "project.json", p)
+        record["project_manifest_digest"] = identity(p)
         record.update(target_spec=p["targets"], checks=p["checks"], toolchain_name=p["toolchain"],
                       repository_revision=p["revision"], lakefleet_revision=capture([*GIT, "rev-parse", "HEAD"], ROOT))
         if a.nodes < 1 or a.cpus < 1 or a.threads < 1 or a.threads > a.cpus:
             raise ValueError("invalid resource request")
+        if a.events and a.system != "fleet":
+            raise ValueError("action telemetry requires Fleet")
         if a.system == "stock" and a.nodes != 1:
             raise ValueError("stock Lake uses one node")
         if a.system == "fleet" and not os.getenv("SLURM_JOB_ID"):
@@ -199,21 +203,28 @@ def run(a):
         env = {**os.environ, "ELAN_TOOLCHAIN": p["toolchain"], "LEAN_NUM_THREADS": str(a.cpus),
                "LAKE_ARTIFACT_CACHE": "1" if a.mode == "remote_restore" else "0",
                "LAKE_NO_CACHE": "0" if a.mode == "remote_restore" else "1",
-               "LAKE_CACHE_DIR": str(trial / "lake-cache"), "LEV_CACHE_DIR": str(trial / "lev-cache")}
+               "LAKE_RESTORE_ARTIFACTS": "1", "LAKE_CACHE_DIR": str(trial / "lake-cache"), "LEV_CACHE_DIR": str(trial / "lev-cache")}
         for name in ("LEAN_PATH", "LEAN_SRC_PATH", "LEAN_SYSROOT", "LAKE_PACKAGES_DIR", "LAKE_OVERRIDE_LEAN"):
             if name in env:
                 raise ValueError(f"unset {name} before a controlled run")
         toolroot = Path(capture(["elan", "which", "lean"], work, env)).parent
         lake = toolroot / "lake"
-        binaries = {name: toolroot / name for name in ["lake", "lean", "leanir"]}
+        binaries = {name: toolroot / name for name in ["lake", "lean", "leanir", "clang"]}
+        binaries["libLake_shared"] = toolroot.parent / "lib/lean/libLake_shared.so"
         if a.system == "fleet":
             if not a.lev or not Path(a.lev).is_file():
                 raise ValueError("supply a built lev binary with --lev")
-            binaries["lev"] = Path(a.lev)
+            # Copy the executable through one open file description so a new cargo build
+            # replacing the source during preparation cannot change the executable measured.
+            pinned_lev = trial / "lev"
+            shutil.copy2(a.lev, pinned_lev)
+            binaries["lev"] = pinned_lev
         record["binary_digests"] = {key: digest(path) for key, path in binaries.items()}
+        record["toolchain_version"] = capture([toolroot / "lean", "--version"], work, env)
+        record["original_lev_path"] = str(a.lev) if a.system == "fleet" else None
         command([lake, "--help"], work, trial / "lake-help.log", env)
         record["declared_environment"] = {k: env[k] for k in ("ELAN_TOOLCHAIN", "LEAN_NUM_THREADS",
-                                                            "LAKE_ARTIFACT_CACHE", "LAKE_NO_CACHE")}
+                                                            "LAKE_ARTIFACT_CACHE", "LAKE_NO_CACHE", "LAKE_RESTORE_ARTIFACTS")}
         record["filesystem_type"] = capture(["stat", "-f", "-c", "%T", work])
         record["cpu_model"] = next((l.split(":", 1)[1].strip() for l in Path("/proc/cpuinfo").read_text()
                                     .splitlines() if l.startswith("model name")), None)
@@ -235,6 +246,10 @@ def run(a):
             command(stock, work, log, env)
             if a.mode == "cached_dependencies":
                 shutil.rmtree(work / ".lake/build")
+                if (trial / "lake-cache").is_dir():
+                    shutil.rmtree(trial / "lake-cache")
+                if not any(dest.glob("*/.lake/build/lib/lean/**/*.olean")):
+                    raise ValueError("dependency artifacts were not materialized during preparation")
             if patch:
                 command([*GIT, "apply", patchfile], work, log)
             elif a.mode == "edit":
@@ -244,8 +259,14 @@ def run(a):
             record["edit_precondition"] = p.get("edit_patch") or {"edit_base": base}
         record["generation"] = inputs
         record["generation_id"] = identity(inputs)
+        cache_before = {str(path.relative_to(work)): digest(path) for path in sorted(work.rglob("*.olean"))
+                        if ".lake" in path.relative_to(work).parts}
+        save(trial / "initial-oleans.json", cache_before)
+        record["initial_olean_manifest_digest"] = identity(cache_before)
+        if a.mode in ("cold", "remote_restore") and cache_before:
+            raise ValueError("unexpected pre-existing .olean files in cold worktree")
         argv = stock if a.system == "stock" else [
-            str(a.lev), "lakefleet", "build", "--nodes", str(a.nodes), "--jobs-per-node",
+            str(pinned_lev), "lakefleet", "build", "--nodes", str(a.nodes), "--jobs-per-node",
             str(a.cpus // a.threads), "--threads-per-job", str(a.threads),
             *(["--events", str(trial / "actions.jsonl")] if a.events else []), "--", *p["targets"]]
         env["LEV_FLEET_GENERATION"] = record["generation_id"]
@@ -265,6 +286,7 @@ def run(a):
         raise
     finally:
         save(trial / "run.json", record)
+    return trial
 
 
 def check(trial):
@@ -272,7 +294,12 @@ def check(trial):
     if record["terminal_status"] != "built":
         raise ValueError("a successful measured build is required")
     work = trial / "workspace"
-    p = project(record["project_id"])
+    if (trial / "project.json").exists():
+        p = read(trial / "project.json")
+        if identity(p) != record["project_manifest_digest"]:
+            raise ValueError("stored project manifest changed")
+    else:
+        p = project(record["project_id"])
     if p["revision"] != record["repository_revision"] or p["targets"] != record["target_spec"]:
         raise ValueError("project manifest no longer matches run")
     generation(work, p, p["revision"])
@@ -291,6 +318,9 @@ def check(trial):
             command([lake, *args], work, checks / f"project-test-{index}.log", env)
         generation(work, p, p["revision"])
         receipt.update(status="passed", project_checks=p["checks"])
+    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+        receipt.update(status="failed", status_reason=str(exc))
+        raise
     finally:
         save(checks / "receipt.json", receipt)
         print(checks, flush=True)
@@ -299,6 +329,9 @@ def check(trial):
 def submit(a):
     exp, site = config(a.experiment), config(a.site)
     jobs = []
+    if exp["repetitions"] < 1 or not a.lev or not Path(a.lev).is_file():
+        raise ValueError("supply a built --lev and a positive repetition count")
+    project(exp["project"], a.projects)
     for variant in exp["variants"]:
         for mode in exp["modes"]:
             for _ in range(exp["repetitions"]):
@@ -307,9 +340,9 @@ def submit(a):
                 if min(nodes, cpus, minutes, exp["threads_per_job"]) < 1 or mode not in MODES:
                     raise ValueError("invalid experiment parameters")
                 run_args = [sys.executable, str(Path(__file__).resolve()), "run", exp["project"],
-                            "--store", str(a.store), "--out", str(a.out), "--lev", str(a.lev),
+                            "--projects", str(a.projects), "--store", str(a.store), "--out", str(a.out), "--lev", str(a.lev),
                             "--system", variant["system"], "--nodes", str(nodes), "--cpus", str(cpus),
-                            "--threads", str(exp["threads_per_job"]), "--mode", mode]
+                            "--threads", str(exp["threads_per_job"]), "--mode", mode, "--check-after"]
                 if variant["system"] == "fleet" and exp.get("telemetry", True):
                     run_args.append("--events")
                 options = ["sbatch", "--parsable", "--ntasks-per-node=1", f"--nodes={nodes}",
@@ -321,9 +354,31 @@ def submit(a):
                 jobs.append((nodes * cpus * minutes, [*options, "--wrap", shlex.join(run_args)]))
     if not jobs or sum(j[0] for j in jobs) > 60 * site["budget_cpu_hours"]:
         raise ValueError("empty campaign or campaign exceeds its allocation budget")
+    if not a.execute:
+        for _, cmd in jobs:
+            print(shlex.join(cmd))
+        return
+    import fcntl
     a.out.mkdir(parents=True, exist_ok=True)
-    for _, cmd in jobs:
-        print(capture(cmd) if a.execute else shlex.join(cmd), flush=True)
+    # Reserve the full wall limit before submission. A crash between sbatch and
+    # its acknowledgment can lose a job ID, but cannot overspend on a retry.
+    ledger = a.out / "reservations.jsonl"
+    with ledger.open("a+") as out:
+        fcntl.flock(out, fcntl.LOCK_EX)
+        out.seek(0)
+        reserved = sum(json.loads(line).get("cpu_minutes", 0) for line in out)
+        if reserved + sum(cost for cost, _ in jobs) > 60 * site["budget_cpu_hours"]:
+            raise ValueError(f"persistent campaign budget exceeded ({reserved} CPU-minutes reserved)")
+        for cost, cmd in jobs:
+            key = uuid.uuid4().hex
+            out.write(json.dumps({"reservation": key, "cpu_minutes": cost, "command": cmd}) + "\n")
+            out.flush()
+            os.fsync(out.fileno())
+            job = capture(cmd)
+            out.write(json.dumps({"reservation": key, "job_id": job}) + "\n")
+            out.flush()
+            os.fsync(out.fileno())
+            print(job, flush=True)
 
 
 def cli():
@@ -335,6 +390,7 @@ def cli():
         cmd.add_argument("project")
     scheduler = subs.add_parser("submit")
     for cmd in (prep, execute, scheduler):
+        cmd.add_argument("--projects", type=lambda x: Path(x).resolve(), default=CONFIG / "projects.json")
         cmd.add_argument("--store", required=True, type=lambda x: Path(x).resolve())
     for cmd in (execute, scheduler):
         cmd.add_argument("--out", required=True, type=lambda x: Path(x).resolve())
@@ -345,6 +401,7 @@ def cli():
     execute.add_argument("--cpus", type=int, required=True)
     execute.add_argument("--threads", type=int, default=1)
     execute.add_argument("--events", action="store_true")
+    execute.add_argument("--check-after", action="store_true", help="validate after the timed run")
     scheduler.add_argument("--site", type=Path, required=True)
     scheduler.add_argument("--experiment", type=Path, required=True)
     scheduler.add_argument("--execute", action="store_true")
@@ -356,7 +413,9 @@ def cli():
     elif a.cmd == "prepare":
         prepare(a)
     elif a.cmd == "run":
-        run(a)
+        trial = run(a)
+        if a.check_after:
+            check(trial)
     else:
         submit(a)
 

@@ -5,7 +5,11 @@ from collections import Counter
 import csv
 import json
 from pathlib import Path
+import gzip
+import hashlib
+import io
 import subprocess
+import tarfile
 import sys
 
 
@@ -143,6 +147,68 @@ def index(root, path):
         f.write("\n")
 
 
+def package(runs, output):
+    """Preserve only benchmark evidence. Never package checkouts, caches or environment dumps."""
+    with output.open("xb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as gz:
+        with tarfile.open(fileobj=gz, mode="w|") as archive:
+            files = {}
+            for root in runs:
+                run = read(root / "run.json")
+                if root.name != run["run_id"]:
+                    raise ValueError("run directory identity mismatch")
+                selected = {root / "run.json"}
+                for name in ("actions.jsonl", "prepare.log", "lake-help.log", "build.log", "project.json",
+                             "initial-oleans.json", "edit.patch", "accounting.json"):
+                    if (root / name).is_file():
+                        selected.add(root / name)
+                for check in root.glob("check-*/receipt.json"):
+                    selected.add(check)
+                    selected.update(check.parent.glob("*.log"))
+                    if (check.parent / "artifacts.json").is_file():
+                        selected.add(check.parent / "artifacts.json")
+                for path in sorted(selected):
+                    data = path.read_bytes()
+                    name = root.name + "/" + path.relative_to(root).as_posix()
+                    if name in files:
+                        raise ValueError(f"duplicate package entry {name}")
+                    files[name] = hashlib.sha256(data).hexdigest()
+                    member = tarfile.TarInfo(name)
+                    member.size = len(data)
+                    archive.addfile(member, io.BytesIO(data))
+            data = (json.dumps(files, indent=2, sort_keys=True) + "\n").encode()
+            member = tarfile.TarInfo("SHA256.json")
+            member.size = len(data)
+            archive.addfile(member, io.BytesIO(data))
+
+
+def plot(index_file, output):
+    import matplotlib
+    matplotlib.use("Agg")
+    from matplotlib import pyplot as plt
+    data = read(index_file)
+    projects = {r["project"] for r in data}
+    if len(projects) != 1:
+        raise ValueError("provide one project per figure")
+    modes = sorted({r["mode"] for r in data})
+    fig, axes = plt.subplots(1, len(modes), figsize=(4 * len(modes), 3.3), squeeze=False)
+    for mode, ax in zip(modes, axes[0]):
+        rows = [r for r in data if r["mode"] == mode]
+        if any(r["status"] != "built" or "passed" not in r["checks"] for r in rows):
+            raise ValueError("figure requires completed checks for every input; record exclusions explicitly")
+        shapes = sorted({(r["system"], r["nodes"], r["cpus_per_node"]) for r in rows}, reverse=True)
+        for y, (system, nodes, cpus) in enumerate(shapes):
+            seconds = [r["seconds"] for r in rows if (r["system"], r["nodes"], r["cpus_per_node"]) ==
+                       (system, nodes, cpus)]
+            ax.scatter(seconds, [y] * len(seconds), color="#245775", zorder=3)
+        ax.set_yticks(range(len(shapes)), [f"{s} {n} × {c}" for s, n, c in shapes])
+        ax.set(xlabel="Build time (seconds)", title=mode, xlim=(0, None))
+        ax.grid(axis="x", alpha=0.25)
+    fig.suptitle(next(iter(projects)) + " on Lean 4.36.0")
+    fig.tight_layout()
+    fig.savefig(output, dpi=160)
+    plt.close(fig)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     cmds = parser.add_subparsers(dest="cmd", required=True)
@@ -154,7 +220,19 @@ def main():
     inv = cmds.add_parser("index")
     inv.add_argument("runs", type=Path)
     inv.add_argument("output", type=Path)
+    pack = cmds.add_parser("package")
+    pack.add_argument("output", type=Path)
+    pack.add_argument("runs", nargs="+", type=Path)
+    chart = cmds.add_parser("plot")
+    chart.add_argument("index", type=Path)
+    chart.add_argument("output", type=Path)
     a = parser.parse_args()
+    if a.cmd == "package":
+        package(a.runs, a.output)
+        return 0
+    if a.cmd == "plot":
+        plot(a.index, a.output)
+        return 0
     if a.cmd == "compare":
         return compare(a.left, a.right)
     if a.cmd == "index":

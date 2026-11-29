@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "project": "verso",
+  "variants": [
+    {
+      "system": "stock",
+      "nodes": 1,
+      "cpus_per_node": 8
+    },
+    {
+      "system": "fleet",
+      "nodes": 1,
+      "cpus_per_node": 8
+    },
+    {
+      "system": "fleet",
+      "nodes": 2,
+      "cpus_per_node": 4
+    }
+  ],
+  "threads_per_job": 1,
+  "modes": [
+    "cold"
+  ],
+  "repetitions": 1
+}
