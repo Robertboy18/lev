@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--lev", required=True, type=Path)
@@ -126,5 +127,29 @@ lean_lib Fleet where
     call(lake + ["build"])
     reverse = call(fleet + ["--", "--no-build", "smoke"])
     assert "0 compiler actions" in reverse, reverse
+    call(["git", "init", "-q"])
+    (root / ".gitignore").write_text(".lake/\ncache/\nevents.jsonl\n")
+    call(["git", "add", "Fleet", "Fleet.lean", "Main.lean", "lakefile.lean", "lean-toolchain", ".gitignore"])
+    call(fleet + ["--guard-inputs", "--", "--no-build", "smoke"])
+    call(fleet + ["--memory-per-job-mib", "4294967295"], success=False)
+    source.write_text('module\npublic import Lean\nrun_cmd do\n  IO.FS.writeFile ".lake/entered" "1"\n  IO.sleep 2500\npublic def Leaf0 := 4\n')
+    mutation = subprocess.Popen(fleet + ["--guard-inputs", "--", "+Fleet.Leaf0"], cwd=root, env=env,
+                                text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    try:
+        until = time.monotonic() + 120
+        while not (root / ".lake/entered").exists():
+            if mutation.poll() is not None or time.monotonic() >= until:
+                raise RuntimeError("compiler did not enter mutation fixture: " + str(mutation.poll()))
+            time.sleep(0.03)
+        source.write_text("module\npublic def Leaf0 := 5\n")
+        output = mutation.communicate(timeout=120)[0]
+        assert mutation.returncode and "changed" in output, output
+    finally:
+        if mutation.poll() is None:
+            mutation.kill()
+            mutation.wait()
+    call(lake + ["--no-build", "build"], success=False)
+    call(fleet)
+    assert call([str(root / ".lake/build/bin/smoke")]).strip() == "5"
     assert not list((root / ".lake").glob("lev-lakefleet-*/"))
     print("Lakefleet cold, warm, edit, failure, recovery and native executable passed.")

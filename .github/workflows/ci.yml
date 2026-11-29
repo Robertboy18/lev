@@ -80,4 +80,6 @@ jobs:
       - name: Test Lakefleet with the exporter toolchain and local worker lanes
         run: |
           elan toolchain install "$(cat lean/export/lean-toolchain)"
+          python3 -B tests/test_fleet_contract.py
+          elan run "$(cat lean/export/lean-toolchain)" lean lean/lakefleet/model/Execution.lean
           python3 scripts/test-lakefleet.py --lev target/debug/lev

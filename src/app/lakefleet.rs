@@ -96,6 +96,7 @@ pub(super) fn run(context: &AppContext, args: FleetBuildArgs) -> Result<i32> {
     } else {
         None
     };
+    let mut input_generation = None;
     let mut retries_left = args.step_retries;
     loop {
         let session = tempfile::Builder::new()
@@ -112,6 +113,29 @@ pub(super) fn run(context: &AppContext, args: FleetBuildArgs) -> Result<i32> {
         fs::set_permissions(&worker, fs::Permissions::from_mode(0o700))?;
         for name in ["lean", "leanir"] {
             std::os::unix::fs::symlink("fleet.py", dir.join(name))?;
+        }
+        let snapshot = || -> Result<Vec<u8>> {
+            let result = Command::new("python3")
+                .arg("-I")
+                .arg(&worker)
+                .arg("snapshot")
+                .args(&args.guard_input)
+                .current_dir(&project.root)
+                .output()
+                .context("could not inspect guarded inputs")?;
+            ensure!(
+                result.status.success(),
+                "guarded input inspection failed: {}",
+                String::from_utf8_lossy(&result.stderr).trim()
+            );
+            Ok(result.stdout)
+        };
+        if args.guard_inputs {
+            let actual = snapshot()?;
+            ensure!(
+                input_generation.get_or_insert_with(|| actual.clone()) == &actual,
+                "guarded inputs changed between Slurm attempts"
+            );
         }
         let mut step = Command::new("srun");
         step.current_dir(&project.root)
@@ -157,6 +181,12 @@ pub(super) fn run(context: &AppContext, args: FleetBuildArgs) -> Result<i32> {
             ensure!(
                 finalized.success(),
                 "could not finalize the Lakefleet event stream"
+            );
+        }
+        if args.guard_inputs {
+            ensure!(
+                Some(snapshot()?) == input_generation,
+                "guarded inputs changed during the build"
             );
         }
         if status.success()

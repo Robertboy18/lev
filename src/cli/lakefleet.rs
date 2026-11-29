@@ -33,6 +33,12 @@ pub struct FleetBuildArgs {
     /// Wall-clock limit in seconds for each compiler action.
     #[arg(long)]
     pub action_timeout: Option<NonZeroU32>,
+    /// Reject changes to Git working trees and declared extra inputs during this build.
+    #[arg(long)]
+    pub guard_inputs: bool,
+    /// Additional input file to guard, including ignored generated inputs. Repeatable.
+    #[arg(long, requires = "guard_inputs")]
+    pub guard_input: Vec<std::path::PathBuf>,
     /// Write a new coordinator-observed JSONL event stream to this path.
     #[arg(long)]
     pub events: Option<std::path::PathBuf>,

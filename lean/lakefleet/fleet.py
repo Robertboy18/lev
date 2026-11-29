@@ -67,6 +67,38 @@ def file_digest(path):
     return h.hexdigest()
 
 
+def snapshot(extra):
+    root = Path.cwd()
+    packages = root / "lake-manifest.json"
+    roots = [root]
+    if packages.is_file():
+        manifest = json.loads(packages.read_bytes())
+        base = root / manifest.get("packagesDir", ".lake/packages")
+        for dep in manifest.get("packages", []):
+            if dep.get("type") == "git":
+                roots.append(base / dep["name"])
+            elif dep.get("type") == "path":
+                roots.append(root / dep["dir"])
+            else:
+                raise ValueError("unsupported guarded package " + dep["name"])
+    paths = {Path(p).absolute() for p in extra}
+    for repo in roots:
+        top = subprocess.check_output(["git", "rev-parse", "--show-toplevel"], cwd=repo)
+        if Path(os.fsdecode(top.rstrip(b"\n"))).resolve() != repo.resolve():
+            raise ValueError(f"expected a Git checkout rooted at {repo}")
+        listing = subprocess.check_output(["git", "ls-files", "-z", "--cached", "--others",
+                                           "--exclude-standard", "--", ".", ":(exclude).lake"],
+                                          cwd=repo)
+        paths.update(repo / os.fsdecode(p) for p in listing.split(b"\0") if p)
+    h = hashlib.sha256()
+    for path in sorted(paths):
+        # ctime detects an edit followed by reversion even if bytes and mtime match.
+        st = path.stat()
+        entry = [str(path), st.st_mode, st.st_ctime_ns, file_digest(path)]
+        h.update(json.dumps(entry).encode() + b"\n")
+    return h.hexdigest()
+
+
 def file_version(path):
     st = os.stat(path)
     return (st.st_ino, st.st_size, st.st_mtime_ns)
@@ -170,6 +202,7 @@ def submit(tool, args):
     setup = setup_index(tool, args)
     versions = {}
     module = None
+    configuration = {}
     setup_bytes = b""
     sources = {arg: source_stamp(arg) for arg in args if tool == "lean" and arg.endswith(".lean") and os.path.isfile(arg)}
     if setup is not None:
@@ -178,6 +211,7 @@ def submit(tool, args):
             configuration = json.loads(setup_bytes)
             module = configuration.get("name")
             versions = input_versions(tool, args, configuration)
+    versions.update({path: file_version(path) for path in sources})
 
     with ExitStack() as cleanup:
         stages = {}
@@ -190,10 +224,18 @@ def submit(tool, args):
                 parent = SESSION if dest.parent.stat().st_dev == SESSION.stat().st_dev else dest.parent
                 tmp = cleanup.enter_context(tempfile.TemporaryDirectory(prefix=".fleet-", dir=parent))
                 stages[dest.parent] = Path(tmp)
-            required.append((list(stages).index(dest.parent), dest.name))
+            stage_index = list(stages).index(dest.parent)
+            required.append((stage_index, dest.name))
+            if tool == "leanir" and i == 1:
+                required.append((stage_index, dest.name + ".sig"))
+            elif tool == "lean" and args[i - 1] == "-o" and configuration.get("isModule"):
+                required.extend((stage_index, dest.name + ext) for ext in (".server", ".private"))
+                if "-c" in args:
+                    required.extend((stage_index, dest.with_suffix(ext).name) for ext in (".ir", ".ir.sig"))
             args[i] = str(stages[dest.parent] / dest.name)
         request = json.dumps([tool, args, os.getcwd(), changes, removed,
-                              [str(stage) for stage in stages.values()], versions, module]).encode()
+                              [str(stage) for stage in stages.values()], versions,
+                              {p: stamp[-1] for p, stamp in sources.items()}, module]).encode()
         client = cleanup.enter_context(Client(str(local / "submit"), family="AF_UNIX"))
         client.send_bytes(request)
         # The coordinator just wrote this file. A remote NFS client can
@@ -255,7 +297,7 @@ def compiler(argv, cwd, env, out, err, timeout):
 
 
 def compile_action(peer, toolchain, threads, node, request):
-    tool, args, cwd, changes, removed, stages, versions, _ = json.loads(request)
+    tool, args, cwd, changes, removed, stages, versions, sources, _ = json.loads(request)
     if tool not in ("lean", "leanir"):
         raise ValueError("unknown Lake compiler " + tool)
     env = os.environ.copy()
@@ -275,6 +317,8 @@ def compile_action(peer, toolchain, threads, node, request):
         if index is not None:
             args[index] = str(setup)
         wait_for_inputs(versions, cwd)
+        if any(file_digest(os.path.join(cwd, path)) != sha for path, sha in sources.items()):
+            raise ValueError("worker sees incompatible source bytes")
         timeout = int(os.environ["LEV_FLEET_TIMEOUT"]) or None
         peer.send_bytes(b"s")
         code, timed_out, usage = compiler([str(toolchain / "bin" / tool), *args], cwd, env, out, err, timeout)
@@ -479,6 +523,9 @@ if __name__ == "__main__":
     name = Path(sys.argv[0]).name
     if name in ("lean", "leanir"):
         sys.exit(submit(name, sys.argv[1:]))
+    if sys.argv[1] == "snapshot":
+        print(snapshot(sys.argv[2:]))
+        sys.exit(0)
     if sys.argv[1] == "finish-events":
         finish_events(sys.argv[2], int(sys.argv[3]))
         sys.exit(0)
