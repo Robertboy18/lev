@@ -9,6 +9,7 @@ use serde::Serialize;
 
 /// Schema identifiers, one per JSON-producing command.
 pub(crate) mod schema {
+    pub const INSPECT_IMPORTS: &str = "lev.cli.inspect.imports/v2";
     pub const INSPECT_BUILD: &str = "lev.cli.inspect.build/v2";
     pub const CHECK: &str = "lev.cli.check/v2";
     pub const DOCTOR: &str = "lev.cli.doctor/v2";
@@ -20,6 +21,7 @@ pub(crate) mod schema {
     #[cfg(test)]
     pub const ALL: &[&str] = &[
         INSPECT_BUILD,
+        INSPECT_IMPORTS,
         CHECK,
         DOCTOR,
         CACHE_STATUS,

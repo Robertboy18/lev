@@ -15,6 +15,12 @@ pub struct InspectArgs {
 pub enum InspectCommand {
     /// Run `lake --verbose build` and explain from Lake's traces why each module rebuilt.
     Build(InspectBuildArgs),
+    /// Read direct module imports from the workspace's completed Lake traces.
+    Imports {
+        /// Print a machine-readable import map.
+        #[arg(long)]
+        json: bool,
+    },
 }
 
 #[derive(Debug, Args)]

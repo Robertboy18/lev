@@ -16,6 +16,7 @@
         "lev.cli.check/v2",
         "lev.cli.doctor/v2",
         "lev.cli.inspect.build/v2",
+        "lev.cli.inspect.imports/v2",
         "lev.cli.lakefleet.runtime/v2"
       ]
     },

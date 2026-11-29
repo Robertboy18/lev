@@ -50,6 +50,7 @@ pub fn execute(cli: Cli) -> Result<i32> {
     match cli.command {
         CliCommand::Inspect(args) => match args.command {
             InspectCommand::Build(args) => inspect_build::run(&context, args),
+            InspectCommand::Imports { json } => inspect_build::imports(&context, json),
         },
         CliCommand::Check(args) => check::run(&context, args),
         CliCommand::Cache(args) => match args.command {

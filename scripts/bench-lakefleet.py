@@ -362,10 +362,15 @@ def check(trial, policy_projects=None):
     receipt = {"run_id": record["run_id"], "generation_id": record["generation_id"], "status": "incomplete",
                "validation_policy_digest": identity({"checks": p["checks"], "files": p.get("check_files", [])})}
     env = {**os.environ, **record["declared_environment"], "LAKE_CACHE_DIR": str(trial / "lake-cache")}
+    receipt["stage"] = "freshness"
+    save(checks / "receipt.json", receipt)
     try:
         command([lake, "--no-build", "build", *p["targets"]], work, checks / "freshness.log", env)
-        receipt["freshness"] = "passed"
+        receipt.update(freshness="passed", stage="artifact_inventory")
+        save(checks / "receipt.json", receipt)
         save(checks / "artifacts.json", artifacts(work))
+        receipt["stage"] = "project_checks"
+        save(checks / "receipt.json", receipt)
         for index, args in enumerate(p["checks"]):
             command([lake, *args], work, checks / f"project-test-{index}.log", env)
         generation(work, p, p["revision"])
@@ -375,7 +380,7 @@ def check(trial, policy_projects=None):
             if not path.is_file() or not path.stat().st_size:
                 raise ValueError(f"project test did not produce {name}")
             products[name] = digest(path)
-        receipt.update(status="passed", project_checks=p["checks"], checked_products=products)
+        receipt.update(status="passed", stage="complete", project_checks=p["checks"], checked_products=products)
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         receipt.update(status="failed", status_reason=str(exc))
         raise
@@ -548,6 +553,15 @@ def history_work(a, root, specs):
             if key in unavailable_deps:
                 row.update(status="blocked", reason=unavailable_deps[key])
                 continue
+            if a.resume and active_deps is None:
+                # Reuse only complete, clean, revision-matching Git checkouts. Lake
+                # validates any retained build products when building this parent below.
+                try:
+                    generation(work, p, p["edit_base"])
+                except (OSError, ValueError, subprocess.CalledProcessError):
+                    pass
+                else:
+                    active_deps = key
             if key != active_deps:
                 base = package_dir(work, manifest)
                 # This checkout and dependency directory belong exclusively to this fresh trial.

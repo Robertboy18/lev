@@ -28,6 +28,36 @@ use crate::project::build_diagnostics::{
 use crate::project::build_trace::{self, Cause, ChangeStatus, InputKind, ModuleChange, Snapshot};
 use crate::project::{Package, Project};
 
+pub(super) fn imports(context: &AppContext, json: bool) -> Result<i32> {
+    let project = context.project()?;
+    let snapshot = Snapshot::capture(&project.packages()?)?;
+    let edges: BTreeMap<_, _> = snapshot
+        .modules
+        .into_iter()
+        .filter(|(_, module)| module.trace.olean.is_some())
+        .map(|(name, module)| (name, module.trace.imports()))
+        .collect();
+    if json {
+        json_output::print(
+            schema::INSPECT_IMPORTS,
+            &serde_json::json!({
+                "imports": edges, "warnings": snapshot.warnings,
+            }),
+        )?;
+    } else {
+        for warning in &snapshot.warnings {
+            eprintln!("{warning}");
+        }
+        for (module, imports) in edges {
+            println!(
+                "{module}: {}",
+                imports.into_iter().collect::<Vec<_>>().join(" ")
+            );
+        }
+    }
+    Ok(0)
+}
+
 /// How many entries a text list shows before it says how many it left out.
 const TEXT_LIMIT: usize = 20;
 

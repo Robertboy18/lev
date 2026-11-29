@@ -31,13 +31,15 @@ def reconcile(path):
     cpu = peak = published = queue_ns = 0
     bytes_staged = 0
     process_ns = publication_ns = 0
-    steps = {}
+    steps, staged_digests = {}, {}
+    generations = set()
     for line_no, line in enumerate(path.read_text().splitlines(), 1):
         e = json.loads(line)
         if e["schema_version"] != 1:
             raise ValueError("unknown event schema")
         kind, attempt, action = e["event_type"], e["attempt_id"], e["action_id"]
         runs.add(e["run_id"])
+        generations.add(e.get("generation_id"))
         key = attempt, action
         if kind == "step_start":
             if attempt in started:
@@ -84,9 +86,12 @@ def reconcile(path):
         elif kind == "staged":
             if verdict != "success":
                 raise ValueError("failed compiler attempted publication")
+            staged_digests[key] = e.get("output_manifest_digest")
             bytes_staged += e["bytes_written"]
         elif kind == "published":
             publication_ns += e["monotonic_ns"] - when
+            if staged_digests[key] != e.get("output_manifest_digest"):
+                raise ValueError("published manifest differs from staged manifest")
             published += 1
         elif kind == "terminal":
             reason = e["status_reason"]
@@ -95,10 +100,11 @@ def reconcile(path):
                 raise ValueError("terminal outcome inconsistent with compiler/publication")
             reasons[reason] += 1
             terminal.add(key)
+            staged_digests.pop(key, None)
             del active[key]
             continue
         active[key] = (kind, e["monotonic_ns"], e["clock_domain"], verdict)
-    if active or not ended or started - ended or len(runs) != 1:
+    if active or not ended or started - ended or len(runs) != 1 or len(generations) != 1:
         raise ValueError(f"incomplete event stream ({len(active)} open actions)")
     timings = {key: {label: (t[right] - t[left]) / 1e9 for label, left, right in
                         (("worker_startup_seconds", "step_start", "workers_ready"),
@@ -141,7 +147,7 @@ def receipt(path):
     return r, read(path / "artifacts.json")
 
 
-def compare(left, right):
+def compare(left, right, summary=False):
     a, aa = receipt(left)
     b, bb = receipt(right)
     x, y = (read(p.parent / "run.json") for p in (left, right))
@@ -157,7 +163,14 @@ def compare(left, right):
         raise ValueError("receipt generation mismatch")
     diff = {"left_only": sorted(aa.keys() - bb.keys()), "right_only": sorted(bb.keys() - aa.keys()),
             "different_bytes": sorted(k for k in aa.keys() & bb.keys() if aa[k] != bb[k])}
-    print(json.dumps({"left": a["run_id"], "right": b["run_id"], **diff}, indent=2))
+    output = diff
+    if summary:
+        output = {"left_files": len(aa), "right_files": len(bb),
+                  "left_only": len(diff["left_only"]), "right_only": len(diff["right_only"]),
+                  "matching_bytes": sum(aa[k] == bb[k] for k in aa.keys() & bb.keys()),
+                  "different_bytes_by_suffix": dict(sorted(Counter(
+                      Path(k).suffix for k in diff["different_bytes"]).items()))}
+    print(json.dumps({"left": a["run_id"], "right": b["run_id"], **output}, indent=2))
     return int(any(diff.values()))
 
 
@@ -167,7 +180,8 @@ def index(root, path):
         r = read(source)
         if r["run_id"] != source.parent.name:
             raise ValueError("run id differs from directory")
-        checks = [read(p) for p in sorted(source.parent.glob("check-*/receipt.json"))]
+        checks = [read(p / "receipt.json") if (p / "receipt.json").is_file() else {"status": "incomplete"}
+                  for p in sorted(source.parent.glob("check-*")) if p.is_dir()]
         event_file = source.parent / "actions.jsonl"
         events = trace_error = None
         if event_file.exists() or r.get("telemetry") and r["terminal_status"] == "built":
@@ -195,6 +209,68 @@ def index(root, path):
     with path.open("x") as f:
         json.dump(entries, f, indent=2)
         f.write("\n")
+
+
+def profile(run_dir, graph):
+    """Weight the observed elaboration DAG by coordinator-observed compiler time."""
+    from graphlib import TopologicalSorter
+    r = read(run_dir / "run.json")
+    events = run_dir / "actions.jsonl"
+    result = reconcile(events)
+    if result["run_id"] != r["run_id"] or r["terminal_status"] != "built" or len(result["attempt_timings"]) != 1:
+        raise ValueError("a complete, single-attempt Fleet build is required")
+    if not any(read(p).get("status") == "passed" for p in run_dir.glob("check-*/receipt.json")):
+        raise ValueError("a passing correctness receipt is required")
+    graph_data = read(graph)
+    if graph_data["schema"] != "lev.cli.inspect.imports/v2" or graph_data["data"]["warnings"]:
+        raise ValueError("an unambiguous import map from lev inspect imports is required")
+    imports = graph_data["data"]["imports"]
+    modules, starts, durations, finish, timeline = {}, {}, {}, {}, []
+    for line in events.open():
+        e = json.loads(line)
+        k, action = e["event_type"], e["action_id"]
+        if k == "dispatch" and e["action_kind"] == "lean":
+            modules[action] = e["module"]
+        if action not in modules:
+            continue
+        if k == "worker_start":
+            starts[action] = e["monotonic_ns"]
+            timeline.append((e["monotonic_ns"], 1))
+        if k == "process_exit":
+            m = modules[action]
+            if m not in imports or m in durations or e["status_reason"] != "success":
+                raise ValueError(f"missing, failed or repeated elaboration for {m}")
+            durations[m] = e["monotonic_ns"] - starts[action]
+            finish[m] = e["monotonic_ns"]
+            timeline.append((e["monotonic_ns"], -1))
+    if not durations:
+        raise ValueError("no elaboration actions in trace")
+    deps = {m: set(imports[m]).intersection(durations) for m in durations}
+    spans, depth, parent = {}, {}, {}
+    for m in TopologicalSorter(deps).static_order():
+        prior = max(sorted(deps[m]), key=spans.get, default=None)
+        if any(finish[p] > finish[m] - durations[m] for p in deps[m]):
+            raise ValueError(f"imports disagree with the measured execution order for {m}")
+        parent[m] = prior
+        spans[m] = durations[m] + (spans[prior] if prior else 0)
+        depth[m] = 1 + max((depth[p] for p in deps[m]), default=0)
+    end = max(sorted(spans), key=spans.get)
+    chain = []
+    tail = end
+    while tail is not None:
+        chain.append(tail)
+        tail = parent[tail]
+    live = peak = 0
+    for _, delta in sorted(timeline):
+        live += delta
+        peak = max(peak, live)
+    print(json.dumps({"run_id": r["run_id"], "scope": "observed elaboration and direct module imports",
+          "imports_sha256": hashlib.sha256(graph.read_bytes()).hexdigest(),
+          "observed_modules": len(durations), "observed_edges": sum(map(len, deps.values())),
+          "roots_within_observed_work": sum(not d for d in deps.values()), "max_chain_modules": max(depth.values()),
+          "total_compiler_wall_seconds": sum(durations.values()) / 1e9,
+          "weighted_chain_seconds": spans[end] / 1e9, "max_concurrent_compilers": peak,
+          "time_weighted_chain": list(reversed(chain))}, indent=2))
 
 
 def report(path):
@@ -242,7 +318,7 @@ def write_package(runs, output):
     with output.open("xb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as gz:
         with tarfile.open(fileobj=gz, mode="w|") as archive:
             files = {}
-            for root in runs:
+            for root in sorted(runs, key=lambda p: p.name):
                 run = read(root / "run.json")
                 if root.name != run["run_id"]:
                     raise ValueError("run directory identity mismatch")
@@ -251,11 +327,10 @@ def write_package(runs, output):
                              "initial-oleans.json", "edit.patch", "accounting.json", "cpu-topology.log", "runner.py"):
                     if (root / name).is_file():
                         selected.add(root / name)
-                for check in root.glob("check-*/receipt.json"):
-                    selected.add(check)
-                    selected.update(check.parent.glob("*.log"))
-                    if (check.parent / "artifacts.json").is_file():
-                        selected.add(check.parent / "artifacts.json")
+                for check in root.glob("check-*"):
+                    if check.is_dir():
+                        selected.update(check.glob("*.log"))
+                        selected.update(p for p in (check / "receipt.json", check / "artifacts.json") if p.is_file())
                 for path in sorted(selected):
                     data = path.read_bytes()
                     name = root.name + "/" + path.relative_to(root).as_posix()
@@ -269,6 +344,32 @@ def write_package(runs, output):
             member = tarfile.TarInfo("SHA256.json")
             member.size = len(data)
             archive.addfile(member, io.BytesIO(data))
+
+
+def verify_package(path):
+    """Rehash the stream in place, without extracting archive members."""
+    actual = {}
+    expected = None
+    with tarfile.open(path, mode="r|gz") as archive:
+        for member in archive:
+            name = member.name
+            if not member.isfile() or Path(name).is_absolute() or ".." in Path(name).parts:
+                raise ValueError(f"unexpected archive member {name}")
+            contents = archive.extractfile(member)
+            if name == "SHA256.json":
+                if expected is not None:
+                    raise ValueError("duplicate digest manifest")
+                expected = json.load(contents)
+            else:
+                if name in actual:
+                    raise ValueError(f"duplicate archive member {name}")
+                h = hashlib.sha256()
+                while chunk := contents.read(1024 * 1024):
+                    h.update(chunk)
+                actual[name] = h.hexdigest()
+    if not actual or actual != expected:
+        raise ValueError("archive contents differ from the digest manifest")
+    print(f"Verified {len(actual)} evidence files.")
 
 
 def plot(index_file, output):
@@ -311,29 +412,40 @@ def main():
     diff = cmds.add_parser("compare")
     diff.add_argument("left", type=Path)
     diff.add_argument("right", type=Path)
+    diff.add_argument("--summary", action="store_true", help="count matching files and group differences by suffix")
+    cmds.add_parser("verify-package").add_argument("archive", type=Path)
     inv = cmds.add_parser("index")
     inv.add_argument("runs", type=Path)
     inv.add_argument("output", type=Path)
     pack = cmds.add_parser("package")
     pack.add_argument("output", type=Path)
     pack.add_argument("runs", nargs="+", type=Path)
+    graph = cmds.add_parser("profile")
+    graph.add_argument("run", type=Path)
+    graph.add_argument("imports", type=Path, help="lev inspect imports --json for this completed workspace")
     summary = cmds.add_parser("report")
     summary.add_argument("index", type=Path)
     chart = cmds.add_parser("plot")
     chart.add_argument("index", type=Path)
     chart.add_argument("output", type=Path)
     a = parser.parse_args()
+    if a.cmd == "verify-package":
+        verify_package(a.archive)
+        return 0
     if a.cmd == "package":
         package(a.runs, a.output)
         return 0
     if a.cmd == "plot":
         plot(a.index, a.output)
         return 0
+    if a.cmd == "profile":
+        profile(a.run, a.imports)
+        return 0
     if a.cmd == "report":
         report(a.index)
         return 0
     if a.cmd == "compare":
-        return compare(a.left, a.right)
+        return compare(a.left, a.right, a.summary)
     if a.cmd == "index":
         index(a.runs, a.output)
     else:
