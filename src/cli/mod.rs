@@ -110,7 +110,7 @@ mod tests {
             .get_subcommands()
             .map(|subcommand| subcommand.get_name().to_owned())
             .collect::<Vec<_>>();
-        assert_eq!(topics, ["build"]);
+        assert_eq!(topics, ["build", "imports"]);
 
         let cache = command.find_subcommand_mut("cache").expect("cache command");
         let topics = cache
@@ -129,7 +129,9 @@ mod tests {
         let Command::Inspect(inspect) = parsed.command else {
             panic!("expected inspect");
         };
-        let InspectCommand::Build(build) = inspect.command;
+        let InspectCommand::Build(build) = inspect.command else {
+            panic!("expected inspect build");
+        };
         assert!(build.json);
         assert_eq!(build.why.as_deref(), Some("Root.B"));
         assert_eq!(build.args, ["--old", "Root"]);
@@ -138,7 +140,9 @@ mod tests {
         let Command::Inspect(inspect) = parsed.command else {
             panic!("expected inspect");
         };
-        let InspectCommand::Build(build) = inspect.command;
+        let InspectCommand::Build(build) = inspect.command else {
+            panic!("expected inspect build");
+        };
         assert_eq!(build.args, ["Root"]);
     }
 
