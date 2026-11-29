@@ -76,6 +76,12 @@ def invoke(argv, work, env, path, timeout, stop=None):
             "log": path.name, "log_sha256": sha(path.read_bytes()), "interrupted": interrupted}
 
 
+def fixture_file(trace, name):
+    if trace.get("corpus") == "itpeval-horn" and name == "Challenge.lean":
+        return FIXTURE / "itpeval-horn" / name
+    return FIXTURE / name
+
+
 def source(spec):
     return "import Challenge\nnamespace Submitted\n" + spec["source"] + "\nend Submitted\n"
 
@@ -101,12 +107,12 @@ def verify(root, trace, binaries):
     if (work / "Submitted.lean").read_text() != source(spec):
         raise ValueError("submitted proof differs from the declared candidate")
     for name in ("Challenge.lean", "Policy.lean", "lakefile.toml"):
-        if (work / name).read_bytes() != (FIXTURE / name).read_bytes():
+        if (work / name).read_bytes() != fixture_file(trace, name).read_bytes():
             raise ValueError(f"trusted fixture differs: {name}")
     b = binding(work, trace, binaries)
     if r["binding"] != b:
         raise ValueError(f"{root.name}: input binding differs")
-    if r["candidate_id"] != spec["id"] or r["task_id"] != trace["challenge"]:
+    if r["candidate_id"] != spec["id"] or r["task_id"] != trace.get("task_id", trace["challenge"]):
         raise ValueError("receipt candidate or challenge differs")
     obligations = r["obligations"]
     for name, item in obligations.items():
@@ -144,12 +150,12 @@ def candidate(a, spec, trace, binaries, env, lake, checker, root, seed, stop):
     work = root / "workspace"
     work.mkdir()
     for p in ("Challenge.lean", "Policy.lean", "lakefile.toml"):
-        (work / p).write_bytes((FIXTURE / p).read_bytes())
+        (work / p).write_bytes(fixture_file(trace, p).read_bytes())
     (work / "Submitted.lean").write_text(source(spec))
     (work / "lean-toolchain").write_text(TOOLCHAIN + "\n")
     shutil.copytree(seed / ".lake", work / ".lake")
     b = binding(work, trace, binaries)
-    result = {"schema_version": 1, "candidate_id": spec["id"], "task_id": trace["challenge"],
+    result = {"schema_version": 1, "candidate_id": spec["id"], "task_id": trace.get("task_id", trace["challenge"]),
               "binding": b, "obligations": {}, "status": "unknown", "system": a.system}
     start = time.monotonic()
     try:
@@ -196,7 +202,7 @@ def replay(a, trace, binaries, env, tools):
     seed = a.root / "seed"
     seed.mkdir()
     for f in ("lakefile.toml", "Challenge.lean"):
-        shutil.copyfile(FIXTURE / f, seed / f)
+        shutil.copyfile(fixture_file(trace, f), seed / f)
     (seed / "lean-toolchain").write_text(TOOLCHAIN + "\n")
     start = time.monotonic()
     prime = invoke([tools / "lake", "build", "Challenge"], seed, env, a.root / "prime.log", a.timeout)
@@ -247,6 +253,7 @@ def main():
     p.add_argument("--nodes", type=int, default=1)
     p.add_argument("--lev", type=lambda x: Path(x).resolve())
     p.add_argument("--timeout", type=int, default=180)
+    p.add_argument("--corpus", choices=["control", "itpeval-horn"], default="control")
     p.add_argument("--lanes", type=int, default=1, help="concurrent candidate executions")
     p.add_argument("--share", action="store_true", help="coalesce identical requests in this fixed trace")
     a = p.parse_args()
@@ -254,7 +261,10 @@ def main():
         p.error("use positive limits")
     if a.command == "replay" and a.system == "fleet" and (not a.lev or not os.getenv("SLURM_JOB_ID")):
         p.error("fleet replay requires --lev and a Slurm allocation")
-    trace = load(FIXTURE / "trace.json")
+    corpus = FIXTURE if a.corpus == "control" else FIXTURE / a.corpus
+    trace = load(corpus / "trace.json")
+    if trace["toolchain"] != TOOLCHAIN:
+        raise ValueError("candidate corpus toolchain mismatch")
     env = {**os.environ, "ELAN_TOOLCHAIN": TOOLCHAIN, "LAKE_ARTIFACT_CACHE": "0", "LAKE_NO_CACHE": "1"}
     tools = Path(subprocess.check_output(["elan", "which", "lean"], env=env, text=True).strip()).parent
     binaries = {name: sha((tools / name).read_bytes()) for name in ("lake", "lean", "leanchecker")}

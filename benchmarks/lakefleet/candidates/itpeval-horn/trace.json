@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "corpus": "itpeval-horn",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "allowed_axioms": [],
+  "challenge": "Challenge.reference",
+  "target": "Submitted.answer",
+  "task_id": "a7b4523fc554f6259824f8087d4080001be2fc499dcc3fb824ddf6679cd0bcd7",
+  "upstream": {
+    "repository": "https://github.com/lean-dojo/ITPEval",
+    "revision": "432febebf40141cc1be6364fc141452811b0dea4",
+    "source": "itpeval/tests/fixtures/projects/lean4/horn/Delivery.lean",
+    "evidence": "benchmarks/runtime/evidence/lean-horn-search.json",
+    "environment_id": "7b0d85ebbf15ef1a751b4e024795e72c36b5b7bc7c59db35e7ddac3640c168fe",
+    "evidence_sha256": "9c8cc80c3f89f731825f26a0c36d489d1aad42bef973add9d15be5602b28615c"
+  },
+  "arrivals": [
+    {
+      "id": "e",
+      "source": "theorem answer {α : Type} (item : α)\n    (ready permitted delivered complete extra : α → Prop)\n    (hready : ready item) (hpermitted : permitted item)\n    (hdelivered : ready item → permitted item → delivered item)\n    (hcomplete : delivered item → complete item) (_hextra : extra item) : complete item := by\n  have hornFact0 : (ready item : Prop) :=\n    hready\n  have hornFact1 : (permitted item : Prop) :=\n    hpermitted\n  have hornFact2 : (delivered item : Prop) :=\n    (show ready item → permitted item → delivered item from hdelivered) hornFact0 hornFact1\n  have hornFact3 : (complete item : Prop) :=\n    (show delivered item → complete item from hcomplete) hornFact2\n  exact hornFact3",
+      "expected": "accepted",
+      "upstream_candidate_sha256": "c5c1db2df84469d820231eac59005675cf5908c04ac84471cb1d4841f81fd157",
+      "solver": {
+        "executable_sha256": "05bf2cee9c27f318f6211e7ae64e72400ac132e8cfadaee781f1dc95d0aca371",
+        "schema_version": 1,
+        "solver": "e",
+        "version": "E 3.5.10-ho Countess Grey (e1ecdf5dbc0c2cb644eae67244749343a6ed3942)"
+      }
+    },
+    {
+      "id": "vampire",
+      "source": "theorem answer {α : Type} (item : α)\n    (ready permitted delivered complete extra : α → Prop)\n    (hready : ready item) (hpermitted : permitted item)\n    (hdelivered : ready item → permitted item → delivered item)\n    (hcomplete : delivered item → complete item) (_hextra : extra item) : complete item := by\n  have hornFact0 : (ready item : Prop) :=\n    hready\n  have hornFact1 : (permitted item : Prop) :=\n    hpermitted\n  have hornFact2 : (delivered item : Prop) :=\n    (show ready item → permitted item → delivered item from hdelivered) hornFact0 hornFact1\n  have hornFact3 : (complete item : Prop) :=\n    (show delivered item → complete item from hcomplete) hornFact2\n  exact hornFact3",
+      "expected": "accepted",
+      "upstream_candidate_sha256": "c5c1db2df84469d820231eac59005675cf5908c04ac84471cb1d4841f81fd157",
+      "solver": {
+        "executable_sha256": "d9bcc43ed621d6fb40d47971f40ad60b0996277e4b163b33d72ea79625234382",
+        "schema_version": 1,
+        "solver": "vampire",
+        "version": "Vampire 5.1.0 (Release build, commit 7b2f410 on 2026-08-13 10:17:34 +0200)\nCaDiCaL: cadical-2.1.3\nLinked to Z3 4.14.0.0 3c47fd96cf5645d0c42b2c819d9e9a84380aa721 NOTFOUND"
+      }
+    }
+  ]
+}

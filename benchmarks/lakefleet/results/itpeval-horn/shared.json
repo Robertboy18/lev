@@ -1,0 +1,21 @@
+{
+  "elapsed_seconds": 7.871935296803713,
+  "executions": 1,
+  "lanes": 2,
+  "mode": "all arrivals at batch start",
+  "requested": 2,
+  "schema_version": 1,
+  "seed": {
+    "command": [
+      "/home/rgeorge/.elan/toolchains/leanprover--lean4---v4.36.0/bin/lake",
+      "build",
+      "Challenge"
+    ],
+    "exit_code": 0,
+    "interrupted": null,
+    "log": "prime.log",
+    "log_sha256": "0d1b7e860dc034fd7181d76f9b4d84a1faf1a39a1b72eafe1fd941568f87fbc7",
+    "seconds": 0.9656692016869783
+  },
+  "sharing": true
+}

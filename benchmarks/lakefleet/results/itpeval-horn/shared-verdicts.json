@@ -1,0 +1,16 @@
+[
+  {
+    "candidate_id": "e",
+    "status": "accepted",
+    "expected": "accepted",
+    "seconds": 6.540060046128929,
+    "coverage_key": "b4459c8d2711047a0a546f8e14260faa92d2cff6253555702e44bee087bbc257"
+  },
+  {
+    "candidate_id": "vampire",
+    "status": "accepted",
+    "expected": "accepted",
+    "seconds": 6.540060046128929,
+    "coverage_key": "b4459c8d2711047a0a546f8e14260faa92d2cff6253555702e44bee087bbc257"
+  }
+]
