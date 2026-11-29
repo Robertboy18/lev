@@ -80,6 +80,8 @@ A wide import graph provides more opportunities for parallelism than a deep sequ
 
 The exact Batteries revision and toolchain are recorded in the [benchmark documentation](https://robertboy18.github.io/lev/lakefleet.html#measurements). This was one paired trial on shared NFS with the same checkout, pinned toolchain and artifact-cache settings (disabled). The two-node run achieved a 1.54× wall-clock speedup (102.9 / 66.7), and all 1,309 compared compiled Lean, IR and generated C files were byte-identical. Ordinary Lake considered all 376 build jobs current; a warm Lakefleet run launched zero compiler actions. In a separate generated executable experiment, four nodes completed 1,027 elaboration and deferred IR actions. These are initial experiments rather than a claim about scaling every Lean workload.
 
+On the compact GRH proof, two ways of using eight CPUs finished within four seconds of each other. Stock Lake on one node took 108 min 21 s, and Lakefleet on two four-CPU nodes took 108 min 25 s. Giving Lakefleet four eight-CPU nodes reduced the build to 47 min 29 s. The [compact GRH experiment](https://robertboy18.github.io/lev/lakefleet.html#grh-build) reports the five configurations and the comparison with the independently published proof export.
+
 ## Incremental external checking
 
 Elaboration translates source syntax, runs tactics and constructs a term $t$ of the stated type $T$. The kernel then checks the judgment $\Gamma \vdash t : T$ in the environment $\Gamma$. Independent kernel replay checks the exported declarations rather than running tactic search again. This distinction is why a proof-only edit may change build traces without changing all downstream kernel-check inputs.
