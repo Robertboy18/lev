@@ -271,6 +271,8 @@ def submit(tool, args):
                     files = validate_bundle(bundle, stages, required)
                     if any(source_stamp(path) != stamp for path, stamp in sources.items()):
                         raise ValueError("source changed during compilation")
+                    if any(file_version(path) != version for path, version in versions.items()):
+                        raise ValueError("compiler inputs changed during compilation")
                     if setup is not None and Path(args[setup]).read_bytes() != setup_bytes:
                         raise ValueError("setup changed during compilation")
                     if trace is not None:
@@ -414,17 +416,26 @@ def route(peer, pending):
                 request = client.recv_bytes()
                 data = json.loads(request)
                 setup_bytes = diagnostic_bytes = 0
+                # This identifies the inputs visible from this checkout, without exposing
+                # environment values. It is an observation, never a cross-build cache key.
+                observation = None
+                if os.environ.get("LEV_FLEET_EVENTS"):
+                    observation = hashlib.sha256(json.dumps([data[0], data[-1], data[6], data[7]],
+                                                            sort_keys=True).encode())
                 emit("dispatch", action, worker_id=node, action_kind=data[0], module=data[-1],
                      cache_decision="execute", cache_reason="compiler requested by Lake")
                 peer.send_bytes(request)
                 for chunk in iter(lambda: client.recv_bytes(CHUNK), b""):
                     setup_bytes += len(chunk)
+                    if observation is not None:
+                        observation.update(chunk)
                     peer.send_bytes(chunk)
                 peer.send_bytes(b"")
                 while True:
                     frame = peer.recv_bytes(CHUNK + 1)
                     if frame == b"s":
-                        emit("worker_start", action, worker_id=node)
+                        emit("worker_start", action, worker_id=node,
+                             input_observation_sha256=observation.hexdigest() if observation is not None else None)
                     elif frame.startswith(b"r"):
                         result = json.loads(frame[1:])
                         emit("process_exit", action, **result)

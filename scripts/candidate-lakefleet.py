@@ -125,9 +125,11 @@ def verify(root, trace, binaries):
             raise ValueError("unrelated evidence supplied for obligation")
         if Path(log).name != log or sha((root / log).read_bytes()) != item["log_sha256"]:
             raise ValueError("obligation evidence digest mismatch")
-        if item["status"] == "passed" and item["exit_code"] != 0:
+        if name == "build" and item["status"] == "passed" and log != "build.log":
+            raise ValueError("a seed freshness receipt cannot discharge the candidate build")
+        if item["status"] == "passed" and (item["exit_code"] != 0 or item.get("interrupted")):
             raise ValueError("successful receipt has a failing process")
-    if any("decision_sha256" in item for item in obligations.values()):
+    if any(obligations.get(name, {}).get("status") in ("passed", "rejected") for name in ("statement", "axioms")):
         decision = load(root / "policy-output.json")
         digest = sha((root / "policy-output.json").read_bytes())
         checks = {"statement": decision["statement_matches"] and decision["is_theorem"],

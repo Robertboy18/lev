@@ -158,7 +158,17 @@ pub(super) fn run(context: &AppContext, args: FleetBuildArgs) -> Result<i32> {
                 "guarded inputs changed between Slurm attempts"
             );
         }
+        let generation = env::var_os("LEV_FLEET_GENERATION").or_else(|| {
+            input_generation
+                .as_ref()
+                .map(|snapshot| std::ffi::OsString::from(String::from_utf8_lossy(snapshot).trim()))
+        });
         let mut step = Command::new("srun");
+        step.envs(
+            generation
+                .as_ref()
+                .map(|value| ("LEV_FLEET_GENERATION", value)),
+        );
         step.current_dir(&project.root)
             .args([
                 "--exact",
@@ -196,6 +206,11 @@ pub(super) fn run(context: &AppContext, args: FleetBuildArgs) -> Result<i32> {
             let finalized = Command::new("python3")
                 .arg("-I")
                 .arg(&worker)
+                .envs(
+                    generation
+                        .as_ref()
+                        .map(|value| ("LEV_FLEET_GENERATION", value)),
+                )
                 .arg("finish-events")
                 .arg(path)
                 .arg(code.to_string())

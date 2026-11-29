@@ -52,6 +52,20 @@
     },
     "wall_time_ns": {
       "type": "integer"
+    },
+    "input_observation_sha256": {
+      "type": [
+        "null",
+        "string"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "output_manifest_digest": {
+      "type": [
+        "null",
+        "string"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
     }
   },
   "required": [
