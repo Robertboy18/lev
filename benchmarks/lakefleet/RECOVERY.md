@@ -16,6 +16,7 @@ If a worker lane breaks, the Slurm step ends. With `--step-retries 1` the launch
 | Dropped success after real coordinator renames | A test-only proxy stopped before acknowledging publication. After reverting the source, ordinary Lake required a rebuild and the rebuilt executable returned the original value. |
 | Concurrent edit while Lean is compiling | The test waits for a marker from the compiler, edits the source, and requires the build to fail and stock freshness to reject the old result. |
 | Logical rejection and action timeout | The native fixture checks distinct diagnostics and that neither triggers a whole-step infrastructure retry. |
+| Slurm-enforced OOM | Job 8790199 requested 768 MiB on a dedicated CPU node. Slurm reported an OOM kill in the compiler step. The event stream and final accounting are kept together. Earlier attempts that completed or stopped at a fixture precondition were excluded from OOM evidence. [Evidence](results/faults/) |
 | Subscriber cancellation | One cancellation preserves remaining demand. A new epoch's result survives a late obsolete completion. |
 
 Run `python3 -B tests/test_fleet_contract.py` and `python3 -B tests/test_fleet_candidates.py` for the deterministic cases. In a dedicated two-node allocation run `python3 scripts/test-lakefleet.py --lev /absolute/path/to/lev --scratch /shared/scratch --slurm --lose-worker --lose-ack`. The fault shims operate only inside the integration harness.

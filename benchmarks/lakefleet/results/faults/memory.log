@@ -1,0 +1,7 @@
+lev: Lakefleet: 1 node(s), 1 compiler slot(s) per node, 1 thread(s) per compiler
+info: memory: no previous manifest, creating one from scratch
+info: toolchain not updated; already up-to-date
+lakefleet [hpc-21-15.cm.cluster] 1 compiler actions
+[2026-11-28T18:09:02.203] error: Detected 3 oom_kill events in StepId=8790199.0. Some of the step tasks have been OOM Killed.
+srun: error: hpc-21-15: task 0: Out Of Memory
+srun: Terminating StepId=8790199.0

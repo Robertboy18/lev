@@ -1,0 +1,154 @@
+[
+  {
+    "revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "targets": [
+      "Mathlib"
+    ],
+    "threads_per_job": 1,
+    "telemetry": true,
+    "memory_per_job_mib": null,
+    "binary_digests": {
+      "clang": "df2e7d9b9e23822587cf04ac28f206a1ddaac5053312a4c875acf5608701b9d2",
+      "lake": "42678ccbc2605e2f892540dc7236e009fdd1224e823d104dfd72725d2f1a52d2",
+      "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "leanir": "6bd4a2c5dd36746a17b3b2e819795b627a82a4668c75b2d4a5f627c805166b4c",
+      "lev": "41e1257b5addce48a027867253b151472c768b9047f36db37993354b47fdaaa2",
+      "libLake_shared": "bab1384f844ad17262c9fa103aff93038026a2efb97e5c0fc868a5b0c10cea64"
+    },
+    "trace_error": null,
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "allocated_cpu_seconds": 47184,
+    "run_id": "1f79b03919544f9fad871070f34bf6bb",
+    "project": "mathlib",
+    "mode": "cold",
+    "system": "fleet",
+    "nodes": 4,
+    "cpus_per_node": 4,
+    "job": "8789536",
+    "status": "built",
+    "reason": null,
+    "seconds": 2787.0639137476683,
+    "checks": [
+      "passed"
+    ],
+    "events": {
+      "compiler_wall_seconds_sum": 39932.726816203,
+      "publication_seconds_sum": 392.208983403,
+      "staged_artifact_bytes": 7028600522,
+      "attempt_timings": {
+        "lev-lakefleet-QYcift": {
+          "worker_startup_seconds": 5.220427145,
+          "lake_seconds": 2781.08326856
+        }
+      },
+      "run_id": "1f79b03919544f9fad871070f34bf6bb",
+      "action_kinds": {
+        "lean": 9117
+      },
+      "by_node": {
+        "hpc-19-21.cm.cluster": 2089,
+        "hpc-19-34.cm.cluster": 2547,
+        "hpc-19-22.cm.cluster": 2171,
+        "hpc-19-27.cm.cluster": 2310
+      },
+      "terminal_reasons": {
+        "success": 9117
+      },
+      "published_actions": 9117,
+      "observed_compiler_cpu_seconds": 29851.41693599998,
+      "peak_single_compiler_rss_bytes": 3543244800,
+      "wrapper_queue_seconds_sum": 69503.551699453
+    }
+  },
+  {
+    "revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "targets": [
+      "Mathlib"
+    ],
+    "threads_per_job": 1,
+    "telemetry": true,
+    "memory_per_job_mib": null,
+    "binary_digests": {
+      "clang": "df2e7d9b9e23822587cf04ac28f206a1ddaac5053312a4c875acf5608701b9d2",
+      "lake": "42678ccbc2605e2f892540dc7236e009fdd1224e823d104dfd72725d2f1a52d2",
+      "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "leanir": "6bd4a2c5dd36746a17b3b2e819795b627a82a4668c75b2d4a5f627c805166b4c",
+      "lev": "41e1257b5addce48a027867253b151472c768b9047f36db37993354b47fdaaa2",
+      "libLake_shared": "bab1384f844ad17262c9fa103aff93038026a2efb97e5c0fc868a5b0c10cea64"
+    },
+    "trace_error": null,
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "allocated_cpu_seconds": 47328,
+    "run_id": "2a77fb4d36c04bb78174a545f3be07ce",
+    "project": "mathlib",
+    "mode": "cold",
+    "system": "fleet",
+    "nodes": 1,
+    "cpus_per_node": 16,
+    "job": "8789535",
+    "status": "built",
+    "reason": null,
+    "seconds": 2807.9485207907856,
+    "checks": [
+      "passed"
+    ],
+    "events": {
+      "compiler_wall_seconds_sum": 40733.61817222,
+      "publication_seconds_sum": 308.868228567,
+      "staged_artifact_bytes": 7028600522,
+      "attempt_timings": {
+        "lev-lakefleet-AaPri2": {
+          "worker_startup_seconds": 0.025321852,
+          "lake_seconds": 2806.138279223
+        }
+      },
+      "run_id": "2a77fb4d36c04bb78174a545f3be07ce",
+      "action_kinds": {
+        "lean": 9117
+      },
+      "by_node": {
+        "hpc-19-21.cm.cluster": 9117
+      },
+      "terminal_reasons": {
+        "success": 9117
+      },
+      "published_actions": 9117,
+      "observed_compiler_cpu_seconds": 28957.93527800001,
+      "peak_single_compiler_rss_bytes": 3587031040,
+      "wrapper_queue_seconds_sum": 71741.485406058
+    }
+  },
+  {
+    "revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "targets": [
+      "Mathlib"
+    ],
+    "threads_per_job": 1,
+    "telemetry": false,
+    "memory_per_job_mib": null,
+    "binary_digests": {
+      "clang": "df2e7d9b9e23822587cf04ac28f206a1ddaac5053312a4c875acf5608701b9d2",
+      "lake": "42678ccbc2605e2f892540dc7236e009fdd1224e823d104dfd72725d2f1a52d2",
+      "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "leanir": "6bd4a2c5dd36746a17b3b2e819795b627a82a4668c75b2d4a5f627c805166b4c",
+      "libLake_shared": "bab1384f844ad17262c9fa103aff93038026a2efb97e5c0fc868a5b0c10cea64"
+    },
+    "trace_error": null,
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "allocated_cpu_seconds": 48080,
+    "run_id": "4bbc66c5e96d4b728b6feaa9f4ed0a08",
+    "project": "mathlib",
+    "mode": "cold",
+    "system": "stock",
+    "nodes": 1,
+    "cpus_per_node": 16,
+    "job": "8789534",
+    "status": "built",
+    "reason": null,
+    "seconds": 2810.708960544318,
+    "checks": [
+      "passed"
+    ],
+    "events": null
+  }
+]

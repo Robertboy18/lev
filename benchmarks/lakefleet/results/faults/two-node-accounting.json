@@ -1,0 +1,162 @@
+{
+  "scope": "entire allocation including preparation and checks",
+  "rows": [
+    {
+      "JobIDRaw": "8790069",
+      "State": "COMPLETED",
+      "ExitCode": "0:0",
+      "ElapsedRaw": "489",
+      "AllocCPUS": "4",
+      "CPUTimeRAW": "1956",
+      "TotalCPU": "00:08.350",
+      "MaxRSS": "",
+      "NodeList": "hpc-24-[17,20]"
+    },
+    {
+      "JobIDRaw": "8790069.batch",
+      "State": "COMPLETED",
+      "ExitCode": "0:0",
+      "ElapsedRaw": "489",
+      "AllocCPUS": "2",
+      "CPUTimeRAW": "978",
+      "TotalCPU": "00:08.350",
+      "MaxRSS": "229368K",
+      "NodeList": "hpc-24-17"
+    },
+    {
+      "JobIDRaw": "8790069.extern",
+      "State": "COMPLETED",
+      "ExitCode": "0:0",
+      "ElapsedRaw": "490",
+      "AllocCPUS": "4",
+      "CPUTimeRAW": "1960",
+      "TotalCPU": "00:00:00",
+      "MaxRSS": "",
+      "NodeList": "hpc-24-[17,20]"
+    },
+    {
+      "JobIDRaw": "8790069.0",
+      "State": "FAILED",
+      "ExitCode": "1:0",
+      "ElapsedRaw": "69",
+      "AllocCPUS": "4",
+      "CPUTimeRAW": "276",
+      "TotalCPU": "00:00:00",
+      "MaxRSS": "1106208K",
+      "NodeList": "hpc-24-[17,20]"
+    },
+    {
+      "JobIDRaw": "8790069.1",
+      "State": "COMPLETED",
+      "ExitCode": "0:0",
+      "ElapsedRaw": "53",
+      "AllocCPUS": "4",
+      "CPUTimeRAW": "212",
+      "TotalCPU": "00:00:00",
+      "MaxRSS": "18060K",
+      "NodeList": "hpc-24-[17,20]"
+    },
+    {
+      "JobIDRaw": "8790069.2",
+      "State": "COMPLETED",
+      "ExitCode": "0:0",
+      "ElapsedRaw": "39",
+      "AllocCPUS": "4",
+      "CPUTimeRAW": "156",
+      "TotalCPU": "00:00:00",
+      "MaxRSS": "18352K",
+      "NodeList": "hpc-24-[17,20]"
+    },
+    {
+      "JobIDRaw": "8790069.3",
+      "State": "COMPLETED",
+      "ExitCode": "0:0",
+      "ElapsedRaw": "10",
+      "AllocCPUS": "2",
+      "CPUTimeRAW": "20",
+      "TotalCPU": "00:00:00",
+      "MaxRSS": "9684K",
+      "NodeList": "hpc-24-17"
+    },
+    {
+      "JobIDRaw": "8790069.4",
+      "State": "FAILED",
+      "ExitCode": "1:0",
+      "ElapsedRaw": "41",
+      "AllocCPUS": "4",
+      "CPUTimeRAW": "164",
+      "TotalCPU": "00:00:00",
+      "MaxRSS": "16128K",
+      "NodeList": "hpc-24-[17,20]"
+    },
+    {
+      "JobIDRaw": "8790069.5",
+      "State": "FAILED",
+      "ExitCode": "1:0",
+      "ElapsedRaw": "42",
+      "AllocCPUS": "4",
+      "CPUTimeRAW": "168",
+      "TotalCPU": "00:00:00",
+      "MaxRSS": "16128K",
+      "NodeList": "hpc-24-[17,20]"
+    },
+    {
+      "JobIDRaw": "8790069.6",
+      "State": "COMPLETED",
+      "ExitCode": "0:0",
+      "ElapsedRaw": "39",
+      "AllocCPUS": "4",
+      "CPUTimeRAW": "156",
+      "TotalCPU": "00:00:00",
+      "MaxRSS": "18044K",
+      "NodeList": "hpc-24-[17,20]"
+    },
+    {
+      "JobIDRaw": "8790069.7",
+      "State": "COMPLETED",
+      "ExitCode": "0:0",
+      "ElapsedRaw": "40",
+      "AllocCPUS": "4",
+      "CPUTimeRAW": "160",
+      "TotalCPU": "00:00:00",
+      "MaxRSS": "15.50M",
+      "NodeList": "hpc-24-[17,20]"
+    },
+    {
+      "JobIDRaw": "8790069.8",
+      "State": "FAILED",
+      "ExitCode": "1:0",
+      "ElapsedRaw": "45",
+      "AllocCPUS": "4",
+      "CPUTimeRAW": "180",
+      "TotalCPU": "00:00:00",
+      "MaxRSS": "18324K",
+      "NodeList": "hpc-24-[17,20]"
+    },
+    {
+      "JobIDRaw": "8790069.9",
+      "State": "COMPLETED",
+      "ExitCode": "0:0",
+      "ElapsedRaw": "45",
+      "AllocCPUS": "4",
+      "CPUTimeRAW": "180",
+      "TotalCPU": "00:00:00",
+      "MaxRSS": "18020K",
+      "NodeList": "hpc-24-[17,20]"
+    },
+    {
+      "JobIDRaw": "8790069.10",
+      "State": "FAILED",
+      "ExitCode": "1:0",
+      "ElapsedRaw": "46",
+      "AllocCPUS": "4",
+      "CPUTimeRAW": "184",
+      "TotalCPU": "00:00:00",
+      "MaxRSS": "15.50M",
+      "NodeList": "hpc-24-[17,20]"
+    }
+  ],
+  "resource_outcome": null,
+  "resource_outcome_by_job_or_step": {},
+  "allocated_cpu_seconds": 1956
+}

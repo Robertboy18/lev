@@ -1,0 +1,647 @@
+[
+  {
+    "revision": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+    "targets": [
+      "Batteries",
+      "runLinter"
+    ],
+    "threads_per_job": 1,
+    "telemetry": true,
+    "memory_per_job_mib": null,
+    "binary_digests": {
+      "clang": "df2e7d9b9e23822587cf04ac28f206a1ddaac5053312a4c875acf5608701b9d2",
+      "lake": "42678ccbc2605e2f892540dc7236e009fdd1224e823d104dfd72725d2f1a52d2",
+      "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "leanir": "6bd4a2c5dd36746a17b3b2e819795b627a82a4668c75b2d4a5f627c805166b4c",
+      "lev": "7b66f4312cf47167dfa843e6cd14f4b4b7d746a1c23f4756c183fb031157232f",
+      "libLake_shared": "bab1384f844ad17262c9fa103aff93038026a2efb97e5c0fc868a5b0c10cea64"
+    },
+    "trace_error": null,
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "allocated_cpu_seconds": 796,
+    "run_id": "029dff69fbf1485aac7a8ddd27f40a78",
+    "project": "batteries",
+    "mode": "cold",
+    "system": "fleet",
+    "nodes": 1,
+    "cpus_per_node": 4,
+    "job": "8789858",
+    "status": "built",
+    "reason": null,
+    "seconds": 147.79622865095735,
+    "checks": [
+      "passed"
+    ],
+    "events": {
+      "compiler_wall_seconds_sum": 394.141334587,
+      "publication_seconds_sum": 7.391601212,
+      "staged_artifact_bytes": 126272801,
+      "attempt_timings": {
+        "lev-lakefleet-9KBdPq": {
+          "worker_startup_seconds": 0.009971225,
+          "lake_seconds": 147.292889747
+        }
+      },
+      "run_id": "029dff69fbf1485aac7a8ddd27f40a78",
+      "action_kinds": {
+        "lean": 188
+      },
+      "by_node": {
+        "hpc-22-23.cm.cluster": 188
+      },
+      "terminal_reasons": {
+        "success": 188
+      },
+      "published_actions": 188,
+      "observed_compiler_cpu_seconds": 282.446814,
+      "peak_single_compiler_rss_bytes": 1742901248,
+      "wrapper_queue_seconds_sum": 689.062679182
+    }
+  },
+  {
+    "revision": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+    "targets": [
+      "Batteries",
+      "runLinter"
+    ],
+    "threads_per_job": 1,
+    "telemetry": true,
+    "memory_per_job_mib": null,
+    "binary_digests": {
+      "clang": "df2e7d9b9e23822587cf04ac28f206a1ddaac5053312a4c875acf5608701b9d2",
+      "lake": "42678ccbc2605e2f892540dc7236e009fdd1224e823d104dfd72725d2f1a52d2",
+      "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "leanir": "6bd4a2c5dd36746a17b3b2e819795b627a82a4668c75b2d4a5f627c805166b4c",
+      "lev": "27ffdbb8fc8c85f664049096d46c978e10ad0fcdae744f7996c4c21f7e7d3c0d",
+      "libLake_shared": "bab1384f844ad17262c9fa103aff93038026a2efb97e5c0fc868a5b0c10cea64"
+    },
+    "trace_error": null,
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "allocated_cpu_seconds": 1424,
+    "run_id": "08bc7fc6e7394fb09078a4a8617cacc1",
+    "project": "batteries",
+    "mode": "cold",
+    "system": "fleet",
+    "nodes": 4,
+    "cpus_per_node": 4,
+    "job": "8789865",
+    "status": "built",
+    "reason": null,
+    "seconds": 51.785637591034174,
+    "checks": [
+      "passed"
+    ],
+    "events": {
+      "compiler_wall_seconds_sum": 344.663907866,
+      "publication_seconds_sum": 7.224969973,
+      "staged_artifact_bytes": 126272801,
+      "attempt_timings": {
+        "lev-lakefleet-D1EGsk": {
+          "worker_startup_seconds": 1.364832109,
+          "lake_seconds": 48.879546892
+        }
+      },
+      "run_id": "08bc7fc6e7394fb09078a4a8617cacc1",
+      "action_kinds": {
+        "lean": 188
+      },
+      "by_node": {
+        "hpc-23-12.cm.cluster": 49,
+        "hpc-89-21.cm.cluster": 49,
+        "hpc-23-20.cm.cluster": 41,
+        "hpc-89-20.cm.cluster": 49
+      },
+      "terminal_reasons": {
+        "success": 188
+      },
+      "published_actions": 188,
+      "observed_compiler_cpu_seconds": 222.0234019999999,
+      "peak_single_compiler_rss_bytes": 1764196352,
+      "wrapper_queue_seconds_sum": 154.98977044
+    }
+  },
+  {
+    "revision": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+    "targets": [
+      "Batteries",
+      "runLinter"
+    ],
+    "threads_per_job": 1,
+    "telemetry": true,
+    "memory_per_job_mib": null,
+    "binary_digests": {
+      "clang": "df2e7d9b9e23822587cf04ac28f206a1ddaac5053312a4c875acf5608701b9d2",
+      "lake": "42678ccbc2605e2f892540dc7236e009fdd1224e823d104dfd72725d2f1a52d2",
+      "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "leanir": "6bd4a2c5dd36746a17b3b2e819795b627a82a4668c75b2d4a5f627c805166b4c",
+      "lev": "7b66f4312cf47167dfa843e6cd14f4b4b7d746a1c23f4756c183fb031157232f",
+      "libLake_shared": "bab1384f844ad17262c9fa103aff93038026a2efb97e5c0fc868a5b0c10cea64"
+    },
+    "trace_error": null,
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "allocated_cpu_seconds": 2928,
+    "run_id": "28c67f4972eb4c179f5b6a2afdba88c8",
+    "project": "batteries",
+    "mode": "cold",
+    "system": "fleet",
+    "nodes": 4,
+    "cpus_per_node": 4,
+    "job": "8789863",
+    "status": "built",
+    "reason": null,
+    "seconds": 115.52453650906682,
+    "checks": [
+      "passed"
+    ],
+    "events": {
+      "compiler_wall_seconds_sum": 501.354158249,
+      "publication_seconds_sum": 9.764272182,
+      "staged_artifact_bytes": 126272801,
+      "attempt_timings": {
+        "lev-lakefleet-6DksR7": {
+          "worker_startup_seconds": 0.261716215,
+          "lake_seconds": 114.581625531
+        }
+      },
+      "run_id": "28c67f4972eb4c179f5b6a2afdba88c8",
+      "action_kinds": {
+        "lean": 188
+      },
+      "by_node": {
+        "hpc-23-20.cm.cluster": 45,
+        "hpc-89-25.cm.cluster": 59,
+        "hpc-89-20.cm.cluster": 43,
+        "hpc-89-21.cm.cluster": 41
+      },
+      "terminal_reasons": {
+        "success": 188
+      },
+      "published_actions": 188,
+      "observed_compiler_cpu_seconds": 226.691349,
+      "peak_single_compiler_rss_bytes": 1751871488,
+      "wrapper_queue_seconds_sum": 236.927160493
+    }
+  },
+  {
+    "revision": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+    "targets": [
+      "Batteries",
+      "runLinter"
+    ],
+    "threads_per_job": 1,
+    "telemetry": true,
+    "memory_per_job_mib": null,
+    "binary_digests": {
+      "clang": "df2e7d9b9e23822587cf04ac28f206a1ddaac5053312a4c875acf5608701b9d2",
+      "lake": "42678ccbc2605e2f892540dc7236e009fdd1224e823d104dfd72725d2f1a52d2",
+      "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "leanir": "6bd4a2c5dd36746a17b3b2e819795b627a82a4668c75b2d4a5f627c805166b4c",
+      "lev": "7b66f4312cf47167dfa843e6cd14f4b4b7d746a1c23f4756c183fb031157232f",
+      "libLake_shared": "bab1384f844ad17262c9fa103aff93038026a2efb97e5c0fc868a5b0c10cea64"
+    },
+    "trace_error": null,
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "allocated_cpu_seconds": 1544,
+    "run_id": "449c37f13e6c48fa93408c2139b3fcf4",
+    "project": "batteries",
+    "mode": "cold",
+    "system": "fleet",
+    "nodes": 2,
+    "cpus_per_node": 4,
+    "job": "8789862",
+    "status": "built",
+    "reason": null,
+    "seconds": 127.88468496873975,
+    "checks": [
+      "passed"
+    ],
+    "events": {
+      "compiler_wall_seconds_sum": 437.317971516,
+      "publication_seconds_sum": 8.04115898,
+      "staged_artifact_bytes": 126272801,
+      "attempt_timings": {
+        "lev-lakefleet-XgLYbD": {
+          "worker_startup_seconds": 5.478417043,
+          "lake_seconds": 121.913228203
+        }
+      },
+      "run_id": "449c37f13e6c48fa93408c2139b3fcf4",
+      "action_kinds": {
+        "lean": 188
+      },
+      "by_node": {
+        "hpc-89-12.cm.cluster": 101,
+        "hpc-89-16.cm.cluster": 87
+      },
+      "terminal_reasons": {
+        "success": 188
+      },
+      "published_actions": 188,
+      "observed_compiler_cpu_seconds": 225.56739800000003,
+      "peak_single_compiler_rss_bytes": 1748070400,
+      "wrapper_queue_seconds_sum": 605.722074555
+    }
+  },
+  {
+    "revision": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+    "targets": [
+      "Batteries",
+      "runLinter"
+    ],
+    "threads_per_job": 1,
+    "telemetry": true,
+    "memory_per_job_mib": null,
+    "binary_digests": {
+      "clang": "df2e7d9b9e23822587cf04ac28f206a1ddaac5053312a4c875acf5608701b9d2",
+      "lake": "42678ccbc2605e2f892540dc7236e009fdd1224e823d104dfd72725d2f1a52d2",
+      "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "leanir": "6bd4a2c5dd36746a17b3b2e819795b627a82a4668c75b2d4a5f627c805166b4c",
+      "lev": "7b66f4312cf47167dfa843e6cd14f4b4b7d746a1c23f4756c183fb031157232f",
+      "libLake_shared": "bab1384f844ad17262c9fa103aff93038026a2efb97e5c0fc868a5b0c10cea64"
+    },
+    "trace_error": null,
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "allocated_cpu_seconds": 684,
+    "run_id": "4b118b6b6aa84336a6db3e5fa9177003",
+    "project": "batteries",
+    "mode": "cold",
+    "system": "fleet",
+    "nodes": 1,
+    "cpus_per_node": 4,
+    "job": "8789859",
+    "status": "built",
+    "reason": null,
+    "seconds": 133.64499558880925,
+    "checks": [
+      "passed"
+    ],
+    "events": {
+      "compiler_wall_seconds_sum": 335.644091799,
+      "publication_seconds_sum": 5.07613183,
+      "staged_artifact_bytes": 126272801,
+      "attempt_timings": {
+        "lev-lakefleet-TZCFwl": {
+          "worker_startup_seconds": 0.010809883,
+          "lake_seconds": 133.104076361
+        }
+      },
+      "run_id": "4b118b6b6aa84336a6db3e5fa9177003",
+      "action_kinds": {
+        "lean": 188
+      },
+      "by_node": {
+        "hpc-23-12.cm.cluster": 188
+      },
+      "terminal_reasons": {
+        "success": 188
+      },
+      "published_actions": 188,
+      "observed_compiler_cpu_seconds": 221.056868,
+      "peak_single_compiler_rss_bytes": 1748832256,
+      "wrapper_queue_seconds_sum": 558.96537795
+    }
+  },
+  {
+    "revision": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+    "targets": [
+      "Batteries",
+      "runLinter"
+    ],
+    "threads_per_job": 1,
+    "telemetry": true,
+    "memory_per_job_mib": null,
+    "binary_digests": {
+      "clang": "df2e7d9b9e23822587cf04ac28f206a1ddaac5053312a4c875acf5608701b9d2",
+      "lake": "42678ccbc2605e2f892540dc7236e009fdd1224e823d104dfd72725d2f1a52d2",
+      "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "leanir": "6bd4a2c5dd36746a17b3b2e819795b627a82a4668c75b2d4a5f627c805166b4c",
+      "lev": "7b66f4312cf47167dfa843e6cd14f4b4b7d746a1c23f4756c183fb031157232f",
+      "libLake_shared": "bab1384f844ad17262c9fa103aff93038026a2efb97e5c0fc868a5b0c10cea64"
+    },
+    "trace_error": null,
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "allocated_cpu_seconds": 1424,
+    "run_id": "7724348f13d240e5b4b89bedc9045573",
+    "project": "batteries",
+    "mode": "cold",
+    "system": "fleet",
+    "nodes": 2,
+    "cpus_per_node": 4,
+    "job": "8789860",
+    "status": "built",
+    "reason": null,
+    "seconds": 121.73818405345082,
+    "checks": [
+      "passed"
+    ],
+    "events": {
+      "compiler_wall_seconds_sum": 415.557748057,
+      "publication_seconds_sum": 7.680814607,
+      "staged_artifact_bytes": 126272801,
+      "attempt_timings": {
+        "lev-lakefleet-m1YCCv": {
+          "worker_startup_seconds": 0.350503313,
+          "lake_seconds": 119.893257572
+        }
+      },
+      "run_id": "7724348f13d240e5b4b89bedc9045573",
+      "action_kinds": {
+        "lean": 188
+      },
+      "by_node": {
+        "hpc-90-06.cm.cluster": 106,
+        "hpc-90-23.cm.cluster": 82
+      },
+      "terminal_reasons": {
+        "success": 188
+      },
+      "published_actions": 188,
+      "observed_compiler_cpu_seconds": 204.67865600000002,
+      "peak_single_compiler_rss_bytes": 1745551360,
+      "wrapper_queue_seconds_sum": 583.983901006
+    }
+  },
+  {
+    "revision": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+    "targets": [
+      "Batteries",
+      "runLinter"
+    ],
+    "threads_per_job": 1,
+    "telemetry": false,
+    "memory_per_job_mib": null,
+    "binary_digests": {
+      "clang": "df2e7d9b9e23822587cf04ac28f206a1ddaac5053312a4c875acf5608701b9d2",
+      "lake": "42678ccbc2605e2f892540dc7236e009fdd1224e823d104dfd72725d2f1a52d2",
+      "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "leanir": "6bd4a2c5dd36746a17b3b2e819795b627a82a4668c75b2d4a5f627c805166b4c",
+      "libLake_shared": "bab1384f844ad17262c9fa103aff93038026a2efb97e5c0fc868a5b0c10cea64"
+    },
+    "trace_error": null,
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "allocated_cpu_seconds": 1104,
+    "run_id": "7d9d26d591b34ddca0c49e5fac5030ca",
+    "project": "batteries",
+    "mode": "cold",
+    "system": "stock",
+    "nodes": 1,
+    "cpus_per_node": 8,
+    "job": "8789855",
+    "status": "built",
+    "reason": null,
+    "seconds": 102.30962332710624,
+    "checks": [
+      "passed"
+    ],
+    "events": null
+  },
+  {
+    "revision": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+    "targets": [
+      "Batteries",
+      "runLinter"
+    ],
+    "threads_per_job": 1,
+    "telemetry": false,
+    "memory_per_job_mib": null,
+    "binary_digests": {
+      "clang": "df2e7d9b9e23822587cf04ac28f206a1ddaac5053312a4c875acf5608701b9d2",
+      "lake": "42678ccbc2605e2f892540dc7236e009fdd1224e823d104dfd72725d2f1a52d2",
+      "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "leanir": "6bd4a2c5dd36746a17b3b2e819795b627a82a4668c75b2d4a5f627c805166b4c",
+      "libLake_shared": "bab1384f844ad17262c9fa103aff93038026a2efb97e5c0fc868a5b0c10cea64"
+    },
+    "trace_error": null,
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "allocated_cpu_seconds": 1088,
+    "run_id": "85b66a0228244f60b1a974a51836a533",
+    "project": "batteries",
+    "mode": "cold",
+    "system": "stock",
+    "nodes": 1,
+    "cpus_per_node": 8,
+    "job": "8789854",
+    "status": "built",
+    "reason": null,
+    "seconds": 104.01691965013742,
+    "checks": [
+      "passed"
+    ],
+    "events": null
+  },
+  {
+    "revision": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+    "targets": [
+      "Batteries",
+      "runLinter"
+    ],
+    "threads_per_job": 1,
+    "telemetry": true,
+    "memory_per_job_mib": null,
+    "binary_digests": {
+      "clang": "df2e7d9b9e23822587cf04ac28f206a1ddaac5053312a4c875acf5608701b9d2",
+      "lake": "42678ccbc2605e2f892540dc7236e009fdd1224e823d104dfd72725d2f1a52d2",
+      "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "leanir": "6bd4a2c5dd36746a17b3b2e819795b627a82a4668c75b2d4a5f627c805166b4c",
+      "lev": "7b66f4312cf47167dfa843e6cd14f4b4b7d746a1c23f4756c183fb031157232f",
+      "libLake_shared": "bab1384f844ad17262c9fa103aff93038026a2efb97e5c0fc868a5b0c10cea64"
+    },
+    "trace_error": null,
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "allocated_cpu_seconds": 744,
+    "run_id": "b4ade4352a324d37a11e8d6b1cb622a1",
+    "project": "batteries",
+    "mode": "cold",
+    "system": "fleet",
+    "nodes": 1,
+    "cpus_per_node": 4,
+    "job": "8789857",
+    "status": "built",
+    "reason": null,
+    "seconds": 145.25966308638453,
+    "checks": [
+      "passed"
+    ],
+    "events": {
+      "compiler_wall_seconds_sum": 382.808867545,
+      "publication_seconds_sum": 7.00392882,
+      "staged_artifact_bytes": 126272801,
+      "attempt_timings": {
+        "lev-lakefleet-yGBRPb": {
+          "worker_startup_seconds": 0.011910206,
+          "lake_seconds": 144.729798192
+        }
+      },
+      "run_id": "b4ade4352a324d37a11e8d6b1cb622a1",
+      "action_kinds": {
+        "lean": 188
+      },
+      "by_node": {
+        "hpc-22-14.cm.cluster": 188
+      },
+      "terminal_reasons": {
+        "success": 188
+      },
+      "published_actions": 188,
+      "observed_compiler_cpu_seconds": 255.03307099999984,
+      "peak_single_compiler_rss_bytes": 1752428544,
+      "wrapper_queue_seconds_sum": 654.123020598
+    }
+  },
+  {
+    "revision": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+    "targets": [
+      "Batteries",
+      "runLinter"
+    ],
+    "threads_per_job": 1,
+    "telemetry": false,
+    "memory_per_job_mib": null,
+    "binary_digests": {
+      "clang": "df2e7d9b9e23822587cf04ac28f206a1ddaac5053312a4c875acf5608701b9d2",
+      "lake": "42678ccbc2605e2f892540dc7236e009fdd1224e823d104dfd72725d2f1a52d2",
+      "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "leanir": "6bd4a2c5dd36746a17b3b2e819795b627a82a4668c75b2d4a5f627c805166b4c",
+      "libLake_shared": "bab1384f844ad17262c9fa103aff93038026a2efb97e5c0fc868a5b0c10cea64"
+    },
+    "trace_error": null,
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "allocated_cpu_seconds": 984,
+    "run_id": "d430e865fac94f8e9c028369d2f24342",
+    "project": "batteries",
+    "mode": "cold",
+    "system": "stock",
+    "nodes": 1,
+    "cpus_per_node": 8,
+    "job": "8789856",
+    "status": "built",
+    "reason": null,
+    "seconds": 95.59454691968858,
+    "checks": [
+      "passed"
+    ],
+    "events": null
+  },
+  {
+    "revision": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+    "targets": [
+      "Batteries",
+      "runLinter"
+    ],
+    "threads_per_job": 1,
+    "telemetry": true,
+    "memory_per_job_mib": null,
+    "binary_digests": {
+      "clang": "df2e7d9b9e23822587cf04ac28f206a1ddaac5053312a4c875acf5608701b9d2",
+      "lake": "42678ccbc2605e2f892540dc7236e009fdd1224e823d104dfd72725d2f1a52d2",
+      "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "leanir": "6bd4a2c5dd36746a17b3b2e819795b627a82a4668c75b2d4a5f627c805166b4c",
+      "lev": "7b66f4312cf47167dfa843e6cd14f4b4b7d746a1c23f4756c183fb031157232f",
+      "libLake_shared": "bab1384f844ad17262c9fa103aff93038026a2efb97e5c0fc868a5b0c10cea64"
+    },
+    "trace_error": null,
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "allocated_cpu_seconds": 2080,
+    "run_id": "ef7f549097924f3ca97a21a70110d0f2",
+    "project": "batteries",
+    "mode": "cold",
+    "system": "fleet",
+    "nodes": 4,
+    "cpus_per_node": 4,
+    "job": "8789864",
+    "status": "built",
+    "reason": null,
+    "seconds": 86.58978768065572,
+    "checks": [
+      "passed"
+    ],
+    "events": {
+      "compiler_wall_seconds_sum": 473.344290863,
+      "publication_seconds_sum": 8.980599881,
+      "staged_artifact_bytes": 126272801,
+      "attempt_timings": {
+        "lev-lakefleet-dkVXnJ": {
+          "worker_startup_seconds": 5.300583557,
+          "lake_seconds": 80.799348092
+        }
+      },
+      "run_id": "ef7f549097924f3ca97a21a70110d0f2",
+      "action_kinds": {
+        "lean": 188
+      },
+      "by_node": {
+        "hpc-22-12.cm.cluster": 51,
+        "hpc-22-17.cm.cluster": 51,
+        "hpc-92-24.cm.cluster": 34,
+        "hpc-24-20.cm.cluster": 52
+      },
+      "terminal_reasons": {
+        "success": 188
+      },
+      "published_actions": 188,
+      "observed_compiler_cpu_seconds": 238.51196800000014,
+      "peak_single_compiler_rss_bytes": 1744269312,
+      "wrapper_queue_seconds_sum": 251.224487473
+    }
+  },
+  {
+    "revision": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+    "targets": [
+      "Batteries",
+      "runLinter"
+    ],
+    "threads_per_job": 1,
+    "telemetry": true,
+    "memory_per_job_mib": null,
+    "binary_digests": {
+      "clang": "df2e7d9b9e23822587cf04ac28f206a1ddaac5053312a4c875acf5608701b9d2",
+      "lake": "42678ccbc2605e2f892540dc7236e009fdd1224e823d104dfd72725d2f1a52d2",
+      "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "leanir": "6bd4a2c5dd36746a17b3b2e819795b627a82a4668c75b2d4a5f627c805166b4c",
+      "lev": "7b66f4312cf47167dfa843e6cd14f4b4b7d746a1c23f4756c183fb031157232f",
+      "libLake_shared": "bab1384f844ad17262c9fa103aff93038026a2efb97e5c0fc868a5b0c10cea64"
+    },
+    "trace_error": null,
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "allocated_cpu_seconds": 952,
+    "run_id": "f6e8d96b856240deb744b1fd9e167c0c",
+    "project": "batteries",
+    "mode": "cold",
+    "system": "fleet",
+    "nodes": 2,
+    "cpus_per_node": 4,
+    "job": "8789861",
+    "status": "built",
+    "reason": null,
+    "seconds": 66.75350852683187,
+    "checks": [
+      "passed"
+    ],
+    "events": {
+      "compiler_wall_seconds_sum": 338.464715268,
+      "publication_seconds_sum": 6.165894661,
+      "staged_artifact_bytes": 126272801,
+      "attempt_timings": {
+        "lev-lakefleet-FCWCW4": {
+          "worker_startup_seconds": 0.139752415,
+          "lake_seconds": 66.145770959
+        }
+      },
+      "run_id": "f6e8d96b856240deb744b1fd9e167c0c",
+      "action_kinds": {
+        "lean": 188
+      },
+      "by_node": {
+        "hpc-93-07.cm.cluster": 87,
+        "hpc-93-21.cm.cluster": 101
+      },
+      "terminal_reasons": {
+        "success": 188
+      },
+      "published_actions": 188,
+      "observed_compiler_cpu_seconds": 205.33579399999994,
+      "peak_single_compiler_rss_bytes": 1789001728,
+      "wrapper_queue_seconds_sum": 440.871654097
+    }
+  }
+]

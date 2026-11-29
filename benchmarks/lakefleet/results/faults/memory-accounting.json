@@ -1,0 +1,54 @@
+{
+  "scope": "entire allocation including preparation and checks",
+  "rows": [
+    {
+      "JobIDRaw": "8790199",
+      "State": "FAILED",
+      "ExitCode": "1:0",
+      "ElapsedRaw": "15",
+      "AllocCPUS": "1",
+      "CPUTimeRAW": "15",
+      "TotalCPU": "00:00.100",
+      "MaxRSS": "",
+      "NodeList": "hpc-21-15"
+    },
+    {
+      "JobIDRaw": "8790199.batch",
+      "State": "FAILED",
+      "ExitCode": "1:0",
+      "ElapsedRaw": "15",
+      "AllocCPUS": "1",
+      "CPUTimeRAW": "15",
+      "TotalCPU": "00:00.100",
+      "MaxRSS": "3304K",
+      "NodeList": "hpc-21-15"
+    },
+    {
+      "JobIDRaw": "8790199.extern",
+      "State": "COMPLETED",
+      "ExitCode": "0:0",
+      "ElapsedRaw": "15",
+      "AllocCPUS": "1",
+      "CPUTimeRAW": "15",
+      "TotalCPU": "00:00:00",
+      "MaxRSS": "",
+      "NodeList": "hpc-21-15"
+    },
+    {
+      "JobIDRaw": "8790199.0",
+      "State": "OUT_OF_MEMORY",
+      "ExitCode": "0:125",
+      "ElapsedRaw": "14",
+      "AllocCPUS": "1",
+      "CPUTimeRAW": "14",
+      "TotalCPU": "00:00:00",
+      "MaxRSS": "3240K",
+      "NodeList": "hpc-21-15"
+    }
+  ],
+  "resource_outcome": "oom",
+  "resource_outcome_by_job_or_step": {
+    "8790199.0": "oom"
+  },
+  "allocated_cpu_seconds": 15
+}

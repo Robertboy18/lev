@@ -1,0 +1,393 @@
+[
+  {
+    "revision": "6674cf83c82a2c260bf5827d44e58f26568f7cbe",
+    "targets": [],
+    "threads_per_job": 1,
+    "telemetry": true,
+    "memory_per_job_mib": null,
+    "binary_digests": {
+      "clang": "df2e7d9b9e23822587cf04ac28f206a1ddaac5053312a4c875acf5608701b9d2",
+      "lake": "42678ccbc2605e2f892540dc7236e009fdd1224e823d104dfd72725d2f1a52d2",
+      "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "leanir": "6bd4a2c5dd36746a17b3b2e819795b627a82a4668c75b2d4a5f627c805166b4c",
+      "lev": "41e1257b5addce48a027867253b151472c768b9047f36db37993354b47fdaaa2",
+      "libLake_shared": "bab1384f844ad17262c9fa103aff93038026a2efb97e5c0fc868a5b0c10cea64"
+    },
+    "trace_error": null,
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "allocated_cpu_seconds": 3128,
+    "run_id": "2408c9ae89ae41b98af983cd737ce89d",
+    "project": "verso",
+    "mode": "cold",
+    "system": "fleet",
+    "nodes": 1,
+    "cpus_per_node": 8,
+    "job": "8789538",
+    "status": "failed",
+    "reason": "Command '['/resnick/scratch/rgeorge/lev-research-8789211/campaign/2408c9ae89ae41b98af983cd737ce89d/lev', 'lakefleet', 'build', '--nodes', '1', '--jobs-per-node', '8', '--threads-per-job', '1', '--events', '/resnick/scratch/rgeorge/lev-research-8789211/campaign/2408c9ae89ae41b98af983cd737ce89d/actions.jsonl', '--']' returned non-zero exit status 1.",
+    "seconds": 365.244333319366,
+    "checks": [],
+    "events": {
+      "compiler_wall_seconds_sum": 1813.726987857,
+      "publication_seconds_sum": 16.030487396,
+      "staged_artifact_bytes": 681797705,
+      "attempt_timings": {
+        "lev-lakefleet-2SQaIh": {
+          "worker_startup_seconds": 0.012046732,
+          "lake_seconds": 359.669973602
+        }
+      },
+      "run_id": "2408c9ae89ae41b98af983cd737ce89d",
+      "action_kinds": {
+        "lean": 469
+      },
+      "by_node": {
+        "hpc-93-21.cm.cluster": 469
+      },
+      "terminal_reasons": {
+        "success": 466,
+        "compiler_failure": 3
+      },
+      "published_actions": 466,
+      "observed_compiler_cpu_seconds": 834.6528359999999,
+      "peak_single_compiler_rss_bytes": 1944043520,
+      "wrapper_queue_seconds_sum": 1874.979147463
+    }
+  },
+  {
+    "revision": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a",
+    "targets": [
+      "Aesop"
+    ],
+    "threads_per_job": 1,
+    "telemetry": true,
+    "memory_per_job_mib": null,
+    "binary_digests": {
+      "clang": "df2e7d9b9e23822587cf04ac28f206a1ddaac5053312a4c875acf5608701b9d2",
+      "lake": "42678ccbc2605e2f892540dc7236e009fdd1224e823d104dfd72725d2f1a52d2",
+      "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "leanir": "6bd4a2c5dd36746a17b3b2e819795b627a82a4668c75b2d4a5f627c805166b4c",
+      "lev": "41e1257b5addce48a027867253b151472c768b9047f36db37993354b47fdaaa2",
+      "libLake_shared": "bab1384f844ad17262c9fa103aff93038026a2efb97e5c0fc868a5b0c10cea64"
+    },
+    "trace_error": null,
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "allocated_cpu_seconds": 1960,
+    "run_id": "2da3cbfeb44340cf96286dd741a46340",
+    "project": "aesop",
+    "mode": "cold",
+    "system": "fleet",
+    "nodes": 2,
+    "cpus_per_node": 2,
+    "job": "8789541",
+    "status": "built",
+    "reason": null,
+    "seconds": 145.07594191282988,
+    "checks": [
+      "passed"
+    ],
+    "events": {
+      "compiler_wall_seconds_sum": 318.14125434,
+      "publication_seconds_sum": 5.207033589,
+      "staged_artifact_bytes": 159692650,
+      "attempt_timings": {
+        "lev-lakefleet-7pGwmZ": {
+          "worker_startup_seconds": 30.036698859,
+          "lake_seconds": 114.513524153
+        }
+      },
+      "run_id": "2da3cbfeb44340cf96286dd741a46340",
+      "action_kinds": {
+        "lean": 167
+      },
+      "by_node": {
+        "hpc-90-29.cm.cluster": 81,
+        "hpc-90-30.cm.cluster": 86
+      },
+      "terminal_reasons": {
+        "success": 167
+      },
+      "published_actions": 167,
+      "observed_compiler_cpu_seconds": 172.75061800000003,
+      "peak_single_compiler_rss_bytes": 585027584,
+      "wrapper_queue_seconds_sum": 326.419236285
+    }
+  },
+  {
+    "revision": "6674cf83c82a2c260bf5827d44e58f26568f7cbe",
+    "targets": [
+      "Verso",
+      "verso-html",
+      "Verso.Hover:literate"
+    ],
+    "threads_per_job": 1,
+    "telemetry": true,
+    "memory_per_job_mib": null,
+    "binary_digests": {
+      "clang": "df2e7d9b9e23822587cf04ac28f206a1ddaac5053312a4c875acf5608701b9d2",
+      "lake": "42678ccbc2605e2f892540dc7236e009fdd1224e823d104dfd72725d2f1a52d2",
+      "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "leanir": "6bd4a2c5dd36746a17b3b2e819795b627a82a4668c75b2d4a5f627c805166b4c",
+      "lev": "96cd34ba8b377966705e11ce4d96684851c0c8dfded0c98997d6e09eac652b56",
+      "libLake_shared": "bab1384f844ad17262c9fa103aff93038026a2efb97e5c0fc868a5b0c10cea64"
+    },
+    "trace_error": null,
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "allocated_cpu_seconds": 1824,
+    "run_id": "32bbc9650a9547c6a93872029146d05f",
+    "project": "verso-literate",
+    "mode": "cold",
+    "system": "fleet",
+    "nodes": 2,
+    "cpus_per_node": 4,
+    "job": "8789670",
+    "status": "built",
+    "reason": null,
+    "seconds": 205.96724825631827,
+    "checks": [
+      "passed",
+      "failed"
+    ],
+    "events": {
+      "compiler_wall_seconds_sum": 316.417363818,
+      "publication_seconds_sum": 4.811014353,
+      "staged_artifact_bytes": 196212171,
+      "attempt_timings": {
+        "lev-lakefleet-xjhQct": {
+          "worker_startup_seconds": 29.750436186,
+          "lake_seconds": 175.435096613
+        }
+      },
+      "run_id": "32bbc9650a9547c6a93872029146d05f",
+      "action_kinds": {
+        "lean": 118
+      },
+      "by_node": {
+        "hpc-90-32.cm.cluster": 56,
+        "hpc-93-07.cm.cluster": 62
+      },
+      "terminal_reasons": {
+        "success": 118
+      },
+      "published_actions": 118,
+      "observed_compiler_cpu_seconds": 169.19042299999998,
+      "peak_single_compiler_rss_bytes": 1087479808,
+      "wrapper_queue_seconds_sum": 120.299501413
+    }
+  },
+  {
+    "revision": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a",
+    "targets": [
+      "Aesop"
+    ],
+    "threads_per_job": 1,
+    "telemetry": false,
+    "memory_per_job_mib": null,
+    "binary_digests": {
+      "clang": "df2e7d9b9e23822587cf04ac28f206a1ddaac5053312a4c875acf5608701b9d2",
+      "lake": "42678ccbc2605e2f892540dc7236e009fdd1224e823d104dfd72725d2f1a52d2",
+      "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "leanir": "6bd4a2c5dd36746a17b3b2e819795b627a82a4668c75b2d4a5f627c805166b4c",
+      "libLake_shared": "bab1384f844ad17262c9fa103aff93038026a2efb97e5c0fc868a5b0c10cea64"
+    },
+    "trace_error": null,
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "allocated_cpu_seconds": 1008,
+    "run_id": "3de6f017e9864387a1d7a3a60c468288",
+    "project": "aesop",
+    "mode": "cold",
+    "system": "stock",
+    "nodes": 1,
+    "cpus_per_node": 4,
+    "job": "8789540",
+    "status": "built",
+    "reason": null,
+    "seconds": 97.77954001398757,
+    "checks": [
+      "passed"
+    ],
+    "events": null
+  },
+  {
+    "revision": "6674cf83c82a2c260bf5827d44e58f26568f7cbe",
+    "targets": [
+      "Verso",
+      "verso-html",
+      "Verso.Hover:literate"
+    ],
+    "threads_per_job": 1,
+    "telemetry": true,
+    "memory_per_job_mib": null,
+    "binary_digests": {
+      "clang": "df2e7d9b9e23822587cf04ac28f206a1ddaac5053312a4c875acf5608701b9d2",
+      "lake": "42678ccbc2605e2f892540dc7236e009fdd1224e823d104dfd72725d2f1a52d2",
+      "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "leanir": "6bd4a2c5dd36746a17b3b2e819795b627a82a4668c75b2d4a5f627c805166b4c",
+      "lev": "96cd34ba8b377966705e11ce4d96684851c0c8dfded0c98997d6e09eac652b56",
+      "libLake_shared": "bab1384f844ad17262c9fa103aff93038026a2efb97e5c0fc868a5b0c10cea64"
+    },
+    "trace_error": null,
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "allocated_cpu_seconds": 1480,
+    "run_id": "64e684739c094404b8a6f14d0f2bcef2",
+    "project": "verso-literate",
+    "mode": "cold",
+    "system": "fleet",
+    "nodes": 1,
+    "cpus_per_node": 8,
+    "job": "8789669",
+    "status": "built",
+    "reason": null,
+    "seconds": 166.14762725308537,
+    "checks": [
+      "passed",
+      "failed"
+    ],
+    "events": {
+      "compiler_wall_seconds_sum": 305.431870212,
+      "publication_seconds_sum": 3.658281372,
+      "staged_artifact_bytes": 196212171,
+      "attempt_timings": {
+        "lev-lakefleet-xiJ46J": {
+          "worker_startup_seconds": 0.011318487,
+          "lake_seconds": 165.698321888
+        }
+      },
+      "run_id": "64e684739c094404b8a6f14d0f2bcef2",
+      "action_kinds": {
+        "lean": 118
+      },
+      "by_node": {
+        "hpc-93-07.cm.cluster": 118
+      },
+      "terminal_reasons": {
+        "success": 118
+      },
+      "published_actions": 118,
+      "observed_compiler_cpu_seconds": 181.90275999999994,
+      "peak_single_compiler_rss_bytes": 1076649984,
+      "wrapper_queue_seconds_sum": 126.550279283
+    }
+  },
+  {
+    "revision": "6674cf83c82a2c260bf5827d44e58f26568f7cbe",
+    "targets": [
+      "Verso",
+      "verso-html",
+      "Verso.Hover:literate"
+    ],
+    "threads_per_job": 1,
+    "telemetry": false,
+    "memory_per_job_mib": null,
+    "binary_digests": {
+      "clang": "df2e7d9b9e23822587cf04ac28f206a1ddaac5053312a4c875acf5608701b9d2",
+      "lake": "42678ccbc2605e2f892540dc7236e009fdd1224e823d104dfd72725d2f1a52d2",
+      "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "leanir": "6bd4a2c5dd36746a17b3b2e819795b627a82a4668c75b2d4a5f627c805166b4c",
+      "libLake_shared": "bab1384f844ad17262c9fa103aff93038026a2efb97e5c0fc868a5b0c10cea64"
+    },
+    "trace_error": null,
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "allocated_cpu_seconds": 1264,
+    "run_id": "a9fee050ad2647f2ae9f9c787e975dce",
+    "project": "verso-literate",
+    "mode": "cold",
+    "system": "stock",
+    "nodes": 1,
+    "cpus_per_node": 8,
+    "job": "8789668",
+    "status": "built",
+    "reason": null,
+    "seconds": 138.39388239383698,
+    "checks": [
+      "passed",
+      "failed"
+    ],
+    "events": null
+  },
+  {
+    "revision": "6674cf83c82a2c260bf5827d44e58f26568f7cbe",
+    "targets": [],
+    "threads_per_job": 1,
+    "telemetry": true,
+    "memory_per_job_mib": null,
+    "binary_digests": {
+      "clang": "df2e7d9b9e23822587cf04ac28f206a1ddaac5053312a4c875acf5608701b9d2",
+      "lake": "42678ccbc2605e2f892540dc7236e009fdd1224e823d104dfd72725d2f1a52d2",
+      "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "leanir": "6bd4a2c5dd36746a17b3b2e819795b627a82a4668c75b2d4a5f627c805166b4c",
+      "lev": "96cd34ba8b377966705e11ce4d96684851c0c8dfded0c98997d6e09eac652b56",
+      "libLake_shared": "bab1384f844ad17262c9fa103aff93038026a2efb97e5c0fc868a5b0c10cea64"
+    },
+    "trace_error": null,
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "allocated_cpu_seconds": 3096,
+    "run_id": "e3f9759970dc49ac8d08c61dd31cf971",
+    "project": "verso",
+    "mode": "cold",
+    "system": "fleet",
+    "nodes": 2,
+    "cpus_per_node": 4,
+    "job": "8789539",
+    "status": "failed",
+    "reason": "Command '['/resnick/scratch/rgeorge/lev-research-8789211/campaign/e3f9759970dc49ac8d08c61dd31cf971/lev', 'lakefleet', 'build', '--nodes', '2', '--jobs-per-node', '4', '--threads-per-job', '1', '--events', '/resnick/scratch/rgeorge/lev-research-8789211/campaign/e3f9759970dc49ac8d08c61dd31cf971/actions.jsonl', '--']' returned non-zero exit status 1.",
+    "seconds": 378.9739625118673,
+    "checks": [],
+    "events": {
+      "compiler_wall_seconds_sum": 1991.200518517,
+      "publication_seconds_sum": 15.357320681,
+      "staged_artifact_bytes": 681797705,
+      "attempt_timings": {
+        "lev-lakefleet-wIlGaO": {
+          "worker_startup_seconds": 0.327470695,
+          "lake_seconds": 377.8195057
+        }
+      },
+      "run_id": "e3f9759970dc49ac8d08c61dd31cf971",
+      "action_kinds": {
+        "lean": 469
+      },
+      "by_node": {
+        "hpc-82-09.cm.cluster": 223,
+        "hpc-82-22.cm.cluster": 246
+      },
+      "terminal_reasons": {
+        "success": 466,
+        "compiler_failure": 3
+      },
+      "published_actions": 466,
+      "observed_compiler_cpu_seconds": 1012.4671430000003,
+      "peak_single_compiler_rss_bytes": 1920303104,
+      "wrapper_queue_seconds_sum": 2128.391864132
+    }
+  },
+  {
+    "revision": "6674cf83c82a2c260bf5827d44e58f26568f7cbe",
+    "targets": [],
+    "threads_per_job": 1,
+    "telemetry": false,
+    "memory_per_job_mib": null,
+    "binary_digests": {
+      "clang": "df2e7d9b9e23822587cf04ac28f206a1ddaac5053312a4c875acf5608701b9d2",
+      "lake": "42678ccbc2605e2f892540dc7236e009fdd1224e823d104dfd72725d2f1a52d2",
+      "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "leanir": "6bd4a2c5dd36746a17b3b2e819795b627a82a4668c75b2d4a5f627c805166b4c",
+      "libLake_shared": "bab1384f844ad17262c9fa103aff93038026a2efb97e5c0fc868a5b0c10cea64"
+    },
+    "trace_error": null,
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "allocated_cpu_seconds": 3856,
+    "run_id": "ea9984025ac54c8b9a70dbf04f172a78",
+    "project": "verso",
+    "mode": "cold",
+    "system": "stock",
+    "nodes": 1,
+    "cpus_per_node": 8,
+    "job": "8789537",
+    "status": "failed",
+    "reason": "Command '['/home/rgeorge/.elan/toolchains/leanprover--lean4---v4.36.0/bin/lake', 'build']' returned non-zero exit status 1.",
+    "seconds": 470.08151384443045,
+    "checks": [],
+    "events": null
+  }
+]

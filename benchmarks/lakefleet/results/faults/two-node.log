@@ -1,0 +1,4 @@
+Injected worker loss: one restart, completed trace reused.
+cold compiler counts: [('hpc-24-20.cm.cluster', '11'), ('hpc-24-17.cm.cluster', '8')]
+Lost publication acknowledgment: reverted source rebuilt correctly.
+Lakefleet cold, warm, edit, failure, recovery and native executable passed.
