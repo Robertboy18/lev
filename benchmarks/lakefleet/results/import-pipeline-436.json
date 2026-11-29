@@ -1,0 +1,136 @@
+[
+  {
+    "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+    "node": "hpc-22-09.cm.cluster",
+    "slurm_job": "8790225",
+    "slurm_cpus_per_task": "2",
+    "paired_action_window_ms": [
+      {
+        "serial": 1749.2,
+        "pipeline": 1010.6
+      },
+      {
+        "pipeline": 644.9,
+        "serial": 1208.4
+      },
+      {
+        "serial": 1267.3,
+        "pipeline": 650.5
+      },
+      {
+        "pipeline": 715.6,
+        "serial": 1365.7
+      },
+      {
+        "serial": 1525.5,
+        "pipeline": 665.7
+      },
+      {
+        "pipeline": 829.1,
+        "serial": 1492.3
+      },
+      {
+        "serial": 1510.5,
+        "pipeline": 989.2
+      },
+      {
+        "pipeline": 821.5,
+        "serial": 1497.4
+      }
+    ],
+    "process_overlap_ms": 668.2,
+    "B_matches_stock": [
+      "olean",
+      "olean.server",
+      "olean.private",
+      "ilean"
+    ],
+    "A_matches_stock": [
+      "ir",
+      "ir.sig",
+      "c"
+    ],
+    "B_elaborates_with_public_olean_only": true,
+    "B_codegen_stock_setup_without_full_IR": "rejected with missing IR",
+    "B_codegen_signature_only_setup_matches_stock": [
+      "ir",
+      "ir.sig",
+      "c"
+    ],
+    "before_IR_publication": {
+      "Meta": "rejected with missing IR",
+      "All": "rejected with missing IR"
+    },
+    "after_IR_publication_match_stock": [
+      "Meta",
+      "All"
+    ]
+  },
+  {
+    "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+    "node": "hpc-22-09.cm.cluster",
+    "slurm_job": "8790225",
+    "slurm_cpus_per_task": "2",
+    "paired_action_window_ms": [
+      {
+        "serial": 1571.4,
+        "pipeline": 683.5
+      },
+      {
+        "pipeline": 896.3,
+        "serial": 1892.5
+      },
+      {
+        "serial": 1240.2,
+        "pipeline": 677.1
+      },
+      {
+        "pipeline": 695.6,
+        "serial": 1248.0
+      },
+      {
+        "serial": 1290.5,
+        "pipeline": 817.2
+      },
+      {
+        "pipeline": 808.1,
+        "serial": 1412.5
+      },
+      {
+        "serial": 1486.8,
+        "pipeline": 815.2
+      },
+      {
+        "pipeline": 952.2,
+        "serial": 1436.1
+      }
+    ],
+    "process_overlap_ms": 720.4,
+    "B_matches_stock": [
+      "olean",
+      "olean.server",
+      "olean.private",
+      "ilean"
+    ],
+    "A_matches_stock": [
+      "ir",
+      "ir.sig",
+      "c"
+    ],
+    "B_elaborates_with_public_olean_only": true,
+    "B_codegen_stock_setup_without_full_IR": "rejected with missing IR",
+    "B_codegen_signature_only_setup_matches_stock": [
+      "ir",
+      "ir.sig",
+      "c"
+    ],
+    "before_IR_publication": {
+      "Meta": "rejected with missing IR",
+      "All": "rejected with missing IR"
+    },
+    "after_IR_publication_match_stock": [
+      "Meta",
+      "All"
+    ]
+  }
+]

@@ -9,6 +9,7 @@ Run `elan run leanprover/lean4:v4.36.0 lean lean/lakefleet/model/Execution.lean`
 | `cancel_preserves_other`, `cancel_removes_demand` | Removing one candidate's demand preserves every other subscriber. |
 | `accepted_requires_each`, `empty_scope_fails` | Every obligation has a receipt for the exact snapshot, proof body, challenge, target, checker and policy. |
 | `Schedule.schedule_refines` | Any sequence of swaps of independent deterministic actions preserves the final abstract store. Writes must be distinct and neither action may read the other output. |
+| `Schedule.barrier_makespan_gain` | On a fixed schedule, releasing an import earlier can save at most the lead of its path over the longest bypass. [Import-pipelining experiment](../../../benchmarks/lakefleet/IMPORT_PIPELINING.md) |
 | `shorter_first`, `complementary` | For independent jobs in a single lane, swapping a shorter job ahead cannot increase total feedback time. With two required obligations, completing the second has greater marginal reward once the first has completed. |
 | `replay_refines` | A successful bounded differential replay returns the reference outputs in the reference action order. |
 

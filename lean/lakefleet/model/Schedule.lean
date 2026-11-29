@@ -55,4 +55,11 @@ theorem schedule_refines {xs ys : List Action} (equiv : Reorder xs ys) (s : Stor
   | swap a b tail h => simp only [run, swap_independent a b s h]
   | trans _ _ ih₁ ih₂ => exact (ih₁ s).trans (ih₂ s)
 
+/-- On a fixed schedule, shortening every path through a barrier by `released` ticks
+can save only the lead that the longest such path has over the longest bypass.
+Path lengths and releases are nonnegative integer ticks. -/
+theorem barrier_makespan_gain (through bypass released : Nat) :
+    max through bypass - max (through - released) bypass = min released (through - bypass) := by
+  omega
+
 end LakeFleet.Schedule

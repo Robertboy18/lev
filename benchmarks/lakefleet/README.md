@@ -2,6 +2,8 @@
 
 This suite measures the project's own Lake build on Linux CPU nodes. Source and dependency acquisition, cache preparation, the timed build, stock Lake freshness and project testing have independent records. Project manifests identify the exact targets. The Verso default workload records a toolchain incompatibility in its nested website examples. The separately named `verso-literate` workload builds the Verso library, native HTML renderer and literate facet on the stable toolchain. The Physlib scope includes `Physlib` and `QuantumInfo`. Mathlib's library run covers `Mathlib`.
 
+The import-pipelining experiment measures when a batch importer can start while its dependency is still generating code. [Lean 4.36 experiment, paired timings and scheduling model](IMPORT_PIPELINING.md)
+
 ## Reproduce the Batteries pilot
 
 Use Python 3.9 or later, Git, elan, a built lev binary and Slurm. Install Lean 4.36.0 and place the checkout, toolchain, binary, result directory and preparation store on shared storage with identical absolute paths on all nodes. Permit worker TCP connections inside the allocation. Configure account, partition, memory, constraints, time and budget in a copy of `site.example.json`. Run the following from the Lev repository on a CPU allocation.
