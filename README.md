@@ -30,7 +30,7 @@ Lev is a standalone executable, not a Lean package dependency. Install it once i
 
 ## Distributed builds with Lakefleet
 
-Lake already knows the dependency graph of a Lean project. Rather than distributing the graph itself or launching independent Lake builds on several machines, Lakefleet keeps one Lake scheduler and distributes the compiler actions that are ready to run. In particular, if several modules depend only on imports that have already been built, their elaboration can take place concurrently on different nodes.
+LakeFleet is a Lake-native distributed Lean build system for Slurm. It exposes **module-level parallelism** within a single Lake build. Suppose two modules both import a common library. Once Lake has built their imports, persistent workers on different CPU nodes can elaborate the two modules at the same time. Lake still decides what is current and which actions are ready. LakeFleet distributes eligible Lean compilation and deferred IR work.
 
 ```mermaid
 flowchart TD
