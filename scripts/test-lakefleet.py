@@ -25,7 +25,8 @@ if args.lose_worker and not args.slurm:
 if args.leaves < 2:
     parser.error("--leaves must be at least 2")
 lev = str(args.lev.resolve())
-toolchain = args.toolchain or (Path(__file__).resolve().parents[1] / "lean/export/lean-toolchain").read_text().strip()
+stable_pin = (Path(__file__).resolve().parents[1] / "benchmarks/lakefleet/lean-toolchain").read_text().strip()
+toolchain = args.toolchain or stable_pin
 
 with tempfile.TemporaryDirectory(prefix="lakefleet test ", dir=args.scratch) as tmp:
     root = Path(tmp)
@@ -56,17 +57,17 @@ exec "$@"
                    LEV_TEST_FAULT_RECEIPT=str(receipt))
 
     (root / "lean-toolchain").write_text(toolchain + "\n")
-    postpone = not toolchain.endswith(":v4.35.0")
-    config = """import Lake
+    postpone = toolchain == stable_pin
+    library = "lean_lib Fleet"
+    if postpone:
+        library += " where\n  leanOptions := #[⟨`compiler.postponeCompile, true⟩]"
+    config = f"""import Lake
 open Lake DSL
 package smoke
-lean_lib Fleet where
-  leanOptions := #[⟨`compiler.postponeCompile, true⟩]
+{library}
 @[default_target] lean_exe smoke where
   root := `Main
 """
-    if not postpone:
-        config = config.replace("lean_lib Fleet where\\n  leanOptions := #[⟨`compiler.postponeCompile, true⟩]", "lean_lib Fleet")
     (root / "lakefile.lean").write_text(config)
     (root / "Fleet").mkdir()
     leaves = ["Leaf" + str(i) for i in range(args.leaves)]
@@ -88,6 +89,10 @@ lean_lib Fleet where
     if args.native_driver:
         fleet.append("--native-driver")
     lake = ["elan", "run", toolchain, "lake"]
+    if toolchain != stable_pin:
+        for flag in ("--pipeline-imports", "--native-driver"):
+            error = call(fleet + [flag], success=False)
+            assert stable_pin in error, error
     call(fleet + ["--jobs-per-node", "4294967295"], success=False)
     events = root / "events.jsonl"
     cold = call(fleet + ["--events", str(events), "--step-retries", "1"])
