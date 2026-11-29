@@ -81,9 +81,11 @@ jobs:
         run: |
           elan toolchain install "$(cat lean/export/lean-toolchain)"
           python3 -B tests/test_fleet_contract.py
+          python3 -B tests/test_import_pipeline.py
           python3 -B tests/test_fleet_candidates.py
           python3 scripts/bench-lakefleet.py validate
           elan run "$(cat lean/export/lean-toolchain)" lean lean/lakefleet/model/Execution.lean
           elan run "$(cat lean/export/lean-toolchain)" lean lean/lakefleet/model/Schedule.lean
           elan run "$(cat lean/export/lean-toolchain)" lean lean/lakefleet/model/Feedback.lean
           python3 scripts/test-lakefleet.py --lev target/debug/lev --lose-ack
+          python3 scripts/test-lakefleet.py --lev target/debug/lev --pipeline-imports --native-driver --leaves 4

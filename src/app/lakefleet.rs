@@ -5,22 +5,28 @@ use super::AppContext;
 use crate::cli::FleetBuildArgs;
 
 const DRIVER: &str = include_str!("../../lean/lakefleet/Build.lean");
+const PIPELINE_TOOLCHAIN: &str = include_str!("../../benchmarks/lakefleet/lean-toolchain");
+const PIPELINE_DRIVER: &str = include_str!("../../lean/lakefleet/Pipeline.lean");
 const WORKER: &str = include_str!("../../lean/lakefleet/fleet.py");
 
 pub(super) fn runtime(json: bool) -> Result<i32> {
     use crate::core::json_output::{self, schema};
     let driver_sha256 = crate::cache::digest(DRIVER.as_bytes());
+    let pipeline_driver_sha256 = crate::cache::digest(PIPELINE_DRIVER.as_bytes());
     let worker_sha256 = crate::cache::digest(WORKER.as_bytes());
     if json {
         json_output::print(
             schema::FLEET_RUNTIME,
             &serde_json::json!({
                 "lev_version": env!("CARGO_PKG_VERSION"), "driver_sha256": driver_sha256,
-                "worker_sha256": worker_sha256,
+                "worker_sha256": worker_sha256, "pipeline_driver_sha256": pipeline_driver_sha256,
+                "pipeline_toolchain": PIPELINE_TOOLCHAIN.trim(),
             }),
         )?;
     } else {
-        println!("Lake driver SHA-256  {driver_sha256}\nWorker SHA-256       {worker_sha256}");
+        println!(
+            "Lake driver SHA-256  {driver_sha256}\nPipeline driver SHA-256  {pipeline_driver_sha256}\nWorker SHA-256       {worker_sha256}"
+        );
     }
     Ok(0)
 }
@@ -91,6 +97,26 @@ pub(super) fn run(context: &AppContext, args: FleetBuildArgs) -> Result<i32> {
     }
     let project = context.project()?;
     let toolchain = context.toolchain_root(&project.toolchain)?;
+    if args.pipeline_imports || args.native_driver {
+        let version = Command::new(toolchain.join("bin/lean"))
+            .arg("--version")
+            .output()?;
+        let pinned = PIPELINE_TOOLCHAIN.trim();
+        let release = pinned
+            .strip_prefix("leanprover/lean4:v")
+            .context("invalid embedded LakeFleet toolchain pin")?;
+        ensure!(
+            version.status.success()
+                && String::from_utf8_lossy(&version.stdout)
+                    .starts_with(&format!("Lean (version {release},")),
+            "the selected Lake driver option requires {pinned}"
+        );
+    }
+    let driver = if args.pipeline_imports {
+        PIPELINE_DRIVER
+    } else {
+        DRIVER
+    };
     let cache = context.lake_cache(&project)?.path;
     let _cache_lock = lock::shared(&context.cache.lake_lock_path(&cache))?;
     let lake_dir = project.root.join(".lake");
@@ -128,7 +154,7 @@ pub(super) fn run(context: &AppContext, args: FleetBuildArgs) -> Result<i32> {
         let dir = session.path();
         let run_id =
             run_id.get_or_insert_with(|| session.path().file_name().unwrap_or_default().into());
-        fs::write(dir.join("Build.lean"), DRIVER)?;
+        fs::write(dir.join("Build.lean"), driver)?;
         let worker = dir.join("fleet.py");
         fs::write(&worker, WORKER)?;
         fs::set_permissions(&worker, fs::Permissions::from_mode(0o700))?;
@@ -164,6 +190,14 @@ pub(super) fn run(context: &AppContext, args: FleetBuildArgs) -> Result<i32> {
                 .map(|snapshot| std::ffi::OsString::from(String::from_utf8_lossy(snapshot).trim()))
         });
         let mut step = Command::new("srun");
+        if args.native_driver {
+            step.env(
+                "LEV_FLEET_NATIVE_CACHE",
+                context.cache.root.join("lakefleet-drivers-v1"),
+            );
+        } else {
+            step.env_remove("LEV_FLEET_NATIVE_CACHE");
+        }
         step.envs(
             generation
                 .as_ref()

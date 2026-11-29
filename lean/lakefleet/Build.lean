@@ -13,6 +13,7 @@ public def main (args : List String) : IO UInt32 := do
   let dir := System.FilePath.mk dir
   let build : CliM PUnit := do
     modifyThe LakeOptions fun opts => { opts with
+      lakeInstall? := opts.lakeInstall?.orElse fun _ => opts.leanInstall?.map LakeInstall.ofLean
       leanInstall? := opts.leanInstall?.map fun inst =>
         { inst with lean := dir / "lean", leanir := dir / "leanir" } }
     Lake.lake

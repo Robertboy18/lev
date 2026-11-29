@@ -33,6 +33,12 @@ pub struct FleetBuildArgs {
     /// Lean threads per compiler process.
     #[arg(long, default_value = "1")]
     pub threads_per_job: NonZeroU32,
+    /// Compile and cache the coordinator driver for repeated builds on the pinned stable toolchain.
+    #[arg(long)]
+    pub native_driver: bool,
+    /// Overlap deferred code generation with eligible batch imports on the pinned stable toolchain.
+    #[arg(long)]
+    pub pipeline_imports: bool,
     /// Restart an interrupted Slurm step this many times in the same allocation.
     #[arg(long, default_value = "0")]
     pub step_retries: u8,

@@ -12,6 +12,8 @@ import time
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--lev", required=True, type=Path)
 parser.add_argument("--slurm", action="store_true")
+parser.add_argument("--native-driver", action="store_true", help="exercise compilation and reuse of the driver")
+parser.add_argument("--pipeline-imports", action="store_true", help="exercise the 4.36 import scheduler")
 parser.add_argument("--toolchain", help="exact Lean toolchain for the compatibility fixture")
 parser.add_argument("--scratch", type=Path, help="shared directory when testing on Slurm")
 parser.add_argument("--leaves", type=int, default=16, help="number of parallel Lean modules")
@@ -81,6 +83,10 @@ lean_lib Fleet where
         return proc.stdout
 
     fleet = [lev, "lakefleet", "build", "--trace"]
+    if args.pipeline_imports:
+        fleet.append("--pipeline-imports")
+    if args.native_driver:
+        fleet.append("--native-driver")
     lake = ["elan", "run", toolchain, "lake"]
     call(fleet + ["--jobs-per-node", "4294967295"], success=False)
     events = root / "events.jsonl"
@@ -105,7 +111,14 @@ lean_lib Fleet where
     assert len(active) >= (2 if args.slurm else 1), cold
     call(lake + ["--no-build", "build"])
     assert call([str(root / ".lake/build/bin/smoke")]).strip() == "1"
-    warm = call(fleet)
+    if args.native_driver:
+        assert next(e for e in stream if e["event_type"] == "lake_start")["driver_cache"] == "built"
+        warm_events = root / "warm.jsonl"
+        warm = call(fleet + ["--events", str(warm_events)])
+        warm_stream = map(json.loads, warm_events.read_text().splitlines())
+        assert next(e for e in warm_stream if e["event_type"] == "lake_start")["driver_cache"] == "hit"
+    else:
+        warm = call(fleet)
     assert "0 compiler actions" in warm and not re.search(r"\] (lean|leanir) \[", warm), warm
 
     unchanged = root / ".lake/build/lib/lean/Fleet/Leaf1.olean"

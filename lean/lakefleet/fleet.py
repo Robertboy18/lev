@@ -127,6 +127,18 @@ def input_versions(tool, args, setup):
     return {path: file_version(path) for path in paths}
 
 
+def refresh_directories(directories):
+    # A forced attribute refresh of the parent invalidates cached negative
+    # lookups after another NFS client publishes a directory entry.
+    ordered = sorted(directories, key=lambda path: len(path.parts))
+    for offset in range(0, len(ordered), 64):
+        try:
+            subprocess.run(["stat", "--cached=never", "--", *ordered[offset:offset + 64]],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except FileNotFoundError:
+            return  # Normal lookup retries still use the original visibility deadline.
+
+
 def wait_for_inputs(versions, cwd):
     # Close-to-open consistency alone does not invalidate an earlier failed
     # lookup on all NFS clients. Wait for the coordinator's exact versions.
@@ -149,10 +161,7 @@ def wait_for_inputs(versions, cwd):
         # Ask Linux to refresh directory attributes, including ancestors that
         # the client may have cached before the build directories existed.
         parents = {p for path in stale for p in Path(os.path.join(cwd, path)).parents}
-        ordered = sorted(parents, key=lambda p: len(p.parts))
-        for offset in range(0, len(ordered), 64):
-            subprocess.run(["stat", "--cached=never", "--", *ordered[offset:offset + 64]],
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        refresh_directories(parents)
         time.sleep(delay)
         delay = min(delay * 2, 1)
         remaining = stale
@@ -479,6 +488,55 @@ def start_thread(function, *args):
     return thread
 
 
+def lake_command(toolchain, lake_args, env):
+    source = SESSION / "Build.lean"
+    shared = toolchain / "lib/lean"
+    cache_dir = os.environ.get("LEV_FLEET_NATIVE_CACHE")
+    if not cache_dir:
+        return [str(toolchain / "bin/lean"), "--load-dynlib=" + str(shared / "libLake_shared.so"),
+                "--run", str(source), *lake_args], "source"
+
+    import fcntl
+    import shutil
+    cache = Path(cache_dir)
+    cache.mkdir(mode=0o700, parents=True, exist_ok=True)
+    bin_dir = toolchain / "bin"
+    tools = [bin_dir / name for name in ("lean", "leanc", "clang")]
+    libraries = [shared / name for name in ("libLake_shared.so", "libleanshared.so")]
+    files = []
+    for path in tools + libraries:
+        st = path.stat()
+        files.append((str(path.resolve()), st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns))
+    # Driver source, ABI, architecture and recipe jointly identify this executable.
+    key = hashlib.sha256(json.dumps([1, file_digest(source), os.uname().machine, files]).encode()).hexdigest()
+    binary = cache / key
+    checksum = cache / (key + ".sha256")
+    env["LEAN_SYSROOT"] = str(toolchain)
+    with (cache / (key + ".lock")).open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if binary.is_file() and os.access(binary, os.X_OK) and checksum.is_file():
+            if file_digest(binary) == checksum.read_text():
+                return [str(binary), *lake_args], "hit"
+        with tempfile.TemporaryDirectory(dir=cache, prefix=".build-") as temp:
+            work = Path(temp)
+            shutil.copyfile(source, work / "Driver.lean")
+            build_env = env.copy()
+            # leanc selects its bundled clang and sysroot flags when LEAN_CC is unset.
+            build_env.pop("LEAN_CC", None)
+            build_env.pop("LEAN_PATH", None)
+            subprocess.run([bin_dir / "lean", "-c", "Driver.c", "Driver.lean"], cwd=work, env=build_env, check=True)
+            subprocess.run([bin_dir / "leanc", "-O1", "-leanshared", "-o", "driver", "Driver.c",
+                            "-lLake_shared", "-lleanshared", "-Xlinker", "-rpath", "-Xlinker", shared],
+                           cwd=work, env=build_env, check=True)
+            executable = work / "driver"
+            executable.chmod(0o700)
+            receipt = work / "sha256"
+            receipt.write_text(file_digest(executable))
+            executable.replace(binary)
+            receipt.replace(checksum)
+    return [str(binary), *lake_args], "built"
+
+
 def serve(local, toolchain, jobs, threads, nodes, lake_args, start_lanes):
     total = jobs * nodes
     family = "AF_UNIX" if nodes == 1 else "AF_INET"
@@ -488,7 +546,11 @@ def serve(local, toolchain, jobs, threads, nodes, lake_args, start_lanes):
     emit("step_start", nodes=nodes, slots=total, slurm_step_id=os.environ.get("SLURM_STEP_ID"))
     routers = []
     ready = threading.Event()
-    with Listener(address, family=family, backlog=total, authkey=key) as workers:
+    stopping = threading.Event()
+    with ExitStack() as listeners:
+        workers = listeners.enter_context(Listener(address, family=family, backlog=total, authkey=key))
+        submissions = listeners.enter_context(Listener(str(local / "submit"), family="AF_UNIX", backlog=total))
+        listeners.callback(stopping.set)
         advertised = workers.address if nodes == 1 else [socket.gethostname(), workers.address[1]]
         endpoint = [advertised, family, key.hex()]
         (SESSION / "endpoint.tmp").write_text(json.dumps(endpoint))
@@ -498,14 +560,11 @@ def serve(local, toolchain, jobs, threads, nodes, lake_args, start_lanes):
         def accept_workers():
             for _ in range(total):
                 routers.append(start_thread(route, workers.accept(), pending))
+            emit("workers_ready")
             ready.set()
 
         start_thread(accept_workers)
-        if not ready.wait(timeout=120):
-            raise RuntimeError("workers could not reach the coordinator within 120 seconds")
-    emit("workers_ready")
-    stopping = threading.Event()
-    with Listener(str(local / "submit"), family="AF_UNIX", backlog=total) as submissions:
+
         def accept_actions():
             while not stopping.is_set():
                 try:
@@ -519,21 +578,44 @@ def serve(local, toolchain, jobs, threads, nodes, lake_args, start_lanes):
         start_thread(accept_actions)
         env = dict(os.environ, LEV_FLEET_LOCAL=str(local), LEV_FLEET_SESSION=str(SESSION),
                    LEAN_NUM_THREADS=str(total))
+        prepare_start = time.monotonic()
+        command, driver_cache = lake_command(toolchain, lake_args, env)
+        prepare_seconds = time.monotonic() - prepare_start
         (local / "environment").write_text(json.dumps({k: fingerprint(v) for k, v in env.items()}))
         (SESSION / "started").touch()
-        emit("lake_start")
-        code = subprocess.call([str(toolchain / "bin/lean"),
-                                "--load-dynlib=" + str(toolchain / "lib/lean/libLake_shared.so"),
-                                "--run", str(SESSION / "Build.lean"), *lake_args], env=env)
-        emit("lake_exit", exit_code=code)
+        emit("lake_start", driver_cache=driver_cache, driver_prepare_seconds=prepare_seconds)
+        # Lake can load the workspace while Slurm lanes connect. Its compiler
+        # proxies use the bounded queue until an authenticated lane is ready.
+        with subprocess.Popen(command, env=env) as lake:
+            waiter = start_thread(lambda: emit("lake_exit", exit_code=lake.wait()))
+            if not ready.wait(timeout=120):
+                lake.kill()
+                waiter.join()
+                raise RuntimeError("workers could not reach the coordinator within 120 seconds")
+            workers.close()
+            waiter.join()
+            code = lake.returncode
         if code >= 0:
             (SESSION / "finished").touch()
         for _ in routers:
             pending.put(None)
         for thread in routers:
             thread.join()
-        stopping.set()
     return code
+
+
+def wait_for_endpoint(session):
+    deadline = time.monotonic() + 120
+    delay = 0.05
+    while True:
+        try:
+            return json.loads((session / "endpoint").read_bytes())
+        except FileNotFoundError:
+            if time.monotonic() >= deadline:
+                raise RuntimeError("coordinator session is not visible from " + socket.gethostname())
+            refresh_directories([session])
+            time.sleep(delay)
+            delay = min(delay * 2, 1)
 
 
 def rank(toolchain, jobs, threads, lake_args):
@@ -555,16 +637,7 @@ def rank(toolchain, jobs, threads, lake_args):
         with tempfile.TemporaryDirectory(prefix="lev-fleet-", dir="/tmp") as tmp:
             code = serve(Path(tmp), toolchain, jobs, threads, nodes, lake_args, start_lanes)
     else:
-        deadline = time.monotonic() + 120
-        while True:
-            try:
-                endpoint = json.loads((SESSION / "endpoint").read_bytes())
-                break
-            except FileNotFoundError:
-                if time.monotonic() >= deadline:
-                    raise RuntimeError("coordinator session is not visible from " + socket.gethostname())
-                time.sleep(0.1)
-        start_lanes(endpoint)
+        start_lanes(wait_for_endpoint(SESSION))
         code = 0
     for lane in lanes:
         lane.join()

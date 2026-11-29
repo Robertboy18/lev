@@ -184,7 +184,7 @@ def run(a):
               "slurm_job_id": os.getenv("SLURM_JOB_ID"), "slurm_nodelist": os.getenv("SLURM_JOB_NODELIST"),
               "requested_nodes": a.nodes, "cpus_per_node": a.cpus, "threads_per_job": a.threads,
               "memory_per_job_mib": a.memory_per_job_mib, "memory_reserve_mib": a.memory_reserve_mib,
-              "telemetry": a.events, "runner_sha256": hashlib.sha256(DRIVER_SOURCE).hexdigest(), "raw_logs": ["prepare.log"]}
+              "pipeline_imports": a.pipeline_imports, "native_driver": a.native_driver, "telemetry": a.events, "runner_sha256": hashlib.sha256(DRIVER_SOURCE).hexdigest(), "raw_logs": ["prepare.log"]}
     save(trial / "run.json", record)
     print(trial, flush=True)
     try:
@@ -202,6 +202,8 @@ def run(a):
             raise ValueError("invalid Fleet memory admission settings")
         if a.memory_reserve_mib and not a.memory_per_job_mib:
             raise ValueError("memory reserve requires a per-job estimate")
+        if (a.pipeline_imports or a.native_driver) and a.system != "fleet":
+            raise ValueError("Lake driver options require Fleet")
         if a.events and a.system != "fleet":
             raise ValueError("action telemetry requires Fleet")
         if a.system == "stock" and a.nodes != 1:
@@ -307,6 +309,8 @@ def run(a):
             str(a.cpus // a.threads), "--threads-per-job", str(a.threads),
             *(["--memory-per-job-mib", str(a.memory_per_job_mib), "--memory-reserve-mib", str(a.memory_reserve_mib)]
               if a.memory_per_job_mib else []),
+            *(["--pipeline-imports"] if a.pipeline_imports else []),
+            *(["--native-driver"] if a.native_driver else []),
             *(["--events", str(trial / "actions.jsonl")] if a.events else []), "--", *p["targets"]]
         env["LEV_FLEET_GENERATION"] = record["generation_id"]
         env["LEV_FLEET_RUN_ID"] = rid
@@ -411,6 +415,11 @@ def submit(a):
                             "--projects", str(a.projects), "--store", str(a.store), "--out", str(a.out), "--lev", str(a.lev),
                             "--system", variant["system"], "--nodes", str(nodes), "--cpus", str(cpus),
                             "--threads", str(exp["threads_per_job"]), "--mode", mode, "--check-after"]
+                for option in ("pipeline_imports", "native_driver"):
+                    if variant.get(option, False):
+                        if variant["system"] != "fleet":
+                            raise ValueError("Lake driver options require a Fleet variant")
+                        run_args.append("--" + option.replace("_", "-"))
                 if variant.get("memory_per_job_mib"):
                     run_args.extend(["--memory-per-job-mib", str(variant["memory_per_job_mib"]),
                                      "--memory-reserve-mib", str(variant.get("memory_reserve_mib", 0))])
@@ -620,15 +629,34 @@ def settle(root):
         data = [json.loads(line) for line in out]
         reservations = {r["reservation"]: r for r in data if "command" in r}
         settled = {r["reservation"] for r in data if "actual_cpu_seconds" in r}
-        for entry in data:
-            if "job_id" not in entry or entry["reservation"] in settled:
-                continue
+        pending = [r for r in data if "job_id" in r and r["reservation"] not in settled]
+        if not pending:
+            return
+        jobs = sorted({r["job_id"].split(";")[0] for r in pending})
+        # A single scheduler snapshot avoids a database connection per allocation.
+        # A failed query leaves every unconfirmed reservation charged.
+        snapshot = {}
+        for start in range(0, len(jobs), 100):
+            query = ",".join(jobs[start:start + 100])
+            for attempt in range(3):
+                try:
+                    raw = capture(["sacct", "-n", "-P", "-j", query, "--format=JobIDRaw,State,CPUTimeRAW"])
+                    break
+                except subprocess.CalledProcessError:
+                    if attempt == 2:
+                        raise
+                    time.sleep(1 + attempt)
+            for line in raw.splitlines():
+                job_id, state, seconds = line.split("|")[:3]
+                if job_id in jobs:
+                    if job_id in snapshot:
+                        raise ValueError(f"ambiguous Slurm allocation accounting for {job_id}")
+                    snapshot[job_id] = state, seconds
+        for entry in pending:
             job = entry["job_id"].split(";")[0]
-            rows = capture(["sacct", "-n", "-P", "-j", job, "--format=JobIDRaw,State,CPUTimeRAW"]).splitlines()
-            rows = [l.split("|") for l in rows if l.split("|", 1)[0] == job]
-            if len(rows) != 1:
+            if job not in snapshot or entry["reservation"] in settled:
                 continue
-            _, state, seconds = rows[0][:3]
+            state, seconds = snapshot[job]
             if state.split()[0].rstrip("+") not in {"COMPLETED", "FAILED", "CANCELLED", "TIMEOUT", "OUT_OF_MEMORY",
                                        "NODE_FAIL", "BOOT_FAIL", "DEADLINE", "PREEMPTED"}:
                 continue
@@ -665,6 +693,8 @@ def cli():
     execute.add_argument("--nodes", type=int, default=1)
     execute.add_argument("--cpus", type=int, required=True)
     execute.add_argument("--threads", type=int, default=1)
+    execute.add_argument("--pipeline-imports", action="store_true")
+    execute.add_argument("--native-driver", action="store_true")
     execute.add_argument("--memory-per-job-mib", type=int)
     execute.add_argument("--memory-reserve-mib", type=int, default=0)
     execute.add_argument("--events", action="store_true")

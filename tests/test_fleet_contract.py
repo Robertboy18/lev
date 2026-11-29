@@ -26,6 +26,81 @@ analysis = module("analysis", "scripts/analyze-lakefleet.py")
 
 
 class Contract(unittest.TestCase):
+    def test_native_driver_cache_checks_recipe_inputs_and_rebuilds_damaged_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cache = root / "cache"
+            (root / "bin").mkdir()
+            (root / "lib/lean").mkdir(parents=True)
+            source = root / "Build.lean"
+            source.write_text("driver source")
+            for name in ("bin/lean", "bin/leanc", "bin/clang", "lib/lean/libLake_shared.so",
+                         "lib/lean/libleanshared.so"):
+                (root / name).write_bytes(b"toolchain")
+            def compile_mock(argv, *, cwd, env, check):
+                if Path(argv[0]).name == "leanc":
+                    (cwd / "driver").write_bytes((cwd / "Driver.lean").read_bytes())
+
+            with patch.object(fleet, "SESSION", root), patch.dict(os.environ, LEV_FLEET_NATIVE_CACHE=str(cache)), \
+                    patch.object(fleet.subprocess, "run", side_effect=compile_mock) as compile_driver:
+                cmd, state = fleet.lake_command(root, ["+A"], {})
+                self.assertEqual((cmd[1:], state), (["+A"], "built"))
+                self.assertEqual(fleet.lake_command(root, ["+B"], {}), ([cmd[0], "+B"], "hit"))
+                Path(cmd[0]).write_bytes(b"corrupt")
+                self.assertEqual(fleet.lake_command(root, [], {}), ([cmd[0]], "built"))
+                self.assertEqual(Path(cmd[0]).read_bytes(), source.read_bytes())
+                source.write_text("changed driver")
+                new, state = fleet.lake_command(root, [], {})
+                self.assertEqual(state, "built")
+                self.assertNotEqual(cmd[0], new[0])
+                self.assertEqual(compile_driver.call_count, 6)
+
+    def test_endpoint_refreshes_parent_after_a_negative_lookup(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            endpoint = [["node", 4321], "AF_INET", "abcd"]
+
+            def refresh(directories):
+                self.assertEqual(directories, [root])
+                (root / "endpoint").write_text(json.dumps(endpoint))
+
+            with patch.object(fleet, "refresh_directories", side_effect=refresh) as fence:
+                self.assertEqual(fleet.wait_for_endpoint(root), endpoint)
+                fence.assert_called_once()
+                self.assertEqual(fleet.wait_for_endpoint(root), endpoint)
+                fence.assert_called_once()
+
+    def test_lake_starts_while_worker_connects(self):
+        with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
+            root = Path(tmp)
+            (root / "bin").mkdir()
+            lean = root / "bin/lean"
+            lean.write_text("#!/bin/sh\nexit 0\n")
+            lean.chmod(0o700)
+            launched = threading.Event()
+            events = []
+            lanes = []
+
+            def observe(kind, *args, **fields):
+                events.append(kind)
+                if kind == "lake_start":
+                    launched.set()
+
+            def connect(endpoint):
+                def run():
+                    launched.wait(3)
+                    fleet.worker(endpoint, root, 1)
+                lane = threading.Thread(target=run)
+                lane.start()
+                lanes.append(lane)
+
+            with patch.object(fleet, "SESSION", root), patch.object(fleet, "emit", observe):
+                self.assertEqual(fleet.serve(root, root, 1, 1, 1, [], connect), 0)
+                lanes[0].join(timeout=5)
+            self.assertFalse(lanes[0].is_alive())
+            self.assertLess(events.index("lake_start"), events.index("workers_ready"))
+            self.assertTrue((root / "finished").exists())
+
     def test_complete_bundle_before_first_rename(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

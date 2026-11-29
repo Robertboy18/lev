@@ -30,6 +30,12 @@
             "type": "integer",
             "minimum": 1
           },
+          "native_driver": {
+            "type": "boolean"
+          },
+          "pipeline_imports": {
+            "type": "boolean"
+          },
           "telemetry": {
             "type": "boolean"
           },

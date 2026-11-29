@@ -197,6 +197,7 @@ def index(root, path):
         cost = read(account)["allocated_cpu_seconds"] if account.exists() else None
         entries.append({"revision": r.get("repository_revision"), "targets": r.get("target_spec"),
                         "threads_per_job": r.get("threads_per_job"), "telemetry": r.get("telemetry"),
+                        "pipeline_imports": r.get("pipeline_imports", False), "native_driver": r.get("native_driver", False),
                         "memory_per_job_mib": r.get("memory_per_job_mib"), "binary_digests": r.get("binary_digests"),
                         "trace_error": trace_error, "toolchain": r.get("toolchain_name"), "allocated_cpu_seconds": cost, "run_id": r["run_id"], "project": r["project_id"], "mode": r["cache_policy"],
                         "system": r["system_variant"], "nodes": r["requested_nodes"],
@@ -285,12 +286,13 @@ def report(path):
             continue
         key = (r["project"], r.get("revision"), tuple(r.get("targets") or []), r["mode"], r["system"],
                r["nodes"], r["cpus_per_node"], r.get("threads_per_job"), r.get("telemetry"),
-               r.get("memory_per_job_mib"), json.dumps(r.get("binary_digests"), sort_keys=True))
+               r.get("memory_per_job_mib"), r.get("pipeline_imports", False), r.get("native_driver", False),
+               json.dumps(r.get("binary_digests"), sort_keys=True))
         groups.setdefault(key, []).append(r)
     print("| Project | Cache | System | Nodes × CPUs | Runs | Build seconds, median [min, max] | Allocated CPU-seconds | Run IDs |")
     print("| --- | --- | --- | --- | ---: | ---: | ---: | --- |")
     for key, rows in sorted(groups.items(), key=lambda x: repr(x[0])):
-        project, _, _, mode, system, n, c, _, events, memory, _ = key
+        project, _, _, mode, system, n, c, _, events, memory, pipeline, native, _ = key
         seconds = [r["seconds"] for r in rows]
         if any(v is None for v in seconds):
             raise ValueError("missing build duration in completed group")
@@ -298,6 +300,10 @@ def report(path):
         csum = "unavailable" if None in cost else str(sum(cost))
         ids = ", ".join(r["run_id"] for r in rows)
         setting = system + (" + events" if events else "") + (f" ({memory} MiB/slot)" if memory else "")
+        if pipeline:
+            setting += " + import pipelining"
+        if native:
+            setting += " + native driver"
         print(f"| {project} | {mode} | {setting} | {n} × {c} | {len(rows)} | "
               f"{statistics.median(seconds):.1f} [{min(seconds):.1f}, {max(seconds):.1f}] | {csum} | {ids} |")
     if excluded:
