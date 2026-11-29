@@ -1,0 +1,86 @@
+{
+  "project": "cslib",
+  "tip": "8b510d014295ed2c2334a379a7c96561a1603dc4",
+  "selected": 7,
+  "matched": 7,
+  "scope": "paired parent-to-child build wall time with ordinary Lake freshness",
+  "jobs": [
+    "8789738",
+    "8789739"
+  ],
+  "matched_times": {
+    "stock": {
+      "median_seconds": 19.378393776714802,
+      "total_seconds": 127.36027398705482
+    },
+    "fleet": {
+      "median_seconds": 31.616889014840126,
+      "total_seconds": 264.4459665939212
+    }
+  },
+  "pairs": [
+    {
+      "revision": "8f9d3f4c81cedd7642de586f3e300f74659b8d38",
+      "parent": "22b39634cb3dc80d829683ad1f65c5680b722309",
+      "stock_status": "built_and_current",
+      "fleet_status": "built_and_current",
+      "stock_seconds": 29.38345818221569,
+      "fleet_seconds": 75.2531272098422,
+      "both_current": true
+    },
+    {
+      "revision": "acb44970cf918734a011a42c6870ffd087babbca",
+      "parent": "8f9d3f4c81cedd7642de586f3e300f74659b8d38",
+      "stock_status": "built_and_current",
+      "fleet_status": "built_and_current",
+      "stock_seconds": 18.414592031389475,
+      "fleet_seconds": 35.769876297563314,
+      "both_current": true
+    },
+    {
+      "revision": "e60b7760d6300ca790bc6a9adf6ded47f5773953",
+      "parent": "acb44970cf918734a011a42c6870ffd087babbca",
+      "stock_status": "built_and_current",
+      "fleet_status": "built_and_current",
+      "stock_seconds": 19.378393776714802,
+      "fleet_seconds": 28.162150099873543,
+      "both_current": true
+    },
+    {
+      "revision": "0ca49efefde09dcfb6f7f9b43173d0491662a697",
+      "parent": "157cff7456c3613b8a83b8da81126b4fb1b8a3ac",
+      "stock_status": "built_and_current",
+      "fleet_status": "built_and_current",
+      "stock_seconds": 22.059910893440247,
+      "fleet_seconds": 54.13658533245325,
+      "both_current": true
+    },
+    {
+      "revision": "a8ec1e070df50719b8b3960bab73fbd862589fcb",
+      "parent": "0ca49efefde09dcfb6f7f9b43173d0491662a697",
+      "stock_status": "built_and_current",
+      "fleet_status": "built_and_current",
+      "stock_seconds": 20.26019686833024,
+      "fleet_seconds": 31.616889014840126,
+      "both_current": true
+    },
+    {
+      "revision": "17f2b21dfb5ab6c9f6178bc5c4673c1a3695721f",
+      "parent": "a7b02549bca6a22c5d6dc6db0c2392e13c307d2f",
+      "stock_status": "built_and_current",
+      "fleet_status": "built_and_current",
+      "stock_seconds": 7.986146692186594,
+      "fleet_seconds": 11.658280074596405,
+      "both_current": true
+    },
+    {
+      "revision": "cf7f896be139c3dc3c3289e716a2c61a9a98d38c",
+      "parent": "17f2b21dfb5ab6c9f6178bc5c4673c1a3695721f",
+      "stock_status": "built_and_current",
+      "fleet_status": "built_and_current",
+      "stock_seconds": 9.877575542777777,
+      "fleet_seconds": 27.84905856475234,
+      "both_current": true
+    }
+  ]
+}

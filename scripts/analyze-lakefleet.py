@@ -306,32 +306,114 @@ def report(path):
             print(f"- {rid} — {status}. {reason}")
 
 
-def package(runs, output):
+def histories(stock, fleet, census):
+    folders = [stock, fleet]
+    configs = [read(r / "configuration.json") for r in folders]
+    sample = read(census)
+    specs = [read(r / "projects.json")["projects"] for r in folders]
+    ids = [sample["project"] + "-" + x["revision"] for x in sample["revisions"] if x["included"]]
+    if (specs[0] != specs[1] or set(ids) != set(specs[0]) or len(ids) != len(set(ids))
+            or [c["system"] for c in configs] != ["stock", "fleet"]
+            or any(c["tip"] != sample["tip"] for c in configs)
+            or configs[0]["lake_sha256"] != configs[1]["lake_sha256"]):
+        raise ValueError("different chronological samples, toolchains or systems")
+    ledgers = [read(r / "history.json") for r in folders]
+    if any(set(ledger) != set(ids) for ledger in ledgers):
+        raise ValueError("missing revision records")
+    pairs = []
+    for key in ids:
+        l, r = [ledger[key] for ledger in ledgers]
+        matched = l["status"] == r["status"] == "built_and_current"
+        if matched and any(l[k] != r[k] for k in ("generation", "targets", "edit_base", "revision")):
+            raise ValueError(f"mismatched build scope at {key}")
+        if matched:
+            for folder, row in zip(folders, (l, r)):
+                if not (folder / row.get("attempt_dir", key) / "freshness.log").is_file():
+                    raise ValueError(f"missing ordinary Lake freshness evidence at {key}")
+        pairs.append({"revision": specs[0][key]["revision"], "parent": specs[0][key]["edit_base"],
+                      "stock_status": l["status"], "fleet_status": r["status"],
+                      "stock_seconds": l.get("build_seconds"), "fleet_seconds": r.get("build_seconds"),
+                      "both_current": matched})
+    passed = [p for p in pairs if p["both_current"]]
+    stats = {kind: {"median_seconds": statistics.median(p[kind + "_seconds"] for p in passed),
+                    "total_seconds": sum(p[kind + "_seconds"] for p in passed)}
+             for kind in ("stock", "fleet")} if passed else None
+    print(json.dumps({"project": sample["project"], "tip": sample["tip"], "selected": len(ids), "matched": len(passed),
+                      "scope": "paired parent-to-child build wall time with ordinary Lake freshness",
+                      "jobs": [c["slurm_job_id"] for c in configs], "matched_times": stats, "pairs": pairs}, indent=2))
+
+
+def run_files(root):
+    run = read(root / "run.json")
+    if root.name != run["run_id"]:
+        raise ValueError("run directory identity mismatch")
+    selected = {root / "run.json"}
+    for name in ("actions.jsonl", "prepare.log", "lake-help.log", "build.log", "project.json",
+                 "initial-oleans.json", "edit.patch", "accounting.json", "cpu-topology.log", "runner.py"):
+        if (root / name).is_file():
+            selected.add(root / name)
+    for check in root.glob("check-*"):
+        if check.is_dir():
+            selected.update(check.glob("*.log"))
+            selected.update(p for p in (check / "receipt.json", check / "artifacts.json") if p.is_file())
+    return selected
+
+
+def history_files(root):
+    configuration = root / "configuration.json"
+    records = read(root / "history.json")
+    selected = {configuration, root / "history.json", root / "projects.json", root / "acquire.log"}
+    selected.update(root.glob("resume-*.json"))
+    for name in records:
+        if Path(name).name != name or name in (".", "..") or not name:
+            raise ValueError("invalid history record name")
+        for trial in [root / name, *root.glob(name + "-retry-*")]:
+            selected.update(p for p in (trial / n for n in
+                ("prior-status.json", "parent.log", "build.log", "freshness.log", "actions.jsonl")) if p.is_file())
+    return selected
+
+
+def candidate_files(root):
+    trace = read(root / "trace.json")
+    if (root / "search.json").exists():
+        command = [str(Path(__file__).with_name("search-lakefleet.py")), str(root), "--verify"]
+        policy = "search.json"
+    else:
+        command = [str(Path(__file__).with_name("candidate-lakefleet.py")), "verify", str(root),
+                   "--corpus", trace.get("corpus", "control")]
+        policy = "service.json"
+    subprocess.run([sys.executable, "-B", *command], check=True, stdout=subprocess.DEVNULL)
+    selected = {root / "trace.json", root / policy, root / "prime.log"}
+    for candidate in trace["arrivals"]:
+        path = root / candidate["id"]
+        selected.add(path / "receipt.json")
+        for obligation in read(path / "receipt.json")["obligations"].values():
+            selected.add(path / obligation["log"])
+        selected.update(p for p in (path / "seed-check.log", path / "policy-output.json",
+                                    path / "actions.jsonl") if p.is_file())
+        workspace = path / "workspace"
+        selected.update(workspace / n for n in ("Challenge.lean", "Submitted.lean", "Policy.lean",
+                                                "lakefile.toml", "lean-toolchain"))
+        compiled = workspace / ".lake/build/lib/lean/Submitted.olean"
+        if compiled.is_file():
+            selected.add(compiled)
+    return selected
+
+
+def package(runs, output, kind="run"):
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         staged = Path(tmp) / "evidence.tar.gz"
-        write_package(runs, staged)
+        write_package(runs, staged, {"run": run_files, "history": history_files, "candidates": candidate_files}[kind])
         os.link(staged, output)
 
 
-def write_package(runs, output):
+def write_package(runs, output, select):
     """Preserve only benchmark evidence. Never package checkouts, caches or environment dumps."""
     with output.open("xb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as gz:
         with tarfile.open(fileobj=gz, mode="w|") as archive:
             files = {}
             for root in sorted(runs, key=lambda p: p.name):
-                run = read(root / "run.json")
-                if root.name != run["run_id"]:
-                    raise ValueError("run directory identity mismatch")
-                selected = {root / "run.json"}
-                for name in ("actions.jsonl", "prepare.log", "lake-help.log", "build.log", "project.json",
-                             "initial-oleans.json", "edit.patch", "accounting.json", "cpu-topology.log", "runner.py"):
-                    if (root / name).is_file():
-                        selected.add(root / name)
-                for check in root.glob("check-*"):
-                    if check.is_dir():
-                        selected.update(check.glob("*.log"))
-                        selected.update(p for p in (check / "receipt.json", check / "artifacts.json") if p.is_file())
-                for path in sorted(selected):
+                for path in sorted(select(root)):
                     data = path.read_bytes()
                     name = root.name + "/" + path.relative_to(root).as_posix()
                     if name in files:
@@ -418,8 +500,13 @@ def main():
     inv.add_argument("runs", type=Path)
     inv.add_argument("output", type=Path)
     pack = cmds.add_parser("package")
+    pack.add_argument("--kind", choices=("run", "history", "candidates"), default="run")
     pack.add_argument("output", type=Path)
     pack.add_argument("runs", nargs="+", type=Path)
+    paired = cmds.add_parser("histories")
+    paired.add_argument("stock", type=Path)
+    paired.add_argument("fleet", type=Path)
+    paired.add_argument("census", type=Path)
     graph = cmds.add_parser("profile")
     graph.add_argument("run", type=Path)
     graph.add_argument("imports", type=Path, help="lev inspect imports --json for this completed workspace")
@@ -433,10 +520,13 @@ def main():
         verify_package(a.archive)
         return 0
     if a.cmd == "package":
-        package(a.runs, a.output)
+        package(a.runs, a.output, a.kind)
         return 0
     if a.cmd == "plot":
         plot(a.index, a.output)
+        return 0
+    if a.cmd == "histories":
+        histories(a.stock, a.fleet, a.census)
         return 0
     if a.cmd == "profile":
         profile(a.run, a.imports)
