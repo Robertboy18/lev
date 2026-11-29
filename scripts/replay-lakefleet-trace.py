@@ -3,6 +3,7 @@
 import argparse
 from collections import Counter
 import hashlib
+from functools import lru_cache
 import heapq
 import json
 import math
@@ -55,8 +56,40 @@ def obligations(root, share, gap):
     return jobs, candidates
 
 
+def offline_order(actions, candidates):
+    """Exact minimum total feedback for one slot, all arrivals at zero, fixed costs."""
+    names = list(actions)
+    if len(names) > 18:
+        raise ValueError("offline oracle is limited to 18 actions")
+    bits = {name: 1 << i for i, name in enumerate(names)}
+    prereqs = [bits.get(actions[n]["previous"], 0) for n in names]
+    obligations = [sum(bits[n] for n in c["stages"]) for c in candidates.values()]
+    full = (1 << len(names)) - 1
+
+    @lru_cache(maxsize=None)
+    def solve(done):
+        if done == full:
+            return 0.0, -1
+        unfinished = sum((mask & done) != mask for mask in obligations)
+        choices = ((unfinished * actions[n]["duration"] + solve(done | bits[n])[0], i)
+                   for i, n in enumerate(names)
+                   if not done & bits[n] and (done & prereqs[i]) == prereqs[i])
+        return min(choices)
+
+    order = {}
+    done = 0
+    while done != full:
+        _, i = solve(done)
+        order[names[i]] = len(order)
+        done |= bits[names[i]]
+    return order
+
+
 def replay(root, policy, slots, share, gap, deadline, first, priors):
     actions, candidates = obligations(root, share, gap)
+    if policy == "oracle" and (slots != 1 or gap != 0 or math.isfinite(deadline) or first):
+        raise ValueError("offline oracle requires one slot, simultaneous arrivals and complete batch feedback")
+    oracle = offline_order(actions, candidates) if policy == "oracle" else None
     completed, running, solved = set(), {}, set()
     heap, log = [], []
     now = work = 0.0
@@ -70,7 +103,9 @@ def replay(root, policy, slots, share, gap, deadline, first, priors):
 
     def priority(j):
         users = demanded(j)
-        if policy == "critical":
+        if oracle is not None:
+            score = (oracle[j],)
+        elif policy == "critical":
             score = (-max(remaining(c) for c in users),)
         elif policy == "shortest":
             score = (min(remaining(c) for c in users),)
@@ -135,6 +170,7 @@ def replay(root, policy, slots, share, gap, deadline, first, priors):
     return {"measurement": "simulation using measured stage durations", "policy": policy, "priors_seconds": priors,
             "slots": slots, "sharing": share, "first_success": first, "makespan_seconds": now,
             "busy_slot_seconds": work, "reserved_slot_seconds": slots * now, "solved_tasks": len(solved),
+            "total_feedback_seconds": sum(feedback), "offline_uses_realized_costs": oracle is not None,
             "median_feedback_seconds": statistics.median(feedback) if feedback else None,
             "max_feedback_seconds": max(feedback) if feedback else None,
             "outcomes": dict(Counter(c["status"] for c in candidates.values())), "candidates": candidates,
@@ -145,7 +181,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("verified_run", type=Path)
     p.add_argument("--slots", type=int, required=True)
-    p.add_argument("--policy", choices=("fifo", "critical", "shortest", "sharing"), required=True)
+    p.add_argument("--policy", choices=("fifo", "critical", "shortest", "sharing", "oracle"), required=True)
     p.add_argument("--arrival-gap", type=float, default=0)
     p.add_argument("--deadline", type=float, default=float("inf"))
     p.add_argument("--share", action="store_true")

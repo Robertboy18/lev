@@ -1,0 +1,28 @@
+{
+  "agent_outcomes": {
+    "0": "accepted",
+    "1": "accepted"
+  },
+  "agents": 2,
+  "agents_solved": 2,
+  "attempts_per_agent": 3,
+  "child_cpu_seconds": 3.9384069999999998,
+  "corpus": "itpeval-horn",
+  "distinct_tasks_solved": 1,
+  "elapsed_seconds": 10.210354648530483,
+  "executions": 3,
+  "feedback": "advance only after a verified rejection",
+  "generator": "deterministic tactic portfolio",
+  "lanes": 2,
+  "model_tokens": 0,
+  "per_process_timeout_seconds": 60,
+  "requested": 6,
+  "schema_version": 1,
+  "sharing": true,
+  "slurm_job_id": "8789211",
+  "tactics": [
+    "rfl",
+    "assumption",
+    "solve_by_elim"
+  ]
+}

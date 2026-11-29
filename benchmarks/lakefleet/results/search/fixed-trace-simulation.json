@@ -1,0 +1,122 @@
+[
+  {
+    "measurement": "simulation using measured stage durations",
+    "policy": "critical",
+    "priors_seconds": {
+      "build": 1.0,
+      "kernel": 1.0,
+      "policy": 1.0
+    },
+    "slots": 1,
+    "sharing": true,
+    "first_success": false,
+    "makespan_seconds": 36.33940275385976,
+    "busy_slot_seconds": 36.33940275385976,
+    "reserved_slot_seconds": 36.33940275385976,
+    "solved_tasks": 1,
+    "total_feedback_seconds": 178.84289253875613,
+    "offline_uses_realized_costs": false,
+    "median_feedback_seconds": 30.170976724475622,
+    "max_feedback_seconds": 36.33940275385976,
+    "outcomes": {
+      "accepted": 3,
+      "rejected": 3
+    }
+  },
+  {
+    "measurement": "simulation using measured stage durations",
+    "policy": "fifo",
+    "priors_seconds": {
+      "build": 1.0,
+      "kernel": 1.0,
+      "policy": 1.0
+    },
+    "slots": 1,
+    "sharing": true,
+    "first_success": false,
+    "makespan_seconds": 36.33940275385976,
+    "busy_slot_seconds": 36.33940275385976,
+    "reserved_slot_seconds": 36.33940275385976,
+    "solved_tasks": 1,
+    "total_feedback_seconds": 144.44929941743612,
+    "offline_uses_realized_costs": false,
+    "median_feedback_seconds": 25.423166105523705,
+    "max_feedback_seconds": 36.33940275385976,
+    "outcomes": {
+      "accepted": 3,
+      "rejected": 3
+    }
+  },
+  {
+    "measurement": "simulation using measured stage durations",
+    "policy": "oracle",
+    "priors_seconds": {
+      "build": 1.0,
+      "kernel": 1.0,
+      "policy": 1.0
+    },
+    "slots": 1,
+    "sharing": true,
+    "first_success": false,
+    "makespan_seconds": 36.33940275385976,
+    "busy_slot_seconds": 36.33940275385976,
+    "reserved_slot_seconds": 36.33940275385976,
+    "solved_tasks": 1,
+    "total_feedback_seconds": 105.59758433327079,
+    "offline_uses_realized_costs": true,
+    "median_feedback_seconds": 15.360858486965299,
+    "max_feedback_seconds": 36.33940275385976,
+    "outcomes": {
+      "accepted": 3,
+      "rejected": 3
+    }
+  },
+  {
+    "measurement": "simulation using measured stage durations",
+    "policy": "sharing",
+    "priors_seconds": {
+      "build": 1.0,
+      "kernel": 1.0,
+      "policy": 1.0
+    },
+    "slots": 1,
+    "sharing": true,
+    "first_success": false,
+    "makespan_seconds": 36.33940275385976,
+    "busy_slot_seconds": 36.33940275385976,
+    "reserved_slot_seconds": 36.33940275385976,
+    "solved_tasks": 1,
+    "total_feedback_seconds": 123.59162390977144,
+    "offline_uses_realized_costs": false,
+    "median_feedback_seconds": 17.662152035161853,
+    "max_feedback_seconds": 36.33940275385976,
+    "outcomes": {
+      "accepted": 3,
+      "rejected": 3
+    }
+  },
+  {
+    "measurement": "simulation using measured stage durations",
+    "policy": "shortest",
+    "priors_seconds": {
+      "build": 1.0,
+      "kernel": 1.0,
+      "policy": 1.0
+    },
+    "slots": 1,
+    "sharing": true,
+    "first_success": false,
+    "makespan_seconds": 36.33940275385976,
+    "busy_slot_seconds": 36.33940275385976,
+    "reserved_slot_seconds": 36.33940275385976,
+    "solved_tasks": 1,
+    "total_feedback_seconds": 114.802758526057,
+    "offline_uses_realized_costs": false,
+    "median_feedback_seconds": 17.662152035161853,
+    "max_feedback_seconds": 36.33940275385976,
+    "outcomes": {
+      "accepted": 3,
+      "rejected": 3
+    }
+  }
+]
