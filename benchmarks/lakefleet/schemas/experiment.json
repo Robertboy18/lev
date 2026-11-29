@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LakeFleet experiment v1",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1
+    },
+    "variants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "system": {
+            "enum": [
+              "stock",
+              "fleet"
+            ]
+          },
+          "nodes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "cpus_per_node": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "telemetry": {
+            "type": "boolean"
+          },
+          "memory_per_job_mib": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "memory_reserve_mib": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "system",
+          "nodes",
+          "cpus_per_node"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "threads_per_job": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "modes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "enum": [
+          "cold",
+          "warm",
+          "edit",
+          "cached_dependencies",
+          "remote_restore"
+        ]
+      }
+    },
+    "repetitions": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "telemetry": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema_version",
+    "project",
+    "variants",
+    "threads_per_job",
+    "modes",
+    "repetitions"
+  ],
+  "additionalProperties": false
+}

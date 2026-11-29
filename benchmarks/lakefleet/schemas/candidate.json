@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LakeFleet candidate v1",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "candidate_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "binding": {
+      "type": "object"
+    },
+    "obligations": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "build",
+          "kernel",
+          "statement",
+          "axioms"
+        ]
+      }
+    },
+    "status": {
+      "enum": [
+        "accepted",
+        "rejected",
+        "unknown",
+        "infrastructure_error",
+        "canceled"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "candidate_id",
+    "task_id",
+    "binding",
+    "obligations",
+    "status"
+  ],
+  "additionalProperties": true
+}

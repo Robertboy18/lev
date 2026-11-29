@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LakeFleet run v1",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{32}$"
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "system_variant": {
+      "enum": [
+        "stock",
+        "fleet"
+      ]
+    },
+    "cache_policy": {
+      "type": "string",
+      "minLength": 1
+    },
+    "terminal_status": {
+      "enum": [
+        "built",
+        "failed",
+        "incomplete"
+      ]
+    },
+    "stage": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stage_durations_seconds": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    "binary_digests": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "run_id",
+    "project_id",
+    "system_variant",
+    "cache_policy",
+    "stage",
+    "terminal_status",
+    "stage_durations_seconds"
+  ],
+  "additionalProperties": true
+}
