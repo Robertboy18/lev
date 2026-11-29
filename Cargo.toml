@@ -15,6 +15,7 @@ categories = ["command-line-utilities", "development-tools"]
 include = [
     "/.github/**",
     "/scripts/**",
+    "/benchmarks/lakefleet/**",
     "/src/**",
     "/lean/export/*.lean",
     "/lean/export/lakefile.toml",

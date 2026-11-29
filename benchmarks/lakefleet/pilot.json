@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "project": "batteries",
+  "variants": [
+    {
+      "system": "stock",
+      "nodes": 1,
+      "cpus_per_node": 4
+    },
+    {
+      "system": "fleet",
+      "nodes": 1,
+      "cpus_per_node": 4
+    },
+    {
+      "system": "fleet",
+      "nodes": 2,
+      "cpus_per_node": 2
+    }
+  ],
+  "threads_per_job": 1,
+  "modes": [
+    "cold",
+    "warm",
+    "edit"
+  ],
+  "repetitions": 1
+}

@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "projects": {
+    "batteries": {
+      "repository": "https://github.com/leanprover-community/batteries",
+      "revision": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Batteries",
+        "runLinter"
+      ],
+      "checks": [
+        [
+          "test"
+        ]
+      ],
+      "edit_patch": {
+        "parent": "38944b2e28b6d470050a8dece563858ba7485776",
+        "commit": "4af7237d146261353907b06a01b6f3fc06cfa067",
+        "sha256": "863c63da469fb0691f1b20c0276d23762ef04581832b5e62608de8d84ac017bd"
+      }
+    },
+    "mathlib": {
+      "repository": "https://github.com/leanprover-community/mathlib4",
+      "revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Mathlib"
+      ],
+      "checks": []
+    },
+    "aesop": {
+      "repository": "https://github.com/leanprover-community/aesop",
+      "revision": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Aesop"
+      ],
+      "checks": [
+        [
+          "test"
+        ]
+      ]
+    },
+    "cslib": {
+      "repository": "https://github.com/leanprover/cslib",
+      "revision": "22b39634cb3dc80d829683ad1f65c5680b722309",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Cslib"
+      ],
+      "checks": [
+        [
+          "test"
+        ]
+      ]
+    },
+    "physlib": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "044fec03c76fa14d51aa542517618eeb2151d4e4",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": []
+    },
+    "verso": {
+      "repository": "https://github.com/leanprover/verso",
+      "revision": "6674cf83c82a2c260bf5827d44e58f26568f7cbe",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [],
+      "checks": [
+        [
+          "test"
+        ]
+      ]
+    }
+  }
+}
