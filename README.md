@@ -71,7 +71,7 @@ The ambition is to make very large CPU allocations useful for building formal li
 
 A wide import graph provides more opportunities for parallelism than a deep sequential chain. In an idealized dependency DAG with total work $W$, critical-path duration $S$ and $P$ identical slots, the makespan satisfies $T_P \geq \max(W/P,S)$. Memory requirements, storage contention, communication and coordinator work also affect scaling. See the [Lakefleet guide](https://robertboy18.github.io/lev/lakefleet.html) for the architecture, an allocation worksheet and recovery details, including `--step-retries 1` and `--action-timeout 600`.
 
-### Reproducing a build on Lean 4.36
+### Reproducing the stable Batteries build
 
 The benchmark runner pins the project and dependency commits, records the compiler binaries, and keeps each run's build log, action trace and correctness receipts. On Batteries, four total CPUs built the library and its native linter in 131.6 seconds with stock Lake, 155.9 seconds with one-node Lakefleet, and 166.4 seconds with two-node Lakefleet. Both workers compiled modules in the two-node run. All nine cold, warm and incremental trials subsequently passed ordinary Lake freshness and the Batteries test driver. Each configuration ran once. [Reproduction instructions and raw evidence](benchmarks/lakefleet/README.md)
 

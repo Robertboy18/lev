@@ -17,6 +17,7 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "benchmarks/lakefleet"
+COHORT = (CONFIG / "lean-toolchain").read_text().strip()
 GIT = ["git", "-c", "advice.detachedHead=false"]
 MODES = ("cold", "warm", "edit", "cached_dependencies", "remote_restore")
 
@@ -56,8 +57,8 @@ def config(path):
 
 def project(name, manifest=None):
     p = config(manifest or CONFIG / "projects.json")["projects"][name]
-    if p["toolchain"] != "leanprover/lean4:v4.36.0":
-        raise ValueError("the benchmark cohort is pinned to Lean 4.36.0")
+    if p["toolchain"] != COHORT:
+        raise ValueError(f"the benchmark cohort requires {COHORT}")
     for pin in [p["revision"], p.get("edit_base", p["revision"])]:
         if not re.fullmatch("[0-9a-f]{40}", pin):
             raise ValueError(f"unresolved revision {pin}")
@@ -471,7 +472,7 @@ def history(a):
     if not re.fullmatch("[0-9a-f]{40}", a.tip):
         raise ValueError("history acquisition tip must be a full SHA")
     command([*GIT, "fetch", "--no-tags", "--depth", str(a.window + 1), "origin", a.tip], work, log)
-    env = {**os.environ, "ELAN_TOOLCHAIN": "leanprover/lean4:v4.36.0", "LAKE_NO_CACHE": "1",
+    env = {**os.environ, "ELAN_TOOLCHAIN": COHORT, "LAKE_NO_CACHE": "1",
            "LAKE_ARTIFACT_CACHE": "0", "LAKE_RESTORE_ARTIFACTS": "1", "LEAN_NUM_THREADS": str(a.cpus),
            "LEV_CACHE_DIR": str(root / "lev-cache"), "LAKE_CACHE_DIR": str(root / "lake-cache"),
            "MATHLIB_CACHE_DIR": str(root / "mathlib-cache")}
@@ -497,7 +498,7 @@ def history(a):
         save(root / "history.json", ledger)
         try:
             if p["toolchain"] != env["ELAN_TOOLCHAIN"]:
-                raise ValueError("history outside the 4.36.0 cohort")
+                raise ValueError(f"history outside the {COHORT} cohort")
             command([*GIT, "checkout", "--detach", "-q", p["edit_base"]], work, trial / "parent.log")
             manifest = read(work / "lake-manifest.json")
             key = identity(manifest)

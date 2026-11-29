@@ -17,7 +17,7 @@ import uuid
 
 FIXTURE = Path(__file__).resolve().parents[1] / "benchmarks/lakefleet/candidates"
 REQUIRED = ("build", "kernel", "statement", "axioms")
-TOOLCHAIN = "leanprover/lean4:v4.36.0"
+TOOLCHAIN = (FIXTURE.parent / "lean-toolchain").read_text().strip()
 
 
 def sha(data):

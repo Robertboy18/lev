@@ -58,8 +58,9 @@ def main():
     if not re.fullmatch(r"[0-9a-f]{40}", a.tip) or min(a.count, a.window) < 1:
         p.error("use a full tip SHA and positive bounds")
     spec = json.loads(a.projects.read_bytes())["projects"][a.project]
-    if spec["toolchain"] != "leanprover/lean4:v4.36.0":
-        p.error("the sampling cohort is Lean 4.36.0")
+    cohort = (Path(__file__).resolve().parents[1] / "benchmarks/lakefleet/lean-toolchain").read_text().strip()
+    if spec["toolchain"] != cohort:
+        p.error(f"the sampling cohort requires {cohort}")
     a.out.mkdir(parents=True, exist_ok=False)
     with tempfile.TemporaryDirectory(dir=a.out) as tmp:
         subprocess.run(["git", "init", "--bare", "-q", tmp], check=True)

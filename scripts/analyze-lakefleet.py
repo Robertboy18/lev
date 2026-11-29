@@ -157,7 +157,7 @@ def index(root, path):
                 raise ValueError("trace run id differs from recorded build")
         account = source.parent / "accounting.json"
         cost = read(account)["allocated_cpu_seconds"] if account.exists() else None
-        entries.append({"allocated_cpu_seconds": cost, "run_id": r["run_id"], "project": r["project_id"], "mode": r["cache_policy"],
+        entries.append({"toolchain": r.get("toolchain_name"), "allocated_cpu_seconds": cost, "run_id": r["run_id"], "project": r["project_id"], "mode": r["cache_policy"],
                         "system": r["system_variant"], "nodes": r["requested_nodes"],
                         "cpus_per_node": r["cpus_per_node"], "job": r["slurm_job_id"],
                         "status": r["terminal_status"], "reason": r.get("status_reason"),
@@ -233,7 +233,11 @@ def plot(index_file, output):
         ax.set_yticks(range(len(shapes)), [f"{s} {n} × {c}" for s, n, c in shapes])
         ax.set(xlabel="Build time (seconds)", title=mode, xlim=(0, None))
         ax.grid(axis="x", alpha=0.25)
-    fig.suptitle(next(iter(projects)) + " on Lean 4.36.0")
+    cohort = {r.get("toolchain") for r in data}
+    if len(cohort) != 1:
+        raise ValueError("mixed toolchains in figure inputs")
+    version = cohort.pop()
+    fig.suptitle(next(iter(projects)) + (" · " + version if version else ""))
     fig.tight_layout()
     fig.savefig(output, dpi=160)
     plt.close(fig)
