@@ -78,6 +78,12 @@ lake --no-build build</code></pre></div>
           <pre><code>lev lakefleet build --pipeline-imports --native-driver -- MyLibrary
 lake --no-build build MyLibrary</code></pre>
           <p>The project selects which modules use deferred compilation. The independent <code>--native-driver</code> option compiles the coordinator once and reuses its verified executable. Existing commands retain Lake’s usual scheduling. We checked the same Batteries targets with stock Lake and two Fleet workers, comparing all 56 compiler outputs and measuring first-use and cached startup separately. <a href="https://github.com/Robertboy18/lev/blob/main/benchmarks/lakefleet/IMPORT_PIPELINING.md">Timings, test cases and reproduction instructions</a></p>
+          <h3>Does it shorten a Mathlib build?</h3>
+          <p>We rebuilt 170 matrix and graph-theory modules on four CPU nodes. Stock Lean supported separate code generation for 73 of them. We used that same configuration for both scheduling policies and reversed their order for the second pair.</p>
+          <table><thead><tr><th>Compiler slots</th><th>Ordinary scheduling</th><th>Import pipelining</th></tr></thead>
+            <tbody><tr><td>4 nodes × 4</td><td>154.74 s, 132.59 s</td><td>140.15 s, 148.22 s</td></tr>
+              <tr><td>4 nodes × 8</td><td>136.72 s, 123.56 s</td><td>125.64 s, 125.00 s</td></tr></tbody></table>
+          <p>Fourteen importers started early in every pipelined run. Related compiler processes overlapped on different hosts for 9–12 import pairs per build. Each policy finished first in one pair at each slot count. All 1,190 compiler outputs matched stock for the same configuration. The original project uses a single compiler action per module. <a href="https://github.com/Robertboy18/lev/blob/main/benchmarks/lakefleet/IMPORT_PIPELINING.md#a-four-node-rebuild-on-mathlib">Original timings, raw traces and the limiting import chain</a></p>
         </section>
         <section id="reuse"><h2>Incremental builds and recovery</h2>
           <p>A distributed build is useful only if it preserves the artifacts and incremental behavior of a normal build. The same Lake traces should be usable whether the preceding compiler ran locally or on another node. A failing worker should not leave a second generation of workers writing into the same build.</p>

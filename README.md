@@ -80,11 +80,13 @@ lev lakefleet build --pipeline-imports --native-driver -- MyLibrary
 lake --no-build build MyLibrary
 ```
 
-The two flags are independent. `--native-driver` compiles and caches the coordinator on its first use. Existing invocations keep the project’s normal Lake scheduler. Both options, their measured startup costs, and a small two-node Batteries comparison are documented in the [import pipeline study](benchmarks/lakefleet/IMPORT_PIPELINING.md).
+The two flags are independent. `--native-driver` compiles and caches the coordinator on its first use. Existing invocations keep the project’s normal Lake scheduler. In a four-node rebuild of 170 Mathlib modules, the pipeline started 14 importers early in every run. At both 16 and 32 slots, each policy won one of two paired comparisons. All 1,190 compiler outputs matched stock for the same configuration. [Timings, limiting import chain and reproduction](benchmarks/lakefleet/IMPORT_PIPELINING.md#a-four-node-rebuild-on-mathlib)
 
 ### Mathlib on one node and four nodes
 
 We cold-built the full Mathlib library with sixteen allocated CPUs. Stock Lake on one node took 46 min 51 s. Lakefleet took 46 min 48 s on one node and 46 min 27 s on four nodes with four CPUs each. All three completed 18,249 Lake jobs and passed ordinary Lake’s freshness check. Each layout ran once. The small difference shows comparable wall time for these allocations. [Measurements and artifact comparison](https://robertboy18.github.io/lev/lakefleet.html#stable-mathlib)
+
+When the cluster gives us more CPUs, the question changes. In a repeated cold build of Batteries and its native linter, LakeFleet took a median **132.7 s on 1 × 4 CPUs**, **87.9 s on 2 × 4**, and **57.8 s on 4 × 4**. Each configuration ran three times with the same binary and CPU model. Four machines gave one build access to sixteen compiler slots and finished **2.30× faster** than the four-slot run. [Individual timings and allocation costs](benchmarks/lakefleet/results/batteries-fixed-scaling.json)
 
 ### Reproducing the stable Batteries build
 

@@ -317,16 +317,26 @@ def phase_profile(events, graph, headers=None):
     activity = Counter()
     overlap_intervals = []
     startup_ns = setup_bytes = 0
+    lake_end = None
+    window_end = "step_end"
     with events.open() as stream:
         for line in stream:
             event = json.loads(line)
             kind, action, t = event["event_type"], event["action_id"], event["monotonic_ns"]
             if kind == "step_start":
                 begin, slots, clock = t, event["slots"], event["clock_domain"]
+            elif kind == "lake_exit":
+                lake_end = t
             elif kind == "step_end":
+                if event["exit_code"] != 0:
+                    raise ValueError("build step failed")
                 end = t
-                if event["exit_code"] != 0 or event["clock_domain"] != clock:
-                    raise ValueError("phase attribution requires a successful step on one clock")
+                if event["clock_domain"] != clock:
+                    # The launcher can occupy a different node from the Lake rank.
+                    # All compiler observations and lake_exit use the latter's clock.
+                    if lake_end is None:
+                        raise ValueError("phase attribution requires timestamps on one clock")
+                    end, window_end = lake_end, "lake_exit"
             elif kind == "dispatch":
                 if event["clock_domain"] != clock:
                     raise ValueError("mixed coordinator clocks")
@@ -411,6 +421,7 @@ def phase_profile(events, graph, headers=None):
         "action_kinds": dict(by_kind),
         "worker_actions": trace["by_node"],
         "step_seconds": (end - begin) / 1e9,
+        "observation_window_end": window_end,
         "mean_busy_compiler_slots": sum(k * v for k, v in histogram.items()) / (end - begin),
         "compiler_occupancy_seconds": {str(k): v / 1e9 for k, v in sorted(histogram.items())},
         "compiler_cpu_seconds": trace["observed_compiler_cpu_seconds"],

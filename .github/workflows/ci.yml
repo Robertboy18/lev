@@ -65,6 +65,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Verify and replay the four-node import traces
+        shell: bash
+        run: |
+          set -eu
+          results=benchmarks/lakefleet/results
+          archive="$results/mathlib-phase-436.tar.gz"
+          python3 scripts/analyze-lakefleet.py verify-package "$archive"
+          evidence=$(mktemp -d)
+          tar -xzf "$archive" -C "$evidence"
+          for study in "$evidence"/*/study.json; do
+            cmp "$study" "$results/mathlib-phase-436.json"
+            python3 scripts/analyze-lakefleet.py phase-study "$(dirname "$study")" > "$evidence/summary.json"
+          done
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Install elan

@@ -1,0 +1,681 @@
+{
+  "allocation": {
+    "SLURM_CPUS_PER_TASK": "8",
+    "SLURM_JOB_ID": "8792407",
+    "SLURM_JOB_NODELIST": "hpc-19-16,hpc-34-39,hpc-52-[10,15]"
+  },
+  "deferred_modules": [
+    "Mathlib.Combinatorics.SimpleGraph.Acyclic",
+    "Mathlib.Combinatorics.SimpleGraph.Circulant",
+    "Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions",
+    "Mathlib.Combinatorics.SimpleGraph.Coloring.VertexColoring",
+    "Mathlib.Combinatorics.SimpleGraph.Connectivity.EdgeConnectivity",
+    "Mathlib.Combinatorics.SimpleGraph.Connectivity.Represents",
+    "Mathlib.Combinatorics.SimpleGraph.CycleGraph",
+    "Mathlib.Combinatorics.SimpleGraph.DegreeSum",
+    "Mathlib.Combinatorics.SimpleGraph.Diam",
+    "Mathlib.Combinatorics.SimpleGraph.Ends.Properties",
+    "Mathlib.Combinatorics.SimpleGraph.Extremal.Basic",
+    "Mathlib.Combinatorics.SimpleGraph.Extremal.TuranDensity",
+    "Mathlib.Combinatorics.SimpleGraph.Extremal.Zarankiewicz",
+    "Mathlib.Combinatorics.SimpleGraph.FiveWheelLike",
+    "Mathlib.Combinatorics.SimpleGraph.Girth",
+    "Mathlib.Combinatorics.SimpleGraph.Hall",
+    "Mathlib.Combinatorics.SimpleGraph.Hamiltonian.Perm",
+    "Mathlib.Combinatorics.SimpleGraph.Matching",
+    "Mathlib.Combinatorics.SimpleGraph.Metric",
+    "Mathlib.Combinatorics.SimpleGraph.Partition",
+    "Mathlib.Combinatorics.SimpleGraph.Regularity.Equitabilise",
+    "Mathlib.Combinatorics.SimpleGraph.Regularity.Lemma",
+    "Mathlib.Combinatorics.SimpleGraph.Star",
+    "Mathlib.Combinatorics.SimpleGraph.StronglyRegular",
+    "Mathlib.Combinatorics.SimpleGraph.Triangle.Counting",
+    "Mathlib.Combinatorics.SimpleGraph.Tutte",
+    "Mathlib.Combinatorics.SimpleGraph.UniversalVerts",
+    "Mathlib.Combinatorics.SimpleGraph.VertexCover",
+    "Mathlib.Combinatorics.SimpleGraph.Walk.Chord",
+    "Mathlib.Combinatorics.SimpleGraph.Walk.Subwalks",
+    "Mathlib.LinearAlgebra.Matrix.AbsoluteValue",
+    "Mathlib.LinearAlgebra.Matrix.BaseChange",
+    "Mathlib.LinearAlgebra.Matrix.Basis",
+    "Mathlib.LinearAlgebra.Matrix.Cartan",
+    "Mathlib.LinearAlgebra.Matrix.CharP",
+    "Mathlib.LinearAlgebra.Matrix.Charpoly.Basic",
+    "Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff",
+    "Mathlib.LinearAlgebra.Matrix.Charpoly.Disc",
+    "Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs",
+    "Mathlib.LinearAlgebra.Matrix.Charpoly.FiniteField",
+    "Mathlib.LinearAlgebra.Matrix.Charpoly.Minpoly",
+    "Mathlib.LinearAlgebra.Matrix.Charpoly.Univ",
+    "Mathlib.LinearAlgebra.Matrix.Determinant.Misc",
+    "Mathlib.LinearAlgebra.Matrix.Determinant.TotallyNonneg",
+    "Mathlib.LinearAlgebra.Matrix.Determinant.TotallyUnimodular",
+    "Mathlib.LinearAlgebra.Matrix.Diagonal",
+    "Mathlib.LinearAlgebra.Matrix.DotProduct",
+    "Mathlib.LinearAlgebra.Matrix.Echelon.Decomposition",
+    "Mathlib.LinearAlgebra.Matrix.FiniteDimensional",
+    "Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card",
+    "Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.MvPolynomial",
+    "Mathlib.LinearAlgebra.Matrix.Gershgorin",
+    "Mathlib.LinearAlgebra.Matrix.HadamardMatrix",
+    "Mathlib.LinearAlgebra.Matrix.Hermitian",
+    "Mathlib.LinearAlgebra.Matrix.Hessenberg.Similarity",
+    "Mathlib.LinearAlgebra.Matrix.Ideal",
+    "Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber",
+    "Mathlib.LinearAlgebra.Matrix.IsDiag",
+    "Mathlib.LinearAlgebra.Matrix.MvPolynomial",
+    "Mathlib.LinearAlgebra.Matrix.Nondegenerate",
+    "Mathlib.LinearAlgebra.Matrix.Nonsingular",
+    "Mathlib.LinearAlgebra.Matrix.Orthogonal",
+    "Mathlib.LinearAlgebra.Matrix.Polynomial",
+    "Mathlib.LinearAlgebra.Matrix.PosDef",
+    "Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup",
+    "Mathlib.LinearAlgebra.Matrix.Rank",
+    "Mathlib.LinearAlgebra.Matrix.StdBasis",
+    "Mathlib.LinearAlgebra.Matrix.Stochastic",
+    "Mathlib.LinearAlgebra.Matrix.Symmetric",
+    "Mathlib.LinearAlgebra.Matrix.Symmetrizable",
+    "Mathlib.LinearAlgebra.Matrix.Vec",
+    "Mathlib.LinearAlgebra.Matrix.ZMatrix",
+    "Mathlib.LinearAlgebra.Matrix.ZPow"
+  ],
+  "lev_sha256": "1aec668fba5417c9465b5470593db5b48809258d5e7e4ee8d08cff563e8d2c05",
+  "modules": [
+    "Mathlib.Combinatorics.SimpleGraph.Acyclic",
+    "Mathlib.Combinatorics.SimpleGraph.AdjMatrix",
+    "Mathlib.Combinatorics.SimpleGraph.Basic",
+    "Mathlib.Combinatorics.SimpleGraph.Bipartite",
+    "Mathlib.Combinatorics.SimpleGraph.Cayley",
+    "Mathlib.Combinatorics.SimpleGraph.Circulant",
+    "Mathlib.Combinatorics.SimpleGraph.Clique",
+    "Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions",
+    "Mathlib.Combinatorics.SimpleGraph.Coloring.EdgeLabeling",
+    "Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex",
+    "Mathlib.Combinatorics.SimpleGraph.Coloring.VertexColoring",
+    "Mathlib.Combinatorics.SimpleGraph.CompleteMultipartite",
+    "Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected",
+    "Mathlib.Combinatorics.SimpleGraph.Connectivity.EdgeConnectivity",
+    "Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite",
+    "Mathlib.Combinatorics.SimpleGraph.Connectivity.Represents",
+    "Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph",
+    "Mathlib.Combinatorics.SimpleGraph.Copy",
+    "Mathlib.Combinatorics.SimpleGraph.CycleGraph",
+    "Mathlib.Combinatorics.SimpleGraph.Dart",
+    "Mathlib.Combinatorics.SimpleGraph.DegreeSum",
+    "Mathlib.Combinatorics.SimpleGraph.DeleteEdges",
+    "Mathlib.Combinatorics.SimpleGraph.Density",
+    "Mathlib.Combinatorics.SimpleGraph.Diam",
+    "Mathlib.Combinatorics.SimpleGraph.Ends.Defs",
+    "Mathlib.Combinatorics.SimpleGraph.Ends.Properties",
+    "Mathlib.Combinatorics.SimpleGraph.Extremal.Basic",
+    "Mathlib.Combinatorics.SimpleGraph.Extremal.ErdosStoneSimonovits",
+    "Mathlib.Combinatorics.SimpleGraph.Extremal.Turan",
+    "Mathlib.Combinatorics.SimpleGraph.Extremal.TuranDensity",
+    "Mathlib.Combinatorics.SimpleGraph.Extremal.Zarankiewicz",
+    "Mathlib.Combinatorics.SimpleGraph.Finite",
+    "Mathlib.Combinatorics.SimpleGraph.Finsubgraph",
+    "Mathlib.Combinatorics.SimpleGraph.FiveWheelLike",
+    "Mathlib.Combinatorics.SimpleGraph.Girth",
+    "Mathlib.Combinatorics.SimpleGraph.Hall",
+    "Mathlib.Combinatorics.SimpleGraph.Hamiltonian",
+    "Mathlib.Combinatorics.SimpleGraph.Hamiltonian.Perm",
+    "Mathlib.Combinatorics.SimpleGraph.Hasse",
+    "Mathlib.Combinatorics.SimpleGraph.IncMatrix",
+    "Mathlib.Combinatorics.SimpleGraph.Init",
+    "Mathlib.Combinatorics.SimpleGraph.LapMatrix",
+    "Mathlib.Combinatorics.SimpleGraph.LineGraph",
+    "Mathlib.Combinatorics.SimpleGraph.Maps",
+    "Mathlib.Combinatorics.SimpleGraph.Matching",
+    "Mathlib.Combinatorics.SimpleGraph.Metric",
+    "Mathlib.Combinatorics.SimpleGraph.Operations",
+    "Mathlib.Combinatorics.SimpleGraph.Partition",
+    "Mathlib.Combinatorics.SimpleGraph.Paths",
+    "Mathlib.Combinatorics.SimpleGraph.Prod",
+    "Mathlib.Combinatorics.SimpleGraph.Regularity.Bound",
+    "Mathlib.Combinatorics.SimpleGraph.Regularity.Chunk",
+    "Mathlib.Combinatorics.SimpleGraph.Regularity.Energy",
+    "Mathlib.Combinatorics.SimpleGraph.Regularity.Equitabilise",
+    "Mathlib.Combinatorics.SimpleGraph.Regularity.Increment",
+    "Mathlib.Combinatorics.SimpleGraph.Regularity.Lemma",
+    "Mathlib.Combinatorics.SimpleGraph.Regularity.Uniform",
+    "Mathlib.Combinatorics.SimpleGraph.Star",
+    "Mathlib.Combinatorics.SimpleGraph.StronglyRegular",
+    "Mathlib.Combinatorics.SimpleGraph.Subgraph",
+    "Mathlib.Combinatorics.SimpleGraph.Sum",
+    "Mathlib.Combinatorics.SimpleGraph.Trails",
+    "Mathlib.Combinatorics.SimpleGraph.Triangle.Basic",
+    "Mathlib.Combinatorics.SimpleGraph.Triangle.Counting",
+    "Mathlib.Combinatorics.SimpleGraph.Triangle.Removal",
+    "Mathlib.Combinatorics.SimpleGraph.Triangle.Tripartite",
+    "Mathlib.Combinatorics.SimpleGraph.Tutte",
+    "Mathlib.Combinatorics.SimpleGraph.UnitDistance.Basic",
+    "Mathlib.Combinatorics.SimpleGraph.UniversalVerts",
+    "Mathlib.Combinatorics.SimpleGraph.VertexCover",
+    "Mathlib.Combinatorics.SimpleGraph.Walk.Basic",
+    "Mathlib.Combinatorics.SimpleGraph.Walk.Chord",
+    "Mathlib.Combinatorics.SimpleGraph.Walk.Counting",
+    "Mathlib.Combinatorics.SimpleGraph.Walk.Decomp",
+    "Mathlib.Combinatorics.SimpleGraph.Walk.Maps",
+    "Mathlib.Combinatorics.SimpleGraph.Walk.Operations",
+    "Mathlib.Combinatorics.SimpleGraph.Walk.Subwalks",
+    "Mathlib.Combinatorics.SimpleGraph.Walk.Traversal",
+    "Mathlib.LinearAlgebra.Matrix.AbsoluteValue",
+    "Mathlib.LinearAlgebra.Matrix.Action",
+    "Mathlib.LinearAlgebra.Matrix.Adjugate",
+    "Mathlib.LinearAlgebra.Matrix.Array",
+    "Mathlib.LinearAlgebra.Matrix.BaseChange",
+    "Mathlib.LinearAlgebra.Matrix.Basis",
+    "Mathlib.LinearAlgebra.Matrix.Bilinear",
+    "Mathlib.LinearAlgebra.Matrix.BilinearForm",
+    "Mathlib.LinearAlgebra.Matrix.Block",
+    "Mathlib.LinearAlgebra.Matrix.Cartan",
+    "Mathlib.LinearAlgebra.Matrix.Cartan.Basic",
+    "Mathlib.LinearAlgebra.Matrix.Cartan.Realisation",
+    "Mathlib.LinearAlgebra.Matrix.CharP",
+    "Mathlib.LinearAlgebra.Matrix.Charpoly.Basic",
+    "Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff",
+    "Mathlib.LinearAlgebra.Matrix.Charpoly.Disc",
+    "Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs",
+    "Mathlib.LinearAlgebra.Matrix.Charpoly.FiniteField",
+    "Mathlib.LinearAlgebra.Matrix.Charpoly.LinearMap",
+    "Mathlib.LinearAlgebra.Matrix.Charpoly.Minpoly",
+    "Mathlib.LinearAlgebra.Matrix.Charpoly.Univ",
+    "Mathlib.LinearAlgebra.Matrix.Circulant",
+    "Mathlib.LinearAlgebra.Matrix.ConjTranspose",
+    "Mathlib.LinearAlgebra.Matrix.Defs",
+    "Mathlib.LinearAlgebra.Matrix.Determinant.Basic",
+    "Mathlib.LinearAlgebra.Matrix.Determinant.Bird.Correctness",
+    "Mathlib.LinearAlgebra.Matrix.Determinant.Bird.Defs",
+    "Mathlib.LinearAlgebra.Matrix.Determinant.Misc",
+    "Mathlib.LinearAlgebra.Matrix.Determinant.TotallyNonneg",
+    "Mathlib.LinearAlgebra.Matrix.Determinant.TotallyUnimodular",
+    "Mathlib.LinearAlgebra.Matrix.Diagonal",
+    "Mathlib.LinearAlgebra.Matrix.DotProduct",
+    "Mathlib.LinearAlgebra.Matrix.Dual",
+    "Mathlib.LinearAlgebra.Matrix.DualNumber",
+    "Mathlib.LinearAlgebra.Matrix.Echelon.Basic",
+    "Mathlib.LinearAlgebra.Matrix.Echelon.Decomposition",
+    "Mathlib.LinearAlgebra.Matrix.Echelon.Pivot",
+    "Mathlib.LinearAlgebra.Matrix.ElementaryRowOperations",
+    "Mathlib.LinearAlgebra.Matrix.FiniteDimensional",
+    "Mathlib.LinearAlgebra.Matrix.FixedDetMatrices",
+    "Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic",
+    "Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card",
+    "Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs",
+    "Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.FinTwo",
+    "Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.MvPolynomial",
+    "Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective",
+    "Mathlib.LinearAlgebra.Matrix.Gershgorin",
+    "Mathlib.LinearAlgebra.Matrix.Hadamard",
+    "Mathlib.LinearAlgebra.Matrix.HadamardMatrix",
+    "Mathlib.LinearAlgebra.Matrix.Hermitian",
+    "Mathlib.LinearAlgebra.Matrix.Hessenberg.Defs",
+    "Mathlib.LinearAlgebra.Matrix.Hessenberg.Similarity",
+    "Mathlib.LinearAlgebra.Matrix.Ideal",
+    "Mathlib.LinearAlgebra.Matrix.Integer",
+    "Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber",
+    "Mathlib.LinearAlgebra.Matrix.Invertible",
+    "Mathlib.LinearAlgebra.Matrix.Irreducible.Defs",
+    "Mathlib.LinearAlgebra.Matrix.IsDiag",
+    "Mathlib.LinearAlgebra.Matrix.Kronecker",
+    "Mathlib.LinearAlgebra.Matrix.Module",
+    "Mathlib.LinearAlgebra.Matrix.MvPolynomial",
+    "Mathlib.LinearAlgebra.Matrix.Nondegenerate",
+    "Mathlib.LinearAlgebra.Matrix.Nonsingular",
+    "Mathlib.LinearAlgebra.Matrix.NonsingularInverse",
+    "Mathlib.LinearAlgebra.Matrix.Notation",
+    "Mathlib.LinearAlgebra.Matrix.Orthogonal",
+    "Mathlib.LinearAlgebra.Matrix.Permanent",
+    "Mathlib.LinearAlgebra.Matrix.Permutation",
+    "Mathlib.LinearAlgebra.Matrix.Polynomial",
+    "Mathlib.LinearAlgebra.Matrix.PosDef",
+    "Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup",
+    "Mathlib.LinearAlgebra.Matrix.Rank",
+    "Mathlib.LinearAlgebra.Matrix.Reindex",
+    "Mathlib.LinearAlgebra.Matrix.RowCol",
+    "Mathlib.LinearAlgebra.Matrix.SchurComplement",
+    "Mathlib.LinearAlgebra.Matrix.SemiringInverse",
+    "Mathlib.LinearAlgebra.Matrix.SesquilinearForm",
+    "Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup",
+    "Mathlib.LinearAlgebra.Matrix.StdBasis",
+    "Mathlib.LinearAlgebra.Matrix.Stochastic",
+    "Mathlib.LinearAlgebra.Matrix.Swap",
+    "Mathlib.LinearAlgebra.Matrix.Symmetric",
+    "Mathlib.LinearAlgebra.Matrix.Symmetrizable",
+    "Mathlib.LinearAlgebra.Matrix.ToLin",
+    "Mathlib.LinearAlgebra.Matrix.ToLinearEquiv",
+    "Mathlib.LinearAlgebra.Matrix.Trace",
+    "Mathlib.LinearAlgebra.Matrix.Transvection",
+    "Mathlib.LinearAlgebra.Matrix.Unique",
+    "Mathlib.LinearAlgebra.Matrix.Vec",
+    "Mathlib.LinearAlgebra.Matrix.WithConv",
+    "Mathlib.LinearAlgebra.Matrix.ZMatrix",
+    "Mathlib.LinearAlgebra.Matrix.ZPow"
+  ],
+  "revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "runs": [
+    {
+      "action_kinds": {
+        "lean": 170
+      },
+      "arm": "default-start-4",
+      "mode": "ordinary",
+      "nodes": 4,
+      "output_files": 1190,
+      "seconds": 156.3176950123161,
+      "slots_per_node": 4,
+      "stock_equal": true,
+      "stock_freshness": "All targets up-to-date (6408 jobs).",
+      "worker_actions": {
+        "hpc-19-16.cm.cluster": 65,
+        "hpc-34-39.cm.cluster": 40,
+        "hpc-52-10.cm.cluster": 37,
+        "hpc-52-15.cm.cluster": 28
+      }
+    },
+    {
+      "action_kinds": {
+        "lean": 170
+      },
+      "arm": "default-start-8",
+      "mode": "ordinary",
+      "nodes": 4,
+      "output_files": 1190,
+      "seconds": 121.52429724484682,
+      "slots_per_node": 8,
+      "stock_equal": true,
+      "stock_freshness": "All targets up-to-date (6408 jobs).",
+      "worker_actions": {
+        "hpc-19-16.cm.cluster": 48,
+        "hpc-34-39.cm.cluster": 41,
+        "hpc-52-10.cm.cluster": 40,
+        "hpc-52-15.cm.cluster": 41
+      }
+    },
+    {
+      "action_kinds": {
+        "lean": 170,
+        "leanir": 73
+      },
+      "arm": "pair1-4-ordinary",
+      "mode": "ordinary",
+      "nodes": 4,
+      "output_files": 1190,
+      "seconds": 154.743183221668,
+      "slots_per_node": 4,
+      "stock_equal": true,
+      "stock_freshness": "All targets up-to-date (6408 jobs).",
+      "worker_actions": {
+        "hpc-19-16.cm.cluster": 80,
+        "hpc-34-39.cm.cluster": 57,
+        "hpc-52-10.cm.cluster": 56,
+        "hpc-52-15.cm.cluster": 50
+      }
+    },
+    {
+      "action_kinds": {
+        "lean": 170,
+        "leanir": 73
+      },
+      "arm": "pair1-4-pipeline",
+      "mode": "pipeline",
+      "nodes": 4,
+      "output_files": 1190,
+      "seconds": 140.14923908933997,
+      "slots_per_node": 4,
+      "stock_equal": true,
+      "stock_freshness": "All targets up-to-date (6408 jobs).",
+      "worker_actions": {
+        "hpc-19-16.cm.cluster": 72,
+        "hpc-34-39.cm.cluster": 62,
+        "hpc-52-10.cm.cluster": 56,
+        "hpc-52-15.cm.cluster": 53
+      }
+    },
+    {
+      "action_kinds": {
+        "lean": 170,
+        "leanir": 73
+      },
+      "arm": "pair1-8-pipeline",
+      "mode": "pipeline",
+      "nodes": 4,
+      "output_files": 1190,
+      "seconds": 125.64489016495645,
+      "slots_per_node": 8,
+      "stock_equal": true,
+      "stock_freshness": "All targets up-to-date (6408 jobs).",
+      "worker_actions": {
+        "hpc-19-16.cm.cluster": 71,
+        "hpc-34-39.cm.cluster": 62,
+        "hpc-52-10.cm.cluster": 54,
+        "hpc-52-15.cm.cluster": 56
+      }
+    },
+    {
+      "action_kinds": {
+        "lean": 170,
+        "leanir": 73
+      },
+      "arm": "pair1-8-ordinary",
+      "mode": "ordinary",
+      "nodes": 4,
+      "output_files": 1190,
+      "seconds": 136.71961615607142,
+      "slots_per_node": 8,
+      "stock_equal": true,
+      "stock_freshness": "All targets up-to-date (6408 jobs).",
+      "worker_actions": {
+        "hpc-19-16.cm.cluster": 67,
+        "hpc-34-39.cm.cluster": 61,
+        "hpc-52-10.cm.cluster": 54,
+        "hpc-52-15.cm.cluster": 61
+      }
+    },
+    {
+      "action_kinds": {
+        "lean": 170,
+        "leanir": 73
+      },
+      "arm": "pair2-8-ordinary",
+      "mode": "ordinary",
+      "nodes": 4,
+      "output_files": 1190,
+      "seconds": 123.56095925718546,
+      "slots_per_node": 8,
+      "stock_equal": true,
+      "stock_freshness": "All targets up-to-date (6408 jobs).",
+      "worker_actions": {
+        "hpc-19-16.cm.cluster": 68,
+        "hpc-34-39.cm.cluster": 60,
+        "hpc-52-10.cm.cluster": 53,
+        "hpc-52-15.cm.cluster": 62
+      }
+    },
+    {
+      "action_kinds": {
+        "lean": 170,
+        "leanir": 73
+      },
+      "arm": "pair2-8-pipeline",
+      "mode": "pipeline",
+      "nodes": 4,
+      "output_files": 1190,
+      "seconds": 124.99840600788593,
+      "slots_per_node": 8,
+      "stock_equal": true,
+      "stock_freshness": "All targets up-to-date (6408 jobs).",
+      "worker_actions": {
+        "hpc-19-16.cm.cluster": 68,
+        "hpc-34-39.cm.cluster": 63,
+        "hpc-52-10.cm.cluster": 60,
+        "hpc-52-15.cm.cluster": 52
+      }
+    },
+    {
+      "action_kinds": {
+        "lean": 170,
+        "leanir": 73
+      },
+      "arm": "pair2-4-pipeline",
+      "mode": "pipeline",
+      "nodes": 4,
+      "output_files": 1190,
+      "seconds": 148.21604117378592,
+      "slots_per_node": 4,
+      "stock_equal": true,
+      "stock_freshness": "All targets up-to-date (6408 jobs).",
+      "worker_actions": {
+        "hpc-19-16.cm.cluster": 73,
+        "hpc-34-39.cm.cluster": 63,
+        "hpc-52-10.cm.cluster": 57,
+        "hpc-52-15.cm.cluster": 50
+      }
+    },
+    {
+      "action_kinds": {
+        "lean": 170,
+        "leanir": 73
+      },
+      "arm": "pair2-4-ordinary",
+      "mode": "ordinary",
+      "nodes": 4,
+      "output_files": 1190,
+      "seconds": 132.59243602119386,
+      "slots_per_node": 4,
+      "stock_equal": true,
+      "stock_freshness": "All targets up-to-date (6408 jobs).",
+      "worker_actions": {
+        "hpc-19-16.cm.cluster": 75,
+        "hpc-34-39.cm.cluster": 63,
+        "hpc-52-10.cm.cluster": 50,
+        "hpc-52-15.cm.cluster": 55
+      }
+    },
+    {
+      "action_kinds": {
+        "lean": 170
+      },
+      "arm": "default-end-8",
+      "mode": "ordinary",
+      "nodes": 4,
+      "output_files": 1190,
+      "seconds": 137.72113569639623,
+      "slots_per_node": 8,
+      "stock_equal": true,
+      "stock_freshness": "All targets up-to-date (6408 jobs).",
+      "worker_actions": {
+        "hpc-19-16.cm.cluster": 49,
+        "hpc-34-39.cm.cluster": 42,
+        "hpc-52-10.cm.cluster": 40,
+        "hpc-52-15.cm.cluster": 39
+      }
+    },
+    {
+      "action_kinds": {
+        "lean": 170
+      },
+      "arm": "default-end-4",
+      "mode": "ordinary",
+      "nodes": 4,
+      "output_files": 1190,
+      "seconds": 133.77794561348855,
+      "slots_per_node": 4,
+      "stock_equal": true,
+      "stock_freshness": "All targets up-to-date (6408 jobs).",
+      "worker_actions": {
+        "hpc-19-16.cm.cluster": 52,
+        "hpc-34-39.cm.cluster": 45,
+        "hpc-52-10.cm.cluster": 38,
+        "hpc-52-15.cm.cluster": 35
+      }
+    }
+  ],
+  "runtime": {
+    "driver_sha256": "d5b28490ba08f8ad4a6e1ab4d35224cdb437b504c140c8b73ad44809b1d2f65c",
+    "lev_version": "2.1.0",
+    "pipeline_driver_sha256": "f525f0a694d0a349197df0f69a6f54fd926449e5a42c450131cec634dbfa9e81",
+    "pipeline_toolchain": "leanprover/lean4:v4.36.0",
+    "worker_sha256": "437cccea6c4b506c87a9706fdfa4c3d2cc963aae125f5d75c124a2c49af5c66e"
+  },
+  "stock_exclusions": [
+    {
+      "log": "stock-eligibility-0",
+      "modules": [
+        "Mathlib.Combinatorics.SimpleGraph.Init",
+        "Mathlib.LinearAlgebra.Matrix.Defs"
+      ]
+    },
+    {
+      "log": "stock-eligibility-1",
+      "modules": [
+        "Mathlib.Combinatorics.SimpleGraph.Basic",
+        "Mathlib.LinearAlgebra.Matrix.Action",
+        "Mathlib.LinearAlgebra.Matrix.Array",
+        "Mathlib.LinearAlgebra.Matrix.Bilinear",
+        "Mathlib.LinearAlgebra.Matrix.ConjTranspose",
+        "Mathlib.LinearAlgebra.Matrix.Determinant.Bird.Defs",
+        "Mathlib.LinearAlgebra.Matrix.DualNumber",
+        "Mathlib.LinearAlgebra.Matrix.Integer",
+        "Mathlib.LinearAlgebra.Matrix.Irreducible.Defs",
+        "Mathlib.LinearAlgebra.Matrix.Module",
+        "Mathlib.LinearAlgebra.Matrix.Unique"
+      ]
+    },
+    {
+      "log": "stock-eligibility-2",
+      "modules": [
+        "Mathlib.Combinatorics.SimpleGraph.Cayley",
+        "Mathlib.Combinatorics.SimpleGraph.Dart",
+        "Mathlib.Combinatorics.SimpleGraph.Density",
+        "Mathlib.LinearAlgebra.Matrix.Circulant",
+        "Mathlib.LinearAlgebra.Matrix.Invertible",
+        "Mathlib.LinearAlgebra.Matrix.RowCol"
+      ]
+    },
+    {
+      "log": "stock-eligibility-3",
+      "modules": [
+        "Mathlib.Combinatorics.SimpleGraph.Maps",
+        "Mathlib.Combinatorics.SimpleGraph.Regularity.Energy",
+        "Mathlib.Combinatorics.SimpleGraph.Regularity.Uniform",
+        "Mathlib.Combinatorics.SimpleGraph.Walk.Basic",
+        "Mathlib.LinearAlgebra.Matrix.Notation",
+        "Mathlib.LinearAlgebra.Matrix.Permanent",
+        "Mathlib.LinearAlgebra.Matrix.SemiringInverse"
+      ]
+    },
+    {
+      "log": "stock-eligibility-4",
+      "modules": [
+        "Mathlib.Combinatorics.SimpleGraph.Finite",
+        "Mathlib.Combinatorics.SimpleGraph.Walk.Traversal",
+        "Mathlib.LinearAlgebra.Matrix.Determinant.Basic",
+        "Mathlib.LinearAlgebra.Matrix.ToLin",
+        "Mathlib.LinearAlgebra.Matrix.Trace"
+      ]
+    },
+    {
+      "log": "stock-eligibility-5",
+      "modules": [
+        "Mathlib.Combinatorics.SimpleGraph.Coloring.EdgeLabeling",
+        "Mathlib.Combinatorics.SimpleGraph.DeleteEdges",
+        "Mathlib.Combinatorics.SimpleGraph.IncMatrix",
+        "Mathlib.Combinatorics.SimpleGraph.Regularity.Bound",
+        "Mathlib.Combinatorics.SimpleGraph.Walk.Operations",
+        "Mathlib.LinearAlgebra.Matrix.Adjugate",
+        "Mathlib.LinearAlgebra.Matrix.Determinant.Bird.Correctness",
+        "Mathlib.LinearAlgebra.Matrix.Dual",
+        "Mathlib.LinearAlgebra.Matrix.Hadamard",
+        "Mathlib.LinearAlgebra.Matrix.Kronecker",
+        "Mathlib.LinearAlgebra.Matrix.Reindex"
+      ]
+    },
+    {
+      "log": "stock-eligibility-6",
+      "modules": [
+        "Mathlib.Combinatorics.SimpleGraph.Regularity.Chunk",
+        "Mathlib.Combinatorics.SimpleGraph.Subgraph",
+        "Mathlib.Combinatorics.SimpleGraph.Walk.Maps",
+        "Mathlib.LinearAlgebra.Matrix.NonsingularInverse",
+        "Mathlib.LinearAlgebra.Matrix.Transvection",
+        "Mathlib.LinearAlgebra.Matrix.WithConv"
+      ]
+    },
+    {
+      "log": "stock-eligibility-7",
+      "modules": [
+        "Mathlib.Combinatorics.SimpleGraph.Copy",
+        "Mathlib.Combinatorics.SimpleGraph.Finsubgraph",
+        "Mathlib.Combinatorics.SimpleGraph.Operations",
+        "Mathlib.Combinatorics.SimpleGraph.Regularity.Increment",
+        "Mathlib.Combinatorics.SimpleGraph.Walk.Decomp",
+        "Mathlib.LinearAlgebra.Matrix.Block",
+        "Mathlib.LinearAlgebra.Matrix.SchurComplement",
+        "Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup"
+      ]
+    },
+    {
+      "log": "stock-eligibility-8",
+      "modules": [
+        "Mathlib.Combinatorics.SimpleGraph.LineGraph",
+        "Mathlib.Combinatorics.SimpleGraph.Paths",
+        "Mathlib.Combinatorics.SimpleGraph.UnitDistance.Basic",
+        "Mathlib.LinearAlgebra.Matrix.Charpoly.LinearMap",
+        "Mathlib.LinearAlgebra.Matrix.Echelon.Basic",
+        "Mathlib.LinearAlgebra.Matrix.FixedDetMatrices",
+        "Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs",
+        "Mathlib.LinearAlgebra.Matrix.Hessenberg.Defs"
+      ]
+    },
+    {
+      "log": "stock-eligibility-9",
+      "modules": [
+        "Mathlib.Combinatorics.SimpleGraph.Clique",
+        "Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected",
+        "Mathlib.Combinatorics.SimpleGraph.Walk.Counting",
+        "Mathlib.LinearAlgebra.Matrix.Echelon.Pivot",
+        "Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic",
+        "Mathlib.LinearAlgebra.Matrix.ToLinearEquiv"
+      ]
+    },
+    {
+      "log": "stock-eligibility-10",
+      "modules": [
+        "Mathlib.Combinatorics.SimpleGraph.AdjMatrix",
+        "Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex",
+        "Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite",
+        "Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph",
+        "Mathlib.Combinatorics.SimpleGraph.Ends.Defs",
+        "Mathlib.Combinatorics.SimpleGraph.Extremal.Turan",
+        "Mathlib.Combinatorics.SimpleGraph.Hamiltonian",
+        "Mathlib.Combinatorics.SimpleGraph.Trails",
+        "Mathlib.Combinatorics.SimpleGraph.Triangle.Basic",
+        "Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.FinTwo",
+        "Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective",
+        "Mathlib.LinearAlgebra.Matrix.SesquilinearForm"
+      ]
+    },
+    {
+      "log": "stock-eligibility-11",
+      "modules": [
+        "Mathlib.Combinatorics.SimpleGraph.Bipartite",
+        "Mathlib.Combinatorics.SimpleGraph.Sum",
+        "Mathlib.Combinatorics.SimpleGraph.Triangle.Removal",
+        "Mathlib.Combinatorics.SimpleGraph.Triangle.Tripartite",
+        "Mathlib.LinearAlgebra.Matrix.BilinearForm"
+      ]
+    },
+    {
+      "log": "stock-eligibility-12",
+      "modules": [
+        "Mathlib.Combinatorics.SimpleGraph.LapMatrix",
+        "Mathlib.Combinatorics.SimpleGraph.Prod",
+        "Mathlib.LinearAlgebra.Matrix.Cartan.Basic",
+        "Mathlib.LinearAlgebra.Matrix.Permutation"
+      ]
+    },
+    {
+      "log": "stock-eligibility-13",
+      "modules": [
+        "Mathlib.Combinatorics.SimpleGraph.Hasse",
+        "Mathlib.LinearAlgebra.Matrix.Cartan.Realisation",
+        "Mathlib.LinearAlgebra.Matrix.Swap"
+      ]
+    },
+    {
+      "log": "stock-eligibility-14",
+      "modules": [
+        "Mathlib.Combinatorics.SimpleGraph.CompleteMultipartite",
+        "Mathlib.LinearAlgebra.Matrix.ElementaryRowOperations"
+      ]
+    },
+    {
+      "log": "stock-eligibility-15",
+      "modules": [
+        "Mathlib.Combinatorics.SimpleGraph.Extremal.ErdosStoneSimonovits"
+      ]
+    }
+  ],
+  "toolchain": "leanprover/lean4:v4.36.0"
+}

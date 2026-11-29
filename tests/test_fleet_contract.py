@@ -295,6 +295,10 @@ class Contract(unittest.TestCase):
             path.write_text("".join(json.dumps(row) + "\n" for row in sorted(rows, key=lambda x:x["monotonic_ns"])))
             with self.assertRaisesRegex(ValueError, "one clock"):
                 analysis.phase_profile(path, graph)
+            event(38, "lake_exit", exit_code=0)
+            path.write_text("".join(json.dumps(row) + "\n" for row in sorted(rows, key=lambda x:x["monotonic_ns"])))
+            other_host = analysis.phase_profile(path, graph)
+            self.assertEqual((other_host["observation_window_end"], other_host["step_seconds"]), ("lake_exit", 38))
         self.assertEqual(profile["early_consumers"], 2)
         self.assertEqual(profile["cross_host_simultaneous_edges"], 1)
         self.assertEqual(profile["wall_seconds_with_related_compilers_overlapping"], 10)

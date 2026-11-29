@@ -26,7 +26,7 @@ Run the fixture on an allocated CPU node with the stable 4.36.0 toolchain instal
 python3 benchmarks/lakefleet/import_pipeline.py --pairs 8
 ```
 
-The archived four-node Mathlib run dispatched 9,117 `lean` actions and zero separate `leanir` actions. Measuring this opportunity on that workload requires enabling deferred compilation for eligible modules and charging its overhead. A full-build comparison needs stock Lake and the modified scheduler with the same setting on both one and multiple nodes, plus the original unmodified configuration. [Mathlib run](results/mathlib-16.json)
+The archived four-node Mathlib run dispatched 9,117 `lean` actions and zero separate `leanir` actions. Its mean occupancy was 14.33 of 16 compiler slots over the Fleet step. That build measures parallelism across independent modules. The selective Mathlib experiment below measures what happens when the two phases can run separately. [Full Mathlib run](results/mathlib-16.json)
 
 ## Which wait affects the final target?
 
@@ -71,3 +71,57 @@ The final driver ran on `hpc-90-29` and `hpc-90-30` in Slurm job `8791181`. Both
 Stock Lake on one node took 13.31 s. Each arm rebuilt the project from empty outputs. With a cached coordinator, each scheduling policy won one of the two paired comparisons. Reusing the coordinator was the clearest improvement on this target. Fleet had four allocated CPUs versus stock’s two, and the table contains only one or two observations per cell.
 
 As a compatibility check, we also built `+Aesop.Options:irArts` from the unmodified pinned Aesop project on two one-CPU nodes. Both workers compiled two modules. All 28 outputs matched stock Lake, which accepted all nine jobs as current. [Run index](results/import-build-436.json) · [Raw logs, event streams, executed benchmark scripts and SHA-256 manifest](results/import-build-436.tar.gz)
+
+## A four-node rebuild on Mathlib
+
+We chose every module below `Mathlib.LinearAlgebra.Matrix` and `Mathlib.Combinatorics.SimpleGraph` at revision `fc4f59e5`. The selection has 170 modules, 234 direct imports between them, and a transitive closure of 3,197 modules. Every timed arm removed the selected outputs, retained the same built dependencies, and requested all 170 `:irArts` targets. All four Xeon Platinum 8352Y nodes stayed in the same allocation. We used one thread per compiler, prewarmed both native coordinators, and ran the two schedulers in both orders at each slot count.
+
+On stable Lean 4.36.0, deferring compilation for all 170 modules made stock `leanir` fail on generated declarations, including an optimized `Equiv.refl` reference needed for `Matrix.of`. We kept each failing module on ordinary compilation and repeated stock validation. This left 73 modules with separate IR and 97 compiling normally. We rebuilt stock reference outputs separately for the original and selective profiles. The archive includes all 16 rounds of exclusions and the successful final preflight.
+
+Changing that compiler setting itself changed the stock bytes of 198 files, including 73 IR files and 73 IR signatures. We compare each Fleet run with its own profile's stock inventory, covering the public, server and private oleans, ilean, IR, IR signature and generated C for each module. Stock Lake subsequently checks the freshness of the entire 6,408-job target closure.
+
+| Four-node layout | Pair | Ordinary, 73 split | Pipelined, 73 split | Simultaneous import pairs on different hosts | Wall time with related compilers overlapping |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 4 slots per node | 1 | 154.74 s | 140.15 s | 12 | 27.31 s |
+| 4 slots per node | 2 | 132.59 s | 148.22 s | 9 | 24.05 s |
+| 8 slots per node | 1 | 136.72 s | 125.64 s | 11 | 22.32 s |
+| 8 slots per node | 2 | 123.56 s | 125.00 s | 12 | 22.91 s |
+
+With the project's original settings, Fleet rebuilt the same modules in **156.32 and 133.78 s** at 16 slots, and **121.52 and 137.72 s** at 32 slots. These controls bracket the scheduler pairs. They ran 170 elaborations and no separate IR jobs. The fastest single observation used the original profile with 32 slots. All twelve runs rebuilt on all four hosts, matched the corresponding stock reference on 1,190 files, and passed ordinary Lake freshness. Slurm charged 28.72 CPU-hours for the whole allocation, including preflight, tests, and time with unused slots.
+
+![Paired ordinary and pipelined build times at 16 and 32 total slots](results/mathlib-phase-pairs-436.png)
+
+In every pipelined run, 14 importers began checking before a direct dependency finished generating IR. In every ordinary run, zero did. Each scheduler finished earlier once at each slot count. Across all eight selective-profile traces, the longest chain in the fixed-duration direct-edge model ran through 14 matrix modules and ended at `Mathlib.LinearAlgebra.Matrix.Cartan.Realisation`. Releasing the candidate waits leaves that chain intact. Other modules can start earlier while the final target still waits for that chain. The measured time also includes queueing, setup, and publication.
+
+[Run index, pins and stock exclusions](results/mathlib-phase-436.json) · [Checksummed compiler events, stock inventories, build logs and executed scripts](results/mathlib-phase-436.tar.gz). Verify the archive with `python3 scripts/analyze-lakefleet.py verify-package mathlib-phase-436.tar.gz`. After extraction, run `phase-study` on the contained directory to regenerate the profiles, critical chains and paired ratios.
+
+### Reproduce or select another split set
+
+Start on a CPU node with a built checkout of the pinned Mathlib revision and the pinned dependencies. Use a fresh study directory on shared storage. Preparation copies the dependency builds, selected artifacts, and compiler driver into a private workspace. The runner can then execute the full matrix in one allocation with at least eight CPUs per node.
+
+```sh
+LEV="$PWD/target/debug/lev"
+"$LEV" --project "$MATHLIB" inspect imports --json > "$SHARED/imports.json"
+python3 benchmarks/lakefleet/phase_scaling.py "$SHARED/study" --prepare-from "$MATHLIB" \
+  --imports "$SHARED/imports.json" --lev "$LEV"
+python3 benchmarks/lakefleet/phase_scaling.py "$SHARED/study" --slots 4 8
+python3 scripts/analyze-lakefleet.py phase-study "$SHARED/study" > "$SHARED/summary.json"
+python3 scripts/analyze-lakefleet.py phase-plot "$SHARED/study/study.json" "$SHARED/pairs.png"
+```
+
+For one trace, use `phases EVENTS.jsonl IMPORTS.json --headers HEADERS.jsonl`. The header reader uses Lean's own import parser. The profile counts direct consumers that started before their producer finished publishing IR, simultaneous compiler processes on different hosts, and the total wall time covered by those intervals. Several pairs can overlap during the same second. The profile counts that second once. It also reports observed process durations and the longest dependency chain in a direct-edge model. Setup, transitive promotion and finite-worker scheduling can extend real completion time beyond the modeled span.
+
+All compiler timings use observations on the coordinator's clock. When Slurm puts the submitting process on a different host, `observation_window_end` records that the occupancy calculation ends at Lake's exit on the coordinator. The benchmark's outer wall timer always includes the return from Slurm.
+
+Of the 73 stock-compatible deferred modules, 40 touch one of the 33 direct edges that the driver could release early on this workload. The other 33 produce an extra compiler invocation without such an edge in the measured graph. To test just the 40, save `.fixed_work_model.participating_deferred_modules` from a deferred trace's profile as a JSON array and pass it to the runner with `--defer-list FILE` in a new prepared study directory. Every target is still rebuilt and the new configuration gets its own stock reference. The measurements here used all 73.
+
+## How much do the setup files cost to send?
+
+The original-profile Fleet trace forwarded 145.59 MB of Lake setup data for 170 compiler actions. The selective profile forwarded about 212 MB for 243 actions. We replayed the same 170 modules' setup files from the pinned reference workspace over one persistent TCP connection between two CPU nodes. The files totaled 167.23 MB in that checkout because the setup records include workspace paths.
+
+Across four alternating pairs, sending the original bytes and checking them at the receiver took a median **1.426 s**. Compressing each file with zlib level 1, sending it, decompressing it and checking the same bytes took **0.711 s**. The payload fell to **6.36 MB**. Median sender CPU time rose from 0.10 s to 0.70 s. The experiment excludes filesystem reads and compiler time. It measures one stream on this cluster. Fleet's production builds above use the original bytes. [Transport samples and all input digests](results/setup-transport-436.json)
+
+```sh
+srun --nodes=2 --ntasks=2 --ntasks-per-node=1 --cpus-per-task=1 --kill-on-bad-exit=1 \
+  python3 benchmarks/lakefleet/setup_transport.py "$MATHLIB" "$SHARED/study/selection.json" "$SHARED/transport"
+```

@@ -4,6 +4,8 @@ This suite measures the project's own Lake build on Linux CPU nodes. Source and 
 
 The import-pipelining experiment measures when a batch importer can start while its dependency is still generating code. [Lean 4.36 experiment, paired timings and scheduling model](IMPORT_PIPELINING.md)
 
+LakeFleet distributes the compiler invocations from a project's own Lake build within one Slurm allocation. Other open-source approaches include Lean build rules for Bazel with remote execution, and TurboLean's build-graph scheduler and distributed verification. These systems differ in who owns the build graph and how workers receive work. [Bazel rules for Lean](https://github.com/atvrager/rules_lean) · [TurboLean](https://github.com/Th0rgal/turbo-lean)
+
 ## Reproduce the Batteries pilot
 
 Use Python 3.9 or later, Git, elan, a built lev binary and Slurm. Install Lean 4.36.0 and place the checkout, toolchain, binary, result directory and preparation store on shared storage with identical absolute paths on all nodes. Permit worker TCP connections inside the allocation. Configure account, partition, memory, constraints, time and budget in a copy of `site.example.json`. Run the following from the Lev repository on a CPU allocation.
@@ -94,4 +96,4 @@ For the import pipeline and native coordinator options, see the [stable 4.36 bui
 
 In a fixed ITPEval replay, we opened a published proof, submitted an ill-typed replacement, then repaired it. Three fresh Lean server sessions took 3.079 and 3.046 seconds across two repetitions. Retaining the session for all three file versions took 1.371 and 1.486 seconds. Each timing includes startup and shutdown. Fresh and retained sessions returned identical errors at the same source positions for the bad file and cleared them after the repair.
 
-Run `python3 benchmarks/lakefleet/context_feedback.py "$SHARED/feedback-trial" --memory-mib 2048` on a Linux CPU node. The harness samples the server process tree every 50 ms. The highest sampled RSS was 727 MiB. Shared pages can count toward more than one process. This measures editor feedback on one trusted sequence. The candidate validator separately checks the exact submitted proof, target and kernel policy. [Per-version diagnostics, times and memory](results/whole-file-feedback-436.json) · [Acceptance protocol](candidates/README.md)
+Run `python3 benchmarks/lakefleet/context_feedback.py "$SHARED/feedback-trial" --memory-mib 2048` on a Linux CPU node. The harness samples the server process tree every 50 ms. The highest sampled RSS was 727.5 MiB. Shared pages can count toward more than one process. This measures editor feedback on one trusted sequence. The candidate validator separately checks the exact submitted proof, target and kernel policy. [Per-version diagnostics, times and memory](results/whole-file-feedback-436.json) · [Acceptance protocol](candidates/README.md)
