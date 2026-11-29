@@ -38,12 +38,36 @@ pub(super) fn run(context: &AppContext, args: FleetBuildArgs) -> Result<i32> {
         .unwrap_or_else(|_| "1".into())
         .parse()?;
     let threads = args.threads_per_job.get();
-    let jobs = args.jobs_per_node.map_or(cpus / threads, |n| n.get());
+    let mut jobs = args.jobs_per_node.map_or(cpus / threads, |n| n.get());
     ensure!(
         jobs > 0 && jobs <= cpus / threads,
         "compiler slots × threads must fit the {cpus} CPUs per task"
     );
 
+    if let Some(per_job) = args.memory_per_job_mib {
+        let memory = match env::var("SLURM_MEM_PER_NODE") {
+            Ok(value) => value.parse::<u64>()?,
+            Err(_) => {
+                let per_cpu = env::var("SLURM_MEM_PER_CPU")
+                    .context("memory admission requires Slurm --mem or --mem-per-cpu")?
+                    .parse::<u64>()?;
+                per_cpu
+                    .checked_mul(u64::from(cpus))
+                    .context("Slurm memory limit overflow")?
+            }
+        };
+        ensure!(
+            memory > 0,
+            "memory admission requires a finite Slurm memory limit"
+        );
+        let slots =
+            memory.saturating_sub(u64::from(args.memory_reserve_mib)) / u64::from(per_job.get());
+        jobs = jobs.min(u32::try_from(slots).unwrap_or(u32::MAX));
+        ensure!(
+            jobs > 0,
+            "no compiler slot fits the requested Slurm memory budget"
+        );
+    }
     let project = context.project()?;
     let toolchain = context.toolchain_root(&project.toolchain)?;
     let cache = context.lake_cache(&project)?.path;
@@ -61,6 +85,17 @@ pub(super) fn run(context: &AppContext, args: FleetBuildArgs) -> Result<i32> {
     registry::record(&context.cache, &project, Some(&cache))?;
 
     context.info(format!("Lakefleet: {nodes} node(s), {jobs} compiler slot(s) per node, {threads} thread(s) per compiler"));
+    let events = if let Some(path) = &args.events {
+        let path = std::path::absolute(path)?;
+        fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&path)
+            .with_context(|| format!("could not create a new event log at {}", path.display()))?;
+        Some(path)
+    } else {
+        None
+    };
     let mut retries_left = args.step_retries;
     loop {
         let session = tempfile::Builder::new()
@@ -103,9 +138,27 @@ pub(super) fn run(context: &AppContext, args: FleetBuildArgs) -> Result<i32> {
             )
             .env("LEV_FLEET_TRACE", if args.trace { "1" } else { "0" })
             .env("LEV_FLEET_QUIET", if context.quiet { "1" } else { "0" });
+        if let Some(path) = &events {
+            step.env("LEV_FLEET_EVENTS", path);
+        } else {
+            step.env_remove("LEV_FLEET_EVENTS");
+        }
         context.detail(crate::core::process::describe(&step));
         let status = step.status().context("could not start srun")?;
         let code = exit_code(status);
+        if let Some(path) = &events {
+            let finalized = Command::new("python3")
+                .arg("-I")
+                .arg(&worker)
+                .arg("finish-events")
+                .arg(path)
+                .arg(code.to_string())
+                .status()?;
+            ensure!(
+                finalized.success(),
+                "could not finalize the Lakefleet event stream"
+            );
+        }
         if status.success()
             || retries_left == 0
             || code == 130

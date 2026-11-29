@@ -7,6 +7,8 @@ from multiprocessing.connection import Client, Listener
 import os
 from pathlib import Path
 import queue
+import signal
+import uuid
 import secrets
 import socket
 import subprocess
@@ -17,6 +19,52 @@ import time
 
 SESSION = Path(__file__).resolve().parent
 CHUNK = 65536
+
+
+EVENT_LOCK = threading.Lock()
+
+
+def emit(kind, action_id=None, **fields):
+    path = os.environ.get("LEV_FLEET_EVENTS")
+    if not path:
+        return
+    with EVENT_LOCK:
+        event = dict(schema_version=1, event_type=kind, action_id=action_id,
+                     attempt_id=SESSION.name, generation_id=os.environ.get("LEV_FLEET_GENERATION"),
+                     run_id=os.environ.get("LEV_FLEET_RUN_ID", SESSION.name),
+                     clock_domain=socket.gethostname(), monotonic_ns=time.monotonic_ns(),
+                     wall_time_ns=time.time_ns(), **fields)
+        with open(path, "a") as sink:
+            sink.write(json.dumps(event, separators=(",", ":")) + "\n")
+
+
+def finish_events(path, code):
+    # srun has reaped every rank in this step. The launcher can now account for
+    # orphan requests without racing live routers, even after SIGKILL.
+    os.environ["LEV_FLEET_EVENTS"] = path
+    open_actions = set()
+    with open(path) as src:
+        for line in src:
+            event = json.loads(line)
+            if event["attempt_id"] != SESSION.name:
+                continue
+            if event["event_type"] == "enqueue":
+                open_actions.add(event["action_id"])
+            elif event["event_type"] == "terminal":
+                open_actions.remove(event["action_id"])
+    for action in sorted(open_actions):
+        emit("terminal", action, status_reason="step_interrupted", exit_code=None)
+    emit("step_end", exit_code=code, interrupted_actions=len(open_actions))
+    if code == 0 and open_actions:
+        raise RuntimeError("successful Slurm step has unfinished actions")
+
+
+def file_digest(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as src:
+        for chunk in iter(lambda: src.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 def file_version(path):
@@ -80,6 +128,31 @@ def fingerprint(value):
     return hashlib.sha256(os.fsencode(value)).hexdigest()
 
 
+def source_stamp(path):
+    st = os.stat(path)
+    return (st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns, file_digest(path))
+
+
+def validate_bundle(bundle, stages, required):
+    # Validate every staged file before exposing the first destination to Lake.
+    outputs_seen, files = set(), []
+    directories = list(stages.items())
+    for index, name, size, sha in bundle:
+        if not (0 <= index < len(directories) and name and Path(name).name == name
+                and name not in (".", "..") and (index, name) not in outputs_seen):
+            raise ValueError("invalid or duplicate staged output")
+        outputs_seen.add((index, name))
+        dest, stage = directories[index]
+        source = stage / name
+        if (source.is_symlink() or not source.is_file() or source.stat().st_size != size
+                or file_digest(source) != sha):
+            raise ValueError("invalid staged output " + name)
+        files.append((source, dest / name))
+    if not set(required).issubset(outputs_seen):
+        raise ValueError("compiler did not produce all requested outputs")
+    return files
+
+
 def submit(tool, args):
     # Preserve Slurm's node-local environment. Only Lake's per-action changes
     # are forwarded. The baseline holds hashes, never environment values.
@@ -96,11 +169,19 @@ def submit(tool, args):
         outputs = [i + 1 for i, arg in enumerate(args[:-1]) if arg in ("-o", "-i", "-c", "-b")]
     setup = setup_index(tool, args)
     versions = {}
+    module = None
+    setup_bytes = b""
+    sources = {arg: source_stamp(arg) for arg in args if tool == "lean" and arg.endswith(".lean") and os.path.isfile(arg)}
     if setup is not None:
         with open(args[setup], "rb") as source:
-            versions = input_versions(tool, args, json.load(source))
+            setup_bytes = source.read()
+            configuration = json.loads(setup_bytes)
+            module = configuration.get("name")
+            versions = input_versions(tool, args, configuration)
+
     with ExitStack() as cleanup:
         stages = {}
+        required = []
         for i in outputs:
             dest = Path(args[i]).absolute()
             if dest.parent not in stages:
@@ -109,28 +190,36 @@ def submit(tool, args):
                 parent = SESSION if dest.parent.stat().st_dev == SESSION.stat().st_dev else dest.parent
                 tmp = cleanup.enter_context(tempfile.TemporaryDirectory(prefix=".fleet-", dir=parent))
                 stages[dest.parent] = Path(tmp)
+            required.append((list(stages).index(dest.parent), dest.name))
             args[i] = str(stages[dest.parent] / dest.name)
         request = json.dumps([tool, args, os.getcwd(), changes, removed,
-                              [str(stage) for stage in stages.values()], versions]).encode()
+                              [str(stage) for stage in stages.values()], versions, module]).encode()
         client = cleanup.enter_context(Client(str(local / "submit"), family="AF_UNIX"))
         client.send_bytes(request)
         # The coordinator just wrote this file. A remote NFS client can
         # retain a negative lookup for the file or its parent directory.
-        if setup is not None:
-            with open(args[setup], "rb") as source:
-                for chunk in iter(lambda: source.read(CHUNK), b""):
-                    client.send_bytes(chunk)
+        for offset in range(0, len(setup_bytes), CHUNK):
+            client.send_bytes(setup_bytes[offset:offset + CHUNK])
         client.send_bytes(b"")
         while True:
             frame = client.recv_bytes(CHUNK + 1)
             if frame.startswith(b"x"):
                 return int(frame[1:])
             if frame.startswith(b"p"):
-                index, name = json.loads(frame[1:])
-                if not name or Path(name).name != name or name in (".", ".."):
-                    raise ValueError("invalid compiler output name")
-                dest, stage = list(stages.items())[index]
-                os.replace(stage / name, dest / name)
+                bundle = json.loads(frame[1:])
+                try:
+                    files = validate_bundle(bundle, stages, required)
+                    if any(source_stamp(path) != stamp for path, stamp in sources.items()):
+                        raise ValueError("source changed during compilation")
+                    if setup is not None and Path(args[setup]).read_bytes() != setup_bytes:
+                        raise ValueError("setup changed during compilation")
+                    for source, dest in files:
+                        os.replace(source, dest)
+                except (ValueError, OSError) as exc:
+                    print(f"Lakefleet: publication rejected: {exc}", file=sys.stderr, flush=True)
+                    client.send_bytes(b"rejected")
+                else:
+                    client.send_bytes(b"published")
             else:
                 stream = sys.stdout.buffer if frame.startswith(b"o") else sys.stderr.buffer
                 stream.write(frame[1:])
@@ -144,8 +233,29 @@ def setup_index(tool, args):
     return None
 
 
+def compiler(argv, cwd, env, out, err, timeout):
+    # wait4 attributes usage to this action even with concurrent compiler lanes.
+    with subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=out,
+                          stderr=err, start_new_session=True) as child:
+        deadline = time.monotonic() + timeout if timeout else None
+        timed_out = False
+        while True:
+            pid, status, usage = os.wait4(child.pid, os.WNOHANG if deadline else 0)
+            if pid:
+                break
+            left = deadline - time.monotonic()
+            if left <= 0:
+                os.killpg(child.pid, signal.SIGKILL)
+                timed_out = True
+                deadline = None
+            else:
+                time.sleep(min(left, 0.05))
+        child.returncode = os.waitstatus_to_exitcode(status)
+    return (124 if timed_out else child.returncode), timed_out, usage
+
+
 def compile_action(peer, toolchain, threads, node, request):
-    tool, args, cwd, changes, removed, stages, versions = json.loads(request)
+    tool, args, cwd, changes, removed, stages, versions, _ = json.loads(request)
     if tool not in ("lean", "leanir"):
         raise ValueError("unknown Lake compiler " + tool)
     env = os.environ.copy()
@@ -166,21 +276,26 @@ def compile_action(peer, toolchain, threads, node, request):
             args[index] = str(setup)
         wait_for_inputs(versions, cwd)
         timeout = int(os.environ["LEV_FLEET_TIMEOUT"]) or None
-        try:
-            code = subprocess.run([str(toolchain / "bin" / tool), *args], cwd=cwd, env=env,
-                                  stdin=subprocess.DEVNULL, stdout=out, stderr=err,
-                                  timeout=timeout).returncode
-        except subprocess.TimeoutExpired:
+        peer.send_bytes(b"s")
+        code, timed_out, usage = compiler([str(toolchain / "bin" / tool), *args], cwd, env, out, err, timeout)
+        if timed_out:
             err.write(f"Lakefleet: {tool} on {node} exceeded {timeout}s\n".encode())
-            code = 124
+        reason = ("timeout" if timed_out else "signal" if code < 0 else
+                  "compiler_failure" if code else "success")
+        peer.send_bytes(b"r" + json.dumps(dict(cpu_seconds=usage.ru_utime + usage.ru_stime,
+                        peak_rss_bytes=usage.ru_maxrss * 1024, status_reason=reason,
+                        exit_code=code)).encode())
         for prefix, stream in [(b"o", out), (b"e", err)]:
             stream.seek(0)
             for chunk in iter(lambda: stream.read(CHUNK), b""):
                 peer.send_bytes(prefix + chunk)
     if code == 0:
+        bundle = []
         for i, stage in enumerate(stages):
-            for name in os.listdir(stage):
-                peer.send_bytes(b"p" + json.dumps([i, name]).encode())
+            for name in sorted(os.listdir(stage)):
+                path = Path(stage) / name
+                bundle.append([i, name, path.stat().st_size, file_digest(path)])
+        peer.send_bytes(b"p" + json.dumps(bundle).encode())
     peer.send_bytes(b"x" + str(code if code >= 0 else 128 - code).encode())
 
 
@@ -195,6 +310,7 @@ def worker(endpoint, toolchain, threads):
     node = socket.gethostname()
     count = 0
     with connect_worker(endpoint) as peer:
+        peer.send_bytes(node.encode())
         while True:
             request = peer.recv_bytes()
             if not request:
@@ -205,21 +321,48 @@ def worker(endpoint, toolchain, threads):
 
 def route(peer, pending):
     with peer:
+        node = peer.recv_bytes(1024).decode()
         while True:
-            client = pending.get()
-            if client is None:
+            item = pending.get()
+            if item is None:
                 peer.send_bytes(b"")
                 return
+            action, client = item
             with client:
-                peer.send_bytes(client.recv_bytes())
+                request = client.recv_bytes()
+                data = json.loads(request)
+                emit("dispatch", action, worker_id=node, action_kind=data[0], module=data[-1])
+                peer.send_bytes(request)
                 for chunk in iter(lambda: client.recv_bytes(CHUNK), b""):
                     peer.send_bytes(chunk)
                 peer.send_bytes(b"")
                 while True:
                     frame = peer.recv_bytes(CHUNK + 1)
-                    client.send_bytes(frame)
-                    if frame.startswith(b"x"):
-                        break
+                    if frame == b"s":
+                        emit("worker_start", action, worker_id=node)
+                    elif frame.startswith(b"r"):
+                        result = json.loads(frame[1:])
+                        emit("process_exit", action, **result)
+                    elif frame.startswith(b"p"):
+                        bundle = json.loads(frame[1:])
+                        output_digest = hashlib.sha256(frame[1:]).hexdigest()
+                        emit("staged", action, bytes_written=sum(x[2] for x in bundle),
+                             output_manifest_digest=output_digest)
+                        client.send_bytes(frame)
+                        ack = client.recv_bytes(32)
+                        if ack == b"published":
+                            emit("published", action, output_manifest_digest=output_digest)
+                        elif ack == b"rejected":
+                            result.update(exit_code=74, status_reason="publication_rejected")
+                        else:
+                            raise ValueError("missing coordinator publication acknowledgement")
+                    else:
+                        if frame.startswith(b"x") and result["status_reason"] == "publication_rejected":
+                            frame = b"x74"
+                        client.send_bytes(frame)
+                        if frame.startswith(b"x"):
+                            emit("terminal", action, **result)
+                            break
 
 
 def start_thread(function, *args):
@@ -242,7 +385,8 @@ def serve(local, toolchain, jobs, threads, nodes, lake_args, start_lanes):
     family = "AF_UNIX" if nodes == 1 else "AF_INET"
     address = str(local / "workers") if nodes == 1 else ("0.0.0.0", 0)
     key = secrets.token_bytes(32)
-    pending = queue.Queue()
+    pending = queue.Queue(maxsize=2 * total)
+    emit("step_start", nodes=nodes, slots=total, slurm_step_id=os.environ.get("SLURM_STEP_ID"))
     routers = []
     ready = threading.Event()
     with Listener(address, family=family, backlog=total, authkey=key) as workers:
@@ -260,12 +404,16 @@ def serve(local, toolchain, jobs, threads, nodes, lake_args, start_lanes):
         start_thread(accept_workers)
         if not ready.wait(timeout=120):
             raise RuntimeError("workers could not reach the coordinator within 120 seconds")
+    emit("workers_ready")
     stopping = threading.Event()
     with Listener(str(local / "submit"), family="AF_UNIX", backlog=total) as submissions:
         def accept_actions():
             while not stopping.is_set():
                 try:
-                    pending.put(submissions.accept())
+                    conn = submissions.accept()
+                    action = uuid.uuid4().hex
+                    emit("enqueue", action)
+                    pending.put((action, conn))
                 except OSError:
                     if not stopping.is_set():
                         raise
@@ -274,9 +422,11 @@ def serve(local, toolchain, jobs, threads, nodes, lake_args, start_lanes):
                    LEAN_NUM_THREADS=str(total))
         (local / "environment").write_text(json.dumps({k: fingerprint(v) for k, v in env.items()}))
         (SESSION / "started").touch()
+        emit("lake_start")
         code = subprocess.call([str(toolchain / "bin/lean"),
                                 "--load-dynlib=" + str(toolchain / "lib/lean/libLake_shared.so"),
                                 "--run", str(SESSION / "Build.lean"), *lake_args], env=env)
+        emit("lake_exit", exit_code=code)
         if code >= 0:
             (SESSION / "finished").touch()
         for _ in routers:
@@ -329,4 +479,7 @@ if __name__ == "__main__":
     name = Path(sys.argv[0]).name
     if name in ("lean", "leanir"):
         sys.exit(submit(name, sys.argv[1:]))
+    if sys.argv[1] == "finish-events":
+        finish_events(sys.argv[2], int(sys.argv[3]))
+        sys.exit(0)
     sys.exit(rank(Path(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]), sys.argv[4:]))

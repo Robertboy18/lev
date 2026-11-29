@@ -1,5 +1,6 @@
 """Exercise the CLI with real Lean. Pass --slurm inside a multi-node batch job."""
 import argparse
+import json
 import os
 from pathlib import Path
 import re
@@ -10,6 +11,7 @@ import tempfile
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--lev", required=True, type=Path)
 parser.add_argument("--slurm", action="store_true")
+parser.add_argument("--toolchain", help="exact Lean toolchain for the compatibility fixture")
 parser.add_argument("--scratch", type=Path, help="shared directory when testing on Slurm")
 parser.add_argument("--leaves", type=int, default=16, help="number of parallel Lean modules")
 parser.add_argument("--lose-worker", action="store_true", help="kill a worker and verify bounded step recovery")
@@ -19,7 +21,7 @@ if args.lose_worker and not args.slurm:
 if args.leaves < 2:
     parser.error("--leaves must be at least 2")
 lev = str(args.lev.resolve())
-toolchain = (Path(__file__).resolve().parents[1] / "lean/export/lean-toolchain").read_text().strip()
+toolchain = args.toolchain or (Path(__file__).resolve().parents[1] / "lean/export/lean-toolchain").read_text().strip()
 
 with tempfile.TemporaryDirectory(prefix="lakefleet test ", dir=args.scratch) as tmp:
     root = Path(tmp)
@@ -50,14 +52,18 @@ exec "$@"
                    LEV_TEST_FAULT_RECEIPT=str(receipt))
 
     (root / "lean-toolchain").write_text(toolchain + "\n")
-    (root / "lakefile.lean").write_text("""import Lake
+    postpone = not toolchain.endswith(":v4.35.0")
+    config = """import Lake
 open Lake DSL
 package smoke
 lean_lib Fleet where
   leanOptions := #[⟨`compiler.postponeCompile, true⟩]
 @[default_target] lean_exe smoke where
   root := `Main
-""")
+"""
+    if not postpone:
+        config = config.replace("lean_lib Fleet where\\n  leanOptions := #[⟨`compiler.postponeCompile, true⟩]", "lean_lib Fleet")
+    (root / "lakefile.lean").write_text(config)
     (root / "Fleet").mkdir()
     leaves = ["Leaf" + str(i) for i in range(args.leaves)]
     for leaf in leaves:
@@ -75,13 +81,22 @@ lean_lib Fleet where
     fleet = [lev, "lakefleet", "build", "--trace"]
     lake = ["elan", "run", toolchain, "lake"]
     call(fleet + ["--jobs-per-node", "4294967295"], success=False)
-    cold = call(fleet + ["--step-retries", "1"])
+    events = root / "events.jsonl"
+    cold = call(fleet + ["--events", str(events), "--step-retries", "1"])
+    stream = [json.loads(line) for line in events.read_text().splitlines()]
+    enqueued = [e["action_id"] for e in stream if e["event_type"] == "enqueue"]
+    completed = [e["action_id"] for e in stream if e["event_type"] == "terminal"]
+    assert enqueued and sorted(enqueued) == sorted(completed)
+    assert len(completed) == len(set(completed))
+    assert stream[-1]["event_type"] == "step_end" and stream[-1]["exit_code"] == 0
+    call(fleet + ["--events", str(events)], success=False)
     if args.lose_worker:
         assert cold.count("restarting from Lake traces") == 1, cold
         trace, timestamp = receipt.read_text().splitlines()
         assert (root / trace).stat().st_mtime_ns == int(timestamp), trace
         print("Injected worker loss: one restart, completed trace reused.", flush=True)
-    assert "] leanir [" in cold, cold
+    if postpone:
+        assert "] leanir [" in cold, cold
     counts = re.findall(r"lakefleet \[([^\]]+)\] (\d+) compiler actions", cold)
     print("cold compiler counts:", counts, flush=True)
     active = {host for host, count in counts if int(count)}

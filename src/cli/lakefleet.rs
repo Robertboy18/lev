@@ -33,6 +33,15 @@ pub struct FleetBuildArgs {
     /// Wall-clock limit in seconds for each compiler action.
     #[arg(long)]
     pub action_timeout: Option<NonZeroU32>,
+    /// Write a new coordinator-observed JSONL event stream to this path.
+    #[arg(long)]
+    pub events: Option<std::path::PathBuf>,
+    /// Reserve this much Slurm memory per compiler slot, in MiB.
+    #[arg(long)]
+    pub memory_per_job_mib: Option<NonZeroU32>,
+    /// Leave this much Slurm memory per node for Lake, native work and the OS.
+    #[arg(long, default_value_t = 0, requires = "memory_per_job_mib")]
+    pub memory_reserve_mib: u32,
     /// Log the node, compiler and arguments of each dispatched action.
     #[arg(long)]
     pub trace: bool,
