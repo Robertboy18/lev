@@ -8,6 +8,8 @@ from pathlib import Path
 import gzip
 import hashlib
 import io
+import os
+import tempfile
 import subprocess
 import tarfile
 import sys
@@ -26,6 +28,8 @@ def reconcile(path):
     actions, nodes, reasons = Counter(), Counter(), Counter()
     terminal, runs = set(), set()
     cpu = peak = published = queue_ns = 0
+    bytes_staged = 0
+    steps = {}
     for line_no, line in enumerate(path.read_text().splitlines(), 1):
         e = json.loads(line)
         if e["schema_version"] != 1:
@@ -37,10 +41,17 @@ def reconcile(path):
             if attempt in started:
                 raise ValueError("duplicate step_start")
             started.add(attempt)
+            steps[attempt] = {"clock": e["clock_domain"], "step_start": e["monotonic_ns"]}
             continue
         if kind in ("workers_ready", "lake_start", "lake_exit") and attempt in started and attempt not in ended:
+            times = steps[attempt]
+            if kind in times or e["clock_domain"] != times["clock"]:
+                raise ValueError("duplicate or cross-clock stage observation")
+            times[kind] = e["monotonic_ns"]
             continue
         if kind == "step_end":
+            if attempt not in started and e["exit_code"] == 0:
+                raise ValueError("successful step lacked startup")
             if attempt in ended or any(k[0] == attempt for k in active):
                 raise ValueError("step ended with outstanding actions or twice")
             ended.add(attempt)
@@ -65,6 +76,10 @@ def reconcile(path):
             cpu += e["cpu_seconds"]
             peak = max(peak, e["peak_rss_bytes"])
             verdict = e["status_reason"]
+        elif kind == "staged":
+            if verdict != "success":
+                raise ValueError("failed compiler attempted publication")
+            bytes_staged += e["bytes_written"]
         elif kind == "published":
             published += 1
         elif kind == "terminal":
@@ -79,7 +94,11 @@ def reconcile(path):
         active[key] = (kind, e["monotonic_ns"], e["clock_domain"], verdict)
     if active or not ended or started - ended or len(runs) != 1:
         raise ValueError(f"incomplete event stream ({len(active)} open actions)")
-    return {"run_id": runs.pop(), "action_kinds": dict(actions), "by_node": dict(nodes),
+    timings = {key: {label: (t[right] - t[left]) / 1e9 for label, left, right in
+                        (("worker_startup_seconds", "step_start", "workers_ready"),
+                         ("lake_seconds", "lake_start", "lake_exit")) if left in t and right in t}
+               for key, t in steps.items()}
+    return {"staged_artifact_bytes": bytes_staged, "attempt_timings": timings, "run_id": runs.pop(), "action_kinds": dict(actions), "by_node": dict(nodes),
             "terminal_reasons": dict(reasons), "published_actions": published,
             "observed_compiler_cpu_seconds": cpu, "peak_single_compiler_rss_bytes": peak or None,
             "wrapper_queue_seconds_sum": queue_ns / 1e9}
@@ -95,7 +114,9 @@ def accounting(run):
     allocation = next((r for r in rows if r["JobIDRaw"] == job), None)
     if not allocation or allocation["State"].split()[0] in ("RUNNING", "PENDING", "COMPLETING"):
         raise ValueError("final allocation accounting is unavailable")
-    return {"scope": "entire allocation including preparation and checks", "rows": rows,
+    outcome = {"OUT_OF_MEMORY": "oom", "TIMEOUT": "allocation_timeout", "CANCELLED": "canceled",
+               "NODE_FAIL": "node_loss", "PREEMPTED": "preempted"}.get(allocation["State"].split()[0])
+    return {"scope": "entire allocation including preparation and checks", "rows": rows, "resource_outcome": outcome,
             "allocated_cpu_seconds": int(allocation["CPUTimeRAW"])}
 
 
@@ -150,6 +171,13 @@ def index(root, path):
 
 
 def package(runs, output):
+    with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
+        staged = Path(tmp) / "evidence.tar.gz"
+        write_package(runs, staged)
+        os.link(staged, output)
+
+
+def write_package(runs, output):
     """Preserve only benchmark evidence. Never package checkouts, caches or environment dumps."""
     with output.open("xb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as gz:
         with tarfile.open(fileobj=gz, mode="w|") as archive:
