@@ -16,6 +16,7 @@ use std::sync::{PoisonError, RwLock};
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use sha2::{Digest, Sha256};
 
 use super::parallel_map;
 
@@ -620,12 +621,25 @@ struct ManifestImport {
 
 /// Read a `lev-export/1` directory, parsing module files in parallel.
 pub(crate) fn read_export(dir: &Path, jobs: usize) -> Result<Development> {
+    Ok(read_export_observed(dir, jobs, false)?.0)
+}
+
+/// Optionally hash the exact manifest and module bytes consumed by the parser.
+pub(crate) fn read_export_observed(
+    dir: &Path,
+    jobs: usize,
+    observe: bool,
+) -> Result<(Development, Option<String>)> {
     let manifest_path = dir.join("manifest.json");
-    let manifest: Manifest = serde_json::from_slice(
-        &fs::read(&manifest_path)
-            .with_context(|| format!("failed to read {}", manifest_path.display()))?,
-    )
-    .with_context(|| format!("failed to parse {}", manifest_path.display()))?;
+    let bytes = fs::read(&manifest_path)
+        .with_context(|| format!("failed to read {}", manifest_path.display()))?;
+    let mut identity = observe.then(|| {
+        let mut key = super::hash::Node::new("lev-reference/1");
+        key.text(&crate::cache::digest(&bytes));
+        key
+    });
+    let manifest: Manifest = serde_json::from_slice(&bytes)
+        .with_context(|| format!("failed to parse {}", manifest_path.display()))?;
     if manifest.format != EXPORT_FORMAT {
         bail!(
             "{} has format {:?}, expected {EXPORT_FORMAT:?}",
@@ -643,12 +657,20 @@ pub(crate) fn read_export(dir: &Path, jobs: usize) -> Result<Development> {
     let names = RwLock::new(Names::default());
     let parsed = parallel_map(&manifest.modules, jobs, |_, entry| {
         let path = module_path(dir, &entry.file)?;
-        parse_file(&path, Some(&entry.name), &names)
-            .with_context(|| format!("failed to read module {}", entry.name))
+        let mut digest = observe.then(Sha256::new);
+        let module = parse_file(&path, Some(&entry.name), &names, digest.as_mut())
+            .with_context(|| format!("failed to read module {}", entry.name))?;
+        Ok::<_, anyhow::Error>((
+            module,
+            digest.map(|h| crate::core::hex::lowercase(&h.finalize())),
+        ))
     });
     let mut modules = Vec::with_capacity(parsed.len());
     for (entry, module) in manifest.modules.iter().zip(parsed) {
-        let mut module = module?;
+        let (mut module, digest) = module?;
+        if let (Some(key), Some(digest)) = (&mut identity, digest) {
+            key.text(&entry.file).text(&digest);
+        }
         module.name = entry.name.clone();
         module.imports = entry
             .imports
@@ -662,7 +684,12 @@ pub(crate) fn read_export(dir: &Path, jobs: usize) -> Result<Development> {
         modules.push(module);
     }
     let names = names.into_inner().unwrap_or_else(PoisonError::into_inner);
-    Development::new(manifest.lean.version, manifest.lean.githash, names, modules)
+    let development =
+        Development::new(manifest.lean.version, manifest.lean.githash, names, modules)?;
+    Ok((
+        development,
+        identity.map(|key| crate::core::hex::lowercase(&key.finish())),
+    ))
 }
 
 /// The Lean version a `lev-export/1` manifest names.
@@ -678,7 +705,7 @@ pub(crate) fn export_lean_version(dir: &Path) -> Result<String> {
 /// Read one plain LeanExport 3.1.0 file as a single-module development.
 pub(crate) fn read_plain(path: &Path) -> Result<Development> {
     let names = RwLock::new(Names::default());
-    let mut module = parse_file(path, None, &names)
+    let mut module = parse_file(path, None, &names, None)
         .with_context(|| format!("failed to read {}", path.display()))?;
     module.name = path
         .file_stem()
@@ -715,11 +742,10 @@ pub(crate) fn reference_digest(path: &Path) -> Result<String> {
     }
     let manifest_path = path.join("manifest.json");
     let mut node = super::hash::Node::new("lev-reference/1");
-    node.text(&sha256(&manifest_path)?);
-    let manifest: Manifest = serde_json::from_slice(
-        &fs::read(&manifest_path)
-            .with_context(|| format!("failed to read {}", manifest_path.display()))?,
-    )?;
+    let bytes = fs::read(&manifest_path)
+        .with_context(|| format!("failed to read {}", manifest_path.display()))?;
+    node.text(&crate::cache::digest(&bytes));
+    let manifest: Manifest = serde_json::from_slice(&bytes)?;
     for module in &manifest.modules {
         node.text(&module.file)
             .text(&sha256(&module_path(path, &module.file)?)?);
@@ -738,7 +764,12 @@ fn module_path(dir: &Path, file: &str) -> Result<PathBuf> {
     Ok(dir.join(relative))
 }
 
-fn parse_file(path: &Path, module: Option<&str>, names: &RwLock<Names>) -> Result<Module> {
+fn parse_file(
+    path: &Path,
+    module: Option<&str>,
+    names: &RwLock<Names>,
+    mut digest: Option<&mut Sha256>,
+) -> Result<Module> {
     let file = File::open(path).with_context(|| format!("failed to open {}", path.display()))?;
     let mut reader = BufReader::with_capacity(1 << 20, file);
     let mut buffer = String::new();
@@ -753,6 +784,9 @@ fn parse_file(path: &Path, module: Option<&str>, names: &RwLock<Names>) -> Resul
             .with_context(|| format!("failed to read {}", path.display()))?;
         if read == 0 {
             break;
+        }
+        if let Some(hash) = &mut digest {
+            hash.update(buffer.as_bytes());
         }
         line_number += 1;
         let text = buffer.strip_suffix('\n').unwrap_or(&buffer);

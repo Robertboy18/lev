@@ -27,7 +27,8 @@ mod read;
 mod slice;
 mod write;
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
@@ -104,7 +105,39 @@ impl Options {
 /// rejected but a kernel run ended in an error, a timeout or a decline.
 /// Errors are reserved for unreadable inputs and setup failures.
 pub fn run(options: &Options) -> Result<Report> {
-    driver::run(options)
+    driver::run_prepared(options, None)
+}
+
+/// A parsed, Merkle-indexed export held by its owner in memory. Each check
+/// compares the supplied export's entire content to the bytes originally parsed.
+/// The caller owns the lifetime and can drop the handle to release its memory.
+/// Use immutable export directories while checking.
+pub struct PreparedExport {
+    digest: String,
+    data: Arc<(read::Development, hash::Index)>,
+}
+
+impl PreparedExport {
+    /// Parse one lev-export directory and index every declaration once.
+    pub fn open(path: &Path, jobs: usize) -> Result<Self> {
+        let (dev, digest) = read::read_export_observed(path, jobs.max(1), true)?;
+        let index = hash::index(&dev, jobs.max(1));
+        Ok(Self {
+            digest: digest.expect("digest requested for prepared export"),
+            data: Arc::new((dev, index)),
+        })
+    }
+
+    /// Identity of the manifest and every parsed module file, in manifest order.
+    pub fn digest(&self) -> &str {
+        &self.digest
+    }
+
+    /// Reuse parsing and indexing while applying the requested scope, reference,
+    /// kernel identities, slice checks and linking policy for this invocation.
+    pub fn check(&self, options: &Options) -> Result<Report> {
+        driver::run_prepared(options, Some(self))
+    }
 }
 
 /// Map `f` over `items` on up to `jobs` scoped threads, keeping input order.

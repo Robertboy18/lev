@@ -208,7 +208,10 @@ struct TaskResult {
     spent: Spent,
 }
 
-pub(crate) fn run(options: &Options) -> Result<Report> {
+pub(crate) fn run_prepared(
+    options: &Options,
+    prepared: Option<&super::PreparedExport>,
+) -> Result<Report> {
     let total = Instant::now();
     let jobs = options.jobs.max(1);
 
@@ -234,11 +237,26 @@ pub(crate) fn run(options: &Options) -> Result<Report> {
         });
         let development = (|| -> Result<_> {
             let started = Instant::now();
+            if let Some(prepared) = prepared {
+                anyhow::ensure!(
+                    read::reference_digest(&options.export)? == prepared.digest,
+                    "export changed since its index was prepared"
+                );
+                return Ok((
+                    Arc::clone(&prepared.data),
+                    started.elapsed().as_secs_f64(),
+                    0.0,
+                ));
+            }
             let dev = read::read_export(&options.export, jobs)?;
             let read_seconds = started.elapsed().as_secs_f64();
             let started = Instant::now();
             let index = hash::index(&dev, jobs);
-            Ok((dev, index, read_seconds, started.elapsed().as_secs_f64()))
+            Ok((
+                Arc::new((dev, index)),
+                read_seconds,
+                started.elapsed().as_secs_f64(),
+            ))
         })();
         let pins = joined(reference).with_context(|| {
             format!(
@@ -248,10 +266,11 @@ pub(crate) fn run(options: &Options) -> Result<Report> {
         });
         (development, pins, joined(kernels))
     });
-    let (dev, index, read_seconds, hash_seconds) = development?;
+    let (data, read_seconds, hash_seconds) = development?;
+    let (dev, index) = data.as_ref();
     let (pins, reference_seconds) = pins?;
     let kernels: Vec<Kernel> = kernels?;
-    let scope = scope(&dev, &index, &options.only)?;
+    let scope = scope(dev, index, &options.only)?;
     let sandbox = if options.no_sandbox {
         Sandbox::None
     } else {
@@ -270,10 +289,10 @@ pub(crate) fn run(options: &Options) -> Result<Report> {
     .context("failed to create a work directory for slice files")?;
 
     let started = Instant::now();
-    let pinned = Pinned::new(&dev, &pins);
+    let pinned = Pinned::new(dev, &pins);
     let cx = Checker {
-        dev: &dev,
-        index: &index,
+        dev,
+        index,
         pinned: &pinned.names,
         cache: &cache,
         sandbox: &sandbox,
@@ -314,7 +333,7 @@ pub(crate) fn run(options: &Options) -> Result<Report> {
             slice: result.link.as_deref(),
         })
         .collect();
-    let linked = link::link(&dev, &index, &pins, &pinned, &scope, &outcomes);
+    let linked = link::link(dev, index, &pins, &pinned, &scope, &outcomes);
     let link_seconds = started.elapsed().as_secs_f64();
 
     let timings = Timings {
@@ -325,7 +344,7 @@ pub(crate) fn run(options: &Options) -> Result<Report> {
         link: link_seconds,
         ..Timings::default()
     };
-    let mut report = assemble(&dev, &kernels, scope.len(), results, linked, timings);
+    let mut report = assemble(dev, &kernels, scope.len(), results, linked, timings);
     report.timings.total = total.elapsed().as_secs_f64();
     Ok(report)
 }
@@ -742,6 +761,36 @@ done < "$2"
 echo "rejected"
 exit 1
 "##;
+
+    #[test]
+    fn prepared_index_preserves_checks_and_rejects_a_changed_export() {
+        let dir = tempfile::tempdir().expect("work directory");
+        let mut options = with_kernel(dir.path(), "#!/bin/sh\nexit 0\n");
+        let prepared = super::super::PreparedExport::open(&options.export, 2).expect("prepare");
+        assert_eq!(
+            prepared.digest(),
+            super::read::reference_digest(&options.export).unwrap()
+        );
+        let full = run(&options).expect("fresh parse");
+        let reused = prepared.check(&options).expect("reuse parse");
+        assert_eq!(full.verdict, reused.verdict);
+        assert_eq!(full.checked_modules, reused.checked_modules);
+        assert_eq!(reused.timings.hash, 0.0);
+        options.only = vec!["Base".into()];
+        let smaller = prepared.check(&options).expect("new scope");
+        assert!(smaller.checked_modules < full.checked_modules);
+        let file = options.export.join("Base.ndjson");
+        let mut bytes = fs::read(&file).expect("module bytes");
+        bytes.push(b'\n');
+        fs::write(file, bytes).unwrap();
+        assert!(
+            prepared
+                .check(&options)
+                .unwrap_err()
+                .to_string()
+                .contains("export changed")
+        );
+    }
 
     /// The Base and Top fixture, checked by `kernel` standing in for leanchecker.
     fn with_kernel(dir: &Path, kernel: &str) -> Options {
