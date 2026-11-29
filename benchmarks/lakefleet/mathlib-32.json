@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "project": "mathlib",
+  "variants": [
+    {
+      "system": "stock",
+      "nodes": 1,
+      "cpus_per_node": 32
+    },
+    {
+      "system": "fleet",
+      "nodes": 1,
+      "cpus_per_node": 32
+    },
+    {
+      "system": "fleet",
+      "nodes": 8,
+      "cpus_per_node": 4
+    }
+  ],
+  "threads_per_job": 1,
+  "modes": [
+    "cold"
+  ],
+  "repetitions": 1,
+  "telemetry": true
+}

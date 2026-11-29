@@ -1,0 +1,693 @@
+{
+  "schema_version": 1,
+  "projects": {
+    "physlib-b8f4133308bdc121c93b9d01f7be0ef1b0687d9b": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "b8f4133308bdc121c93b9d01f7be0ef1b0687d9b",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "7d983883c51c3b2519026b9fff4a1d9d6bc44ad2"
+    },
+    "physlib-8749e41c110b9d21a95a8b519aef30b83b37443e": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "8749e41c110b9d21a95a8b519aef30b83b37443e",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "b8f4133308bdc121c93b9d01f7be0ef1b0687d9b"
+    },
+    "physlib-32c362c972f1f760f219430a316cc4201865cc56": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "32c362c972f1f760f219430a316cc4201865cc56",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "8749e41c110b9d21a95a8b519aef30b83b37443e"
+    },
+    "physlib-4a66f81fe7e2c16b1938838eac4f4868ad722f38": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "4a66f81fe7e2c16b1938838eac4f4868ad722f38",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "32c362c972f1f760f219430a316cc4201865cc56"
+    },
+    "physlib-56430c65b76f73c7c25fc03eed46be1d888520bb": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "56430c65b76f73c7c25fc03eed46be1d888520bb",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "4a66f81fe7e2c16b1938838eac4f4868ad722f38"
+    },
+    "physlib-3a69cf124e57c3208403a09819a2c74bf80bccf9": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "3a69cf124e57c3208403a09819a2c74bf80bccf9",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "56430c65b76f73c7c25fc03eed46be1d888520bb"
+    },
+    "physlib-d6dab08c73d189449d3dadceca90fe04890b992f": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "d6dab08c73d189449d3dadceca90fe04890b992f",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "3a69cf124e57c3208403a09819a2c74bf80bccf9"
+    },
+    "physlib-5d6606d17a98b5c92cd38468ece14c1ed6620c72": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "5d6606d17a98b5c92cd38468ece14c1ed6620c72",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "d6dab08c73d189449d3dadceca90fe04890b992f"
+    },
+    "physlib-4f1bf766994279be09b8462449f08abc55e53d49": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "4f1bf766994279be09b8462449f08abc55e53d49",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "5d6606d17a98b5c92cd38468ece14c1ed6620c72"
+    },
+    "physlib-770c1602871fd0254d964efc4beb22450c0cc746": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "770c1602871fd0254d964efc4beb22450c0cc746",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "4f1bf766994279be09b8462449f08abc55e53d49"
+    },
+    "physlib-cee045935944541f3a43c32198241620e42dfe93": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "cee045935944541f3a43c32198241620e42dfe93",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "770c1602871fd0254d964efc4beb22450c0cc746"
+    },
+    "physlib-096c553315f2fd6cf299fdec08cdcb75e10f4c09": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "096c553315f2fd6cf299fdec08cdcb75e10f4c09",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "cee045935944541f3a43c32198241620e42dfe93"
+    },
+    "physlib-0bba8fd864cec90e977b1b1133c62d0de7a57a8a": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "0bba8fd864cec90e977b1b1133c62d0de7a57a8a",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "096c553315f2fd6cf299fdec08cdcb75e10f4c09"
+    },
+    "physlib-db96e88549c3ed2b1211fe34cd751f30847e5386": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "db96e88549c3ed2b1211fe34cd751f30847e5386",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "0bba8fd864cec90e977b1b1133c62d0de7a57a8a"
+    },
+    "physlib-0796d9739cd2c4ef63304e8821ac5993ae4278a2": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "0796d9739cd2c4ef63304e8821ac5993ae4278a2",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "db96e88549c3ed2b1211fe34cd751f30847e5386"
+    },
+    "physlib-89129eb7557c43fb13934bc83388313f4d2bc396": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "89129eb7557c43fb13934bc83388313f4d2bc396",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "0796d9739cd2c4ef63304e8821ac5993ae4278a2"
+    },
+    "physlib-6a92158d862c4658cbb955afef58af4218899ac8": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "6a92158d862c4658cbb955afef58af4218899ac8",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "89129eb7557c43fb13934bc83388313f4d2bc396"
+    },
+    "physlib-3b6f826a277fdb385f039a89805fdb02a0dbc743": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "3b6f826a277fdb385f039a89805fdb02a0dbc743",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "6a92158d862c4658cbb955afef58af4218899ac8"
+    },
+    "physlib-9bf2570c3ae5615d40a74904e39313311aa89302": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "9bf2570c3ae5615d40a74904e39313311aa89302",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "3b6f826a277fdb385f039a89805fdb02a0dbc743"
+    },
+    "physlib-cbd02238fd1414edd9fa34871acc2a0fcdc20c21": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "cbd02238fd1414edd9fa34871acc2a0fcdc20c21",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "9bf2570c3ae5615d40a74904e39313311aa89302"
+    },
+    "physlib-d0701b8f739e9cc2e8eddf97be395ee8371f9f76": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "d0701b8f739e9cc2e8eddf97be395ee8371f9f76",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "cbd02238fd1414edd9fa34871acc2a0fcdc20c21"
+    },
+    "physlib-44adced7fc6cbf4e9da05f62fc3143b4d3cd97fc": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "44adced7fc6cbf4e9da05f62fc3143b4d3cd97fc",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "d0701b8f739e9cc2e8eddf97be395ee8371f9f76"
+    },
+    "physlib-f0c9ef55809e81653e916a1863d1e1dfa950a179": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "f0c9ef55809e81653e916a1863d1e1dfa950a179",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "44adced7fc6cbf4e9da05f62fc3143b4d3cd97fc"
+    },
+    "physlib-229891d610df76fe77cbf1e0f524f6cefbb7b39c": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "229891d610df76fe77cbf1e0f524f6cefbb7b39c",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "f0c9ef55809e81653e916a1863d1e1dfa950a179"
+    },
+    "physlib-1fa65789169f5981d12137dd6e930afe0836ffe2": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "1fa65789169f5981d12137dd6e930afe0836ffe2",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "229891d610df76fe77cbf1e0f524f6cefbb7b39c"
+    },
+    "physlib-64cf5e02cec11dbaf7b632aa279e09a211edc1ed": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "64cf5e02cec11dbaf7b632aa279e09a211edc1ed",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "1fa65789169f5981d12137dd6e930afe0836ffe2"
+    },
+    "physlib-85bb8f5df598f6701be57a70f06e08069e30589c": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "85bb8f5df598f6701be57a70f06e08069e30589c",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "64cf5e02cec11dbaf7b632aa279e09a211edc1ed"
+    },
+    "physlib-ef6372b0faa009a2776d69ed4a3a768bccb0c0e6": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "ef6372b0faa009a2776d69ed4a3a768bccb0c0e6",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "85bb8f5df598f6701be57a70f06e08069e30589c"
+    },
+    "physlib-63250d48dc796f669f04043fcd5c2a1ce36e12e4": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "63250d48dc796f669f04043fcd5c2a1ce36e12e4",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "ef6372b0faa009a2776d69ed4a3a768bccb0c0e6"
+    },
+    "physlib-7910f51f9129ee4c5829216251c25a3a82042f1e": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "7910f51f9129ee4c5829216251c25a3a82042f1e",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "63250d48dc796f669f04043fcd5c2a1ce36e12e4"
+    },
+    "physlib-a23d405a601201752df64825328a8db221f3d906": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "a23d405a601201752df64825328a8db221f3d906",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "7910f51f9129ee4c5829216251c25a3a82042f1e"
+    },
+    "physlib-101e93cf91f0304f5ab9bfbfdec6cebcc031f7cd": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "101e93cf91f0304f5ab9bfbfdec6cebcc031f7cd",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "a23d405a601201752df64825328a8db221f3d906"
+    },
+    "physlib-cee4d03d985c249bbe7fd925c7bd4d7e76a5827c": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "cee4d03d985c249bbe7fd925c7bd4d7e76a5827c",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "101e93cf91f0304f5ab9bfbfdec6cebcc031f7cd"
+    },
+    "physlib-b1ef3a90ab13eae8a47c722048bc8b347a22608b": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "b1ef3a90ab13eae8a47c722048bc8b347a22608b",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "cee4d03d985c249bbe7fd925c7bd4d7e76a5827c"
+    },
+    "physlib-061be5c2193d54f3c8200ea7e4eb8e2e2512ad2e": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "061be5c2193d54f3c8200ea7e4eb8e2e2512ad2e",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "b1ef3a90ab13eae8a47c722048bc8b347a22608b"
+    },
+    "physlib-cbaaa33f788597e3d8ddc6ba60355347fe6705bf": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "cbaaa33f788597e3d8ddc6ba60355347fe6705bf",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "061be5c2193d54f3c8200ea7e4eb8e2e2512ad2e"
+    },
+    "physlib-0de1cd3ad201cc7f4f0192ebc3a3c7b0bc2aeb42": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "0de1cd3ad201cc7f4f0192ebc3a3c7b0bc2aeb42",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "cbaaa33f788597e3d8ddc6ba60355347fe6705bf"
+    },
+    "physlib-9027e3d7cb78c98452e2154d7e9428b15bae12aa": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "9027e3d7cb78c98452e2154d7e9428b15bae12aa",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "0de1cd3ad201cc7f4f0192ebc3a3c7b0bc2aeb42"
+    },
+    "physlib-a57699dbfd5499a86eca4e232133da030e151d58": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "a57699dbfd5499a86eca4e232133da030e151d58",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "9027e3d7cb78c98452e2154d7e9428b15bae12aa"
+    },
+    "physlib-d6a3586eb33124da3d6740c9e609d8adbf87e651": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "d6a3586eb33124da3d6740c9e609d8adbf87e651",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "a57699dbfd5499a86eca4e232133da030e151d58"
+    },
+    "physlib-d37b682b2ad731df621e8c7f726bc405125fe11a": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "d37b682b2ad731df621e8c7f726bc405125fe11a",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "d6a3586eb33124da3d6740c9e609d8adbf87e651"
+    },
+    "physlib-1c3c16e796fb270aa85cdd488b19d3a086299a46": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "1c3c16e796fb270aa85cdd488b19d3a086299a46",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "d37b682b2ad731df621e8c7f726bc405125fe11a"
+    },
+    "physlib-a640cf1403c229196f2bc230b08280ce09961afa": {
+      "repository": "https://github.com/leanprover-community/physlib",
+      "revision": "a640cf1403c229196f2bc230b08280ce09961afa",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "targets": [
+        "Physlib",
+        "QuantumInfo"
+      ],
+      "checks": [],
+      "prepare_dependencies": [
+        "exe",
+        "cache",
+        "get"
+      ],
+      "edit_base": "1c3c16e796fb270aa85cdd488b19d3a086299a46"
+    }
+  }
+}

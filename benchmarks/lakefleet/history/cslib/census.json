@@ -1,0 +1,1729 @@
+{
+  "schema_version": 1,
+  "project": "cslib",
+  "tip": "8b510d014295ed2c2334a379a7c96561a1603dc4",
+  "requested": 25,
+  "included": 7,
+  "selection": "oldest compatible first-parent pairs in window",
+  "revisions": [
+    {
+      "revision": "6f9c97aeca07ea0963d59d04647c05d3f9da83ae",
+      "parent": "d85c31ef8ba360b66e5fb5b25f466d973bd91880",
+      "changed_paths": [
+        "Cslib/Logics/Modal/Unimodal/Lean/Basic.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "cd62719369800391201fcc1feb4e41427b83035d",
+      "parent": "6f9c97aeca07ea0963d59d04647c05d3f9da83ae",
+      "changed_paths": [
+        "Cslib/Computability/Automata/DA/Congr.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "9a99cbb320aa7742ecbbcecb8df6b404a9b587a3",
+      "parent": "cd62719369800391201fcc1feb4e41427b83035d",
+      "changed_paths": [
+        "Cslib/Algorithms/Lean/MergeSort/MergeSort.lean",
+        "Cslib/Computability/Automata/NA/Loop.lean",
+        "Cslib/Computability/Automata/NA/Pair.lean",
+        "Cslib/Computability/Distributed/FLP/Consensus.lean",
+        "Cslib/Computability/Distributed/FLP/FairScheduler.lean",
+        "Cslib/Computability/Distributed/FLP/Impossibility.lean",
+        "Cslib/Computability/Distributed/FLP/OnePseudoConsensus.lean",
+        "Cslib/Computability/Distributed/FLP/PseudoConsensus.lean",
+        "Cslib/Computability/Languages/MyhillNerode.lean",
+        "Cslib/Computability/URM/StraightLine.lean",
+        "Cslib/Crypto/Protocols/PerfectSecrecy/Basic.lean",
+        "Cslib/Foundations/Data/Nat/Segment.lean",
+        "Cslib/MachineLearning/PACLearning/Defs.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "9a66d5c97b8922340cc33f914a8ac4aceaaa212d",
+      "parent": "9a99cbb320aa7742ecbbcecb8df6b404a9b587a3",
+      "changed_paths": [
+        ".github/workflows/lean_action_ci.yml"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "fc9bb6caddf31d12cb25125a7ad558cacdb3f001",
+      "parent": "9a66d5c97b8922340cc33f914a8ac4aceaaa212d",
+      "changed_paths": [
+        "Cslib/Computability/Languages/Congruences/BuchiCongruence.lean",
+        "Cslib/Computability/Languages/OmegaLanguage.lean",
+        "Cslib/Foundations/Data/OmegaSequence/Flatten.lean",
+        "Cslib/Foundations/Data/OmegaSequence/Init.lean",
+        "Cslib/Foundations/Semantics/LTS/Execution.lean",
+        "Cslib/Foundations/Semantics/LTS/OmegaExecution.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "628a498c5b9facb3a03332513bd7570bd47da19a",
+      "parent": "fc9bb6caddf31d12cb25125a7ad558cacdb3f001",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Foundations/Control/Monad/Free.lean",
+        "Cslib/Foundations/Control/Monad/Free/Fold.lean",
+        "Cslib/Foundations/Data/PFunctor/Free.lean",
+        "Cslib/Foundations/Data/PFunctor/Free/Fold.lean",
+        "Cslib/Foundations/Data/PFunctor/Free/W.lean",
+        "CslibTests.lean",
+        "CslibTests/PFunctorFree.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "9b73666b61bbfa96f8ac1474c5c3e98515db477b",
+      "parent": "628a498c5b9facb3a03332513bd7570bd47da19a",
+      "changed_paths": [
+        "Cslib/Foundations/Data/PFunctor/Basic.lean",
+        "CslibTests.lean",
+        "CslibTests/PFunctor.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "311d27ad8458b61e9b7461fc83a480e4be97aef2",
+      "parent": "9b73666b61bbfa96f8ac1474c5c3e98515db477b",
+      "changed_paths": [
+        "Cslib/Foundations/Data/OmegaSequence/Defs.lean",
+        "Cslib/Logics/Propositional/Defs.lean",
+        "lake-manifest.json",
+        "lakefile.toml"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "1d7ddcc9adccdf31f122905c6b7ae79b3ca4837d",
+      "parent": "311d27ad8458b61e9b7461fc83a480e4be97aef2",
+      "changed_paths": [
+        "Cslib/Foundations/MeasureTheory/FiniteSupport.lean",
+        "lake-manifest.json",
+        "lakefile.toml"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "89dc6fbada3e8f6dc2a132e67214da9fb0fa7039",
+      "parent": "1d7ddcc9adccdf31f122905c6b7ae79b3ca4837d",
+      "changed_paths": [
+        "Cslib/Computability/Automata/EpsilonNA/ToSingleAccept.lean",
+        "Cslib/Computability/Automata/NA/Concat.lean",
+        "Cslib/Computability/Automata/NA/Loop.lean",
+        "Cslib/Foundations/Data/OmegaSequence/Init.lean",
+        "Cslib/Foundations/Semantics/LTS/Execution.lean",
+        "Cslib/Foundations/Semantics/LTS/OmegaExecution.lean",
+        "Cslib/Foundations/Semantics/LTS/Reverse.lean",
+        "Cslib/Foundations/Semantics/LTS/Termination.lean",
+        "CslibTests/GrindLint.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "ea16de32af9cd93796505668672297df9c422052",
+      "parent": "89dc6fbada3e8f6dc2a132e67214da9fb0fa7039",
+      "changed_paths": [
+        "Cslib/Computability/Languages/RegularLanguage.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "e806c8e639ed114bae022841ee2a3e92c0082dbe",
+      "parent": "ea16de32af9cd93796505668672297df9c422052",
+      "changed_paths": [
+        "Cslib/Algorithms/StatefulProcesses/DiffieHellman/Basic.lean",
+        "CslibTests.lean",
+        "CslibTests/DiffieHellman.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "087ed961b13aad552ff5604cf9f5e315ff926bc0",
+      "parent": "e806c8e639ed114bae022841ee2a3e92c0082dbe",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Foundations/Data/Finset/Involution.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "b8dd60c48925a1d0794dd51f7a0b7445b9214813",
+      "parent": "087ed961b13aad552ff5604cf9f5e315ff926bc0",
+      "changed_paths": [
+        "Cslib/Crypto/Primitives/PRG/Basic.lean",
+        "Cslib/Crypto/Primitives/PRG/Defs.lean",
+        "Cslib/Crypto/Protocols/PerfectSecrecy/Basic.lean",
+        "Cslib/Crypto/Protocols/PerfectSecrecy/OneTimePad.lean",
+        "Cslib/Crypto/Protocols/SecretSharing/Shamir.lean",
+        "Cslib/Probability/PMF.lean",
+        "CslibTests/PRG.lean",
+        "lake-manifest.json",
+        "lakefile.toml"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "70f55802a55ad5c2d523a97a4717a03f67602914",
+      "parent": "b8dd60c48925a1d0794dd51f7a0b7445b9214813",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Computability/Circuit/Boolean/Complexity.lean",
+        "Cslib/Computability/Circuit/Boolean/Lupanov.lean",
+        "Cslib/Computability/Circuit/Boolean/Shannon.lean",
+        "CslibTests/BooleanCircuits.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "4f4086a6426d96103b13ef7ec9171b9c2bf15d17",
+      "parent": "70f55802a55ad5c2d523a97a4717a03f67602914",
+      "changed_paths": [
+        "lake-manifest.json",
+        "lakefile.toml",
+        "lean-toolchain"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "3c9db6a6a7207770c5a00849f4603ef460202dbf",
+      "parent": "4f4086a6426d96103b13ef7ec9171b9c2bf15d17",
+      "changed_paths": [
+        "Cslib/Algorithms/StatefulProcesses/DiffieHellman/Basic.lean",
+        "CslibTests/DiffieHellman.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "29f8cf73627c6f4401fb81fa3d8e6f04a0d4fc49",
+      "parent": "3c9db6a6a7207770c5a00849f4603ef460202dbf",
+      "changed_paths": [
+        "Cslib/Crypto/Primitives/PRG/Basic.lean",
+        "Cslib/Probability/PMF.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "eee34b1411890b0251f5579e4bd15773086599c3",
+      "parent": "29f8cf73627c6f4401fb81fa3d8e6f04a0d4fc49",
+      "changed_paths": [
+        "Cslib/Languages/LambdaCalculus/LocallyNameless/Untyped/Congruence.lean",
+        "Cslib/Languages/LambdaCalculus/LocallyNameless/Untyped/FullBeta.lean",
+        "Cslib/Languages/LambdaCalculus/LocallyNameless/Untyped/FullEta.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "cd48dc2ae0e13e563d5f7085b19e170c5c273eb2",
+      "parent": "eee34b1411890b0251f5579e4bd15773086599c3",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Computability/Machines/Turing/SingleTape/Deterministic.lean",
+        "Cslib/Foundations/Data/Polynomial/Monotone.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "843a8466fec253f74cd18f7cd706f15491be0ed5",
+      "parent": "cd48dc2ae0e13e563d5f7085b19e170c5c273eb2",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Computability/Circuit/RelativeComplexity.lean",
+        "CslibTests/CircuitComplexity.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "9e0b568080e216c6f7ad94fab1a7155cd244ecf7",
+      "parent": "843a8466fec253f74cd18f7cd706f15491be0ed5",
+      "changed_paths": [
+        "Cslib/Computability/Circuit/Signature.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "a3da622f14ac47924a4ffb293fdb0dad6fcdfae1",
+      "parent": "9e0b568080e216c6f7ad94fab1a7155cd244ecf7",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/ForwardWork.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "56c27e78a5b61a03feb160e3b08689ad25fc82f3",
+      "parent": "a3da622f14ac47924a4ffb293fdb0dad6fcdfae1",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Configuration.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/ClearWork.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/ForwardWork.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/Sequential.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/TransformsTapes.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "b1ddecca523e13e4a55f73ee8c4c0d6b16bd7bce",
+      "parent": "56c27e78a5b61a03feb160e3b08689ad25fc82f3",
+      "changed_paths": [
+        "Cslib/Languages/LambdaCalculus/LocallyNameless/Context.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "71a06970be8401b2ad6fe3e3fedeca8db97de9ce",
+      "parent": "b1ddecca523e13e4a55f73ee8c4c0d6b16bd7bce",
+      "changed_paths": [
+        "AGENTS.md",
+        "CODESTYLE.md",
+        "CONTRIBUTING.md"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "da54b304dbec2d797549e9bc5c0b5f736c8b58fb",
+      "parent": "71a06970be8401b2ad6fe3e3fedeca8db97de9ce",
+      "changed_paths": [
+        "Cslib/Computability/Machines/Turing/MultiTape/Configuration.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/ClearWork.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/ExtendTapes.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/Sequential.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/TransformsTapes.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/WordsCfg.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/TapeLemmas.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "1b51f0cc9b149d7fc662a733f4350bf7e85650fb",
+      "parent": "da54b304dbec2d797549e9bc5c0b5f736c8b58fb",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Combinators/AlmostConstant.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Combinators/Id.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/ConfigBound.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Configuration.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Deterministic.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/DeterministicToNondeterministic.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Nondeterministic.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/ClearWork.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/ExtendTapes.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/ForwardWork.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/InputFromTape.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/OutputToTape.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/RewindInput.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/RewindWork.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/Sequential.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/TransformsTapes.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Space.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/TapeLemmas.lean",
+        "CslibTests/Complexity/Combinators.lean",
+        "CslibTests/MultiTapeComplexity.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "5cef332367ea848b0ca06dfe5b2d49e1e2d402d9",
+      "parent": "1b51f0cc9b149d7fc662a733f4350bf7e85650fb",
+      "changed_paths": [
+        "GOVERNANCE.md"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "f44d4d1bf05bef0449e7bcf809ef10af125618e1",
+      "parent": "5cef332367ea848b0ca06dfe5b2d49e1e2d402d9",
+      "changed_paths": [
+        "Cslib/Foundations/Data/OmegaSequence/InfOcc.lean",
+        "Cslib/Foundations/Data/OmegaSequence/Temporal.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "c198ee311b5f6e53c5aa8d250dc470c04aaeedc7",
+      "parent": "f44d4d1bf05bef0449e7bcf809ef10af125618e1",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Computability/Circuit/Program.lean",
+        "Cslib/Computability/Circuit/Simulation.lean",
+        "CslibTests/Circuits.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "acbce706fea3720197b9f7b9f73ec33e2d8ba7ba",
+      "parent": "c198ee311b5f6e53c5aa8d250dc470c04aaeedc7",
+      "changed_paths": [
+        "Cslib/Computability/Circuit/Simulation.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "fbae5f95ac5de2cb4f4de6c35ae974782cb44d47",
+      "parent": "acbce706fea3720197b9f7b9f73ec33e2d8ba7ba",
+      "changed_paths": [
+        "Cslib/Logics/LinearLogic/CLL/EtaExpansion.lean",
+        "lake-manifest.json",
+        "lakefile.toml"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "cea607eb3981e058f684360f480a11c1596a5b7b",
+      "parent": "fbae5f95ac5de2cb4f4de6c35ae974782cb44d47",
+      "changed_paths": [
+        "Cslib/Foundations/Data/Nat/Segment.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "ef837fec8b1cde85e289f56a4eea71322c11a643",
+      "parent": "cea607eb3981e058f684360f480a11c1596a5b7b",
+      "changed_paths": [
+        "Cslib/Foundations/Semantics/LTS/Basic.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "2787c37c2b2e8a40e9503b29d8d6f305ac3020ff",
+      "parent": "ef837fec8b1cde85e289f56a4eea71322c11a643",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Computability/Circuit/Full.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "a37e5cce0acc55cd0c0baf9898b4ca55b0525706",
+      "parent": "2787c37c2b2e8a40e9503b29d8d6f305ac3020ff",
+      "changed_paths": [
+        "Cslib/Computability/Circuit/Full.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "2d622f6d7c7573ba702ebbe06fa0659cbd6d5ca3",
+      "parent": "a37e5cce0acc55cd0c0baf9898b4ca55b0525706",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Foundations/Semantics/FLTS/SyncTrace.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "da13aaf22c543166095f2c8af3e2e063b6aa4aac",
+      "parent": "2d622f6d7c7573ba702ebbe06fa0659cbd6d5ca3",
+      "changed_paths": [
+        "Cslib/Computability/Circuit/Normalization.lean",
+        "Cslib/Crypto/Protocols/PerfectSecrecy/OneTimePad.lean",
+        "Cslib/Foundations/Data/HasFresh.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "9faf5c0a37e9d23f6a8f22579397ab1931e05818",
+      "parent": "da13aaf22c543166095f2c8af3e2e063b6aa4aac",
+      "changed_paths": [
+        "Cslib/Foundations/Semantics/LTS/LTSCat/Basic.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "bebf474005bc67bf93c5dc101a5293f4b73311d6",
+      "parent": "9faf5c0a37e9d23f6a8f22579397ab1931e05818",
+      "changed_paths": [
+        "Cslib/Computability/Circuit/Counting.lean",
+        "Cslib/Computability/Circuit/Normalization.lean",
+        "Cslib/Computability/Circuit/Synthesis.lean",
+        "Cslib/Computability/Distributed/FLP/FairScheduler.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Combinators/AlmostConstant.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Deterministic.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/TapeLemmas.lean",
+        "Cslib/Crypto/Protocols/PerfectSecrecy/Basic.lean",
+        "Cslib/Crypto/Protocols/SecretSharing/Shamir.lean",
+        "Cslib/Foundations/Semantics/LTS/Termination.lean",
+        "Cslib/MachineLearning/PACLearning/Defs.lean",
+        "Cslib/MachineLearning/PACLearning/VCDimension.lean",
+        "Cslib/Probability/PMF.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "603e0107d7845a0ff67bd43e014afb5bca9df9ef",
+      "parent": "bebf474005bc67bf93c5dc101a5293f4b73311d6",
+      "changed_paths": [
+        "Cslib/Computability/Circuit/Full.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "da4199103f245f96f8f13d61b07088db81ce0a28",
+      "parent": "603e0107d7845a0ff67bd43e014afb5bca9df9ef",
+      "changed_paths": [
+        "Cslib/Computability/Machines/Turing/MultiTape/Deterministic.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/OutputToTape.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "9a8cc57175a1604c0ee6c14c0045bf23db985c4f",
+      "parent": "da4199103f245f96f8f13d61b07088db81ce0a28",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Foundations/Data/Fin/Tuple.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "4b88bcac4c0dec65b3f45b59e85f5397045efd8d",
+      "parent": "9a8cc57175a1604c0ee6c14c0045bf23db985c4f",
+      "changed_paths": [
+        "Cslib/Computability/Circuit/Boolean/Counting.lean",
+        "Cslib/Computability/Circuit/Counting.lean",
+        "Cslib/Computability/Circuit/Finite.lean",
+        "Cslib/Computability/Circuit/Shannon.lean",
+        "CslibTests/BooleanCircuits.lean",
+        "CslibTests/CircuitCounting.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "8ac55e56a7e062b53780a0af9daff39f3c97264f",
+      "parent": "4b88bcac4c0dec65b3f45b59e85f5397045efd8d",
+      "changed_paths": [
+        "Cslib/Computability/Machines/Turing/MultiTape/Combinators/AlmostConstant.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Deterministic.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "a9f754e6bbafc9e44af6f479052140a7334226f9",
+      "parent": "8ac55e56a7e062b53780a0af9daff39f3c97264f",
+      "changed_paths": [
+        "Cslib/Foundations/Semantics/LTS/OmegaExecution.lean",
+        "Cslib/Logics/Modal/Semantics.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "bf0a612058844ebd0aad1add44c20db4bb955b64",
+      "parent": "a9f754e6bbafc9e44af6f479052140a7334226f9",
+      "changed_paths": [
+        "scripts/CheckInitImports.lean",
+        "scripts/README.md"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "0191d03d8dcb792065664e43c865c44f80ce5dd4",
+      "parent": "bf0a612058844ebd0aad1add44c20db4bb955b64",
+      "changed_paths": [
+        "Cslib/Languages/LambdaCalculus/LocallyNameless/Untyped/FullEta.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "5281222cc03740a7ebaa040c48c594f476018ce5",
+      "parent": "0191d03d8dcb792065664e43c865c44f80ce5dd4",
+      "changed_paths": [
+        "Cslib/Languages/LambdaCalculus/LocallyNameless/Untyped/LcAt.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "d64e5e94ccdb0195df25903eff63ed0099e06821",
+      "parent": "5281222cc03740a7ebaa040c48c594f476018ce5",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Deterministic.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/RepeatUntilBlank.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/TapeLemmas.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "b2d4c7c3c08420144c9f80f5277d4bb3e1c99df1",
+      "parent": "d64e5e94ccdb0195df25903eff63ed0099e06821",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Foundations/Data/Nat/PolynomialBound.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "7d1a681b8bf8aca9868aecbe69ca42290d8642e9",
+      "parent": "b2d4c7c3c08420144c9f80f5277d4bb3e1c99df1",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Foundations/RelationAlgebra/Basic.lean",
+        "Cslib/Foundations/RelationAlgebra/Hom.lean",
+        "Cslib/Foundations/RelationAlgebra/Pi.lean",
+        "Cslib/Foundations/RelationAlgebra/Representation.lean",
+        "references.bib"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "5b56df99362532c46e1175381fbbdd755bd56030",
+      "parent": "7d1a681b8bf8aca9868aecbe69ca42290d8642e9",
+      "changed_paths": [
+        "lake-manifest.json",
+        "lakefile.toml",
+        "lean-toolchain"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "142f4fa6149aff188630c38d417f00387a3e8b74",
+      "parent": "5b56df99362532c46e1175381fbbdd755bd56030",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Foundations/Order/Huntington.lean",
+        "Cslib/Foundations/RelationAlgebra/Basic.lean",
+        "references.bib"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "19a3f67b10949a24c8cd4a4b54dffeacf0e240d0",
+      "parent": "142f4fa6149aff188630c38d417f00387a3e8b74",
+      "changed_paths": [
+        "Cslib/Computability/Machines/Turing/MultiTape/ConfigBound.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Configuration.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Deterministic.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Nondeterministic.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/ClearWork.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/ExtendTapes.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/InputFromTape.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/OutputToTape.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/RepeatUntilBlank.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/Sequential.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/TransformsTapes.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/TapeLemmas.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "e8be43480f682d287b56120475b0261be440281e",
+      "parent": "19a3f67b10949a24c8cd4a4b54dffeacf0e240d0",
+      "changed_paths": [
+        "Cslib/Algorithms/StatefulProcesses/DiffieHellman/Basic.lean",
+        "Cslib/Computability/Automata/NA/BuchiEquiv.lean",
+        "Cslib/Computability/Automata/NA/Concat.lean",
+        "Cslib/Computability/Languages/Language.lean",
+        "Cslib/Foundations/Combinatorics/InfiniteGraphRamsey.lean",
+        "Cslib/Foundations/Data/OmegaSequence/Topology.lean",
+        "Cslib/Logics/LinearLogic/CLL/PhaseSemantics/Basic.lean",
+        "Cslib/Logics/Modal/Denotation.lean",
+        "Cslib/Logics/Modal/Lean/Basic.lean",
+        "Cslib/MachineLearning/PACLearning/Defs.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "5c5209add1b18be78b47986e9caccc61c27018d7",
+      "parent": "e8be43480f682d287b56120475b0261be440281e",
+      "changed_paths": [
+        "Cslib/Computability/Machines/Turing/MultiTape/ConfigBound.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Deterministic.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/TapeLemmas.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "0b1e3680b43ad9cd482a66f183764f33fc8a4e8f",
+      "parent": "5c5209add1b18be78b47986e9caccc61c27018d7",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/Tidy/Defs.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "6d9d11371bae527fa615a016da8111bbdeb36f7c",
+      "parent": "0b1e3680b43ad9cd482a66f183764f33fc8a4e8f",
+      "changed_paths": [
+        "Cslib/Computability/Languages/OmegaLanguage.lean",
+        "Cslib/Languages/LambdaCalculus/LocallyNameless/Fsub/Opening.lean",
+        "Cslib/Languages/LambdaCalculus/LocallyNameless/Untyped/FullBeta.lean",
+        "Cslib/Languages/LambdaCalculus/LocallyNameless/Untyped/MultiApp.lean",
+        "Cslib/Logics/Modal/Unimodal/Basic.lean",
+        "lake-manifest.json",
+        "lakefile.toml",
+        "lean-toolchain"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "530b49b6329ba25a0ae217fe0679aea136e42a37",
+      "parent": "6d9d11371bae527fa615a016da8111bbdeb36f7c",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Computability/Distributed/Consistency/Hierarchy.lean",
+        "Cslib/Computability/Distributed/Consistency/Specification.lean",
+        "Cslib/Foundations/Relation/Basic.lean",
+        "Cslib/Foundations/Relation/Defs.lean",
+        "references.bib"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "7430e0bec42eefd2d839743421776abc4fcf7b1c",
+      "parent": "530b49b6329ba25a0ae217fe0679aea136e42a37",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Computability/QueryComplexity/Defs.lean",
+        "Cslib/Computability/QueryComplexity/Measures.lean",
+        "CslibTests.lean",
+        "CslibTests/QueryComplexity.lean",
+        "references.bib"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "b5f3b77d9f045ed8f2dfec05505b159c2417e1c6",
+      "parent": "7430e0bec42eefd2d839743421776abc4fcf7b1c",
+      "changed_paths": [
+        "Cslib/Computability/Machines/Turing/MultiTape/Nondeterministic.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/TransformsTapes.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Space.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/TapeLemmas.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "db4291fb34ef686c8b58ce6977f37b169da9861a",
+      "parent": "b5f3b77d9f045ed8f2dfec05505b159c2417e1c6",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Foundations/Semantics/FLTS/LTSToFLTS.lean",
+        "Cslib/Foundations/Semantics/LTS/Basic.lean",
+        "Cslib/Foundations/Semantics/LTS/HasTau.lean",
+        "Cslib/Foundations/Semantics/LTS/SetImage.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "849e95ba819ccfb7eb60d9c0a772254ad782bb84",
+      "parent": "db4291fb34ef686c8b58ce6977f37b169da9861a",
+      "changed_paths": [
+        "Cslib/Foundations/Semantics/LTS/Union.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "78638984c4d96ba0cba7fc11f0100a4c924e60e7",
+      "parent": "849e95ba819ccfb7eb60d9c0a772254ad782bb84",
+      "changed_paths": [
+        "AGENTS.md",
+        "CODESTYLE.md",
+        "CONTRIBUTING.md",
+        "Cslib/Algorithms/Lean/Sort/Insertion.lean",
+        "Cslib/Algorithms/Lean/Sort/Merge.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "8a20ea3dd61a1ed03ec9b5936f8234b5b1dd32f6",
+      "parent": "78638984c4d96ba0cba7fc11f0100a4c924e60e7",
+      "changed_paths": [
+        "Cslib/Computability/Circuit/Full.lean",
+        "Cslib/Foundations/Semantics/LTS/LTSCat/Basic.lean",
+        "Cslib/Foundations/Semantics/LTS/OmegaExecution.lean",
+        "Cslib/Languages/LambdaCalculus/LocallyNameless/Untyped/StrongNorm.lean",
+        "Cslib/Logics/LinearLogic/CLL/PhaseSemantics/Basic.lean",
+        "Cslib/Logics/Modal/Semantics.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "1ade21e1bd8d03a4ca9f6f632a15c032926054f7",
+      "parent": "8a20ea3dd61a1ed03ec9b5936f8234b5b1dd32f6",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Algorithms/Lean/Query/Arith/Defs.lean",
+        "Cslib/Algorithms/Lean/Query/Arith/Lemmas.lean",
+        "Cslib/Algorithms/Lean/Query/Bounds.lean",
+        "Cslib/Algorithms/Lean/Query/FreeM.lean",
+        "Cslib/Algorithms/Lean/Query/Sort/Insertion/Defs.lean",
+        "Cslib/Algorithms/Lean/Query/Sort/Insertion/Lemmas.lean",
+        "Cslib/Algorithms/Lean/Query/Sort/IsSort.lean",
+        "Cslib/Algorithms/Lean/Query/Sort/LEQuery.lean",
+        "Cslib/Algorithms/Lean/Query/Sort/LowerBound.lean",
+        "Cslib/Algorithms/Lean/Query/Sort/Merge/Bounds.lean",
+        "Cslib/Algorithms/Lean/Query/Sort/Merge/Defs.lean",
+        "Cslib/Algorithms/Lean/Query/Sort/Merge/Lemmas.lean",
+        "Cslib/Foundations/Control/Monad/Free.lean",
+        "Cslib/Foundations/Control/Monad/IsMonadHom.lean",
+        "CslibTests.lean",
+        "CslibTests/Query.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "2ec4669e0f17c48f579b052b2c31f9dff694f815",
+      "parent": "1ade21e1bd8d03a4ca9f6f632a15c032926054f7",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Computability/Languages/KleeneAlgorithm.lean",
+        "Cslib/Computability/Languages/Language.lean",
+        "Cslib/Computability/Languages/RegularExpressions.lean",
+        "Cslib/Computability/Languages/RegularLanguage.lean",
+        "Cslib/Foundations/Semantics/LTS/Bisimulation.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "a4606421b451efb3dbb1c16dc73d401d090f31cd",
+      "parent": "2ec4669e0f17c48f579b052b2c31f9dff694f815",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Crypto/Negligible.lean",
+        "Cslib/Crypto/README.md"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "6ff325e870ed89f86be10515f0e7297fa5a32845",
+      "parent": "a4606421b451efb3dbb1c16dc73d401d090f31cd",
+      "changed_paths": [
+        "Cslib/Foundations/Data/FinFun/Basic.lean",
+        "Cslib/Foundations/Semantics/LTS/TraceEq.lean",
+        "Cslib/Foundations/Syntax/Congruence.lean",
+        "Cslib/Languages/CCS/Basic.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "76bbe056ee619ecff7e729b73739e7c25c71cbc0",
+      "parent": "6ff325e870ed89f86be10515f0e7297fa5a32845",
+      "changed_paths": [
+        "Cslib/Algorithms/CCS/VendingMachine.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "ff7a81930f9cc701d516b79ffac83d5a50481623",
+      "parent": "76bbe056ee619ecff7e729b73739e7c25c71cbc0",
+      "changed_paths": [
+        "Cslib/Computability/Machines/Turing/MultiTape/ConfigBound.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Deterministic.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Space.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/TapeLemmas.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "33a8475dc37e8c0307ac2e6828940a3d000004ac",
+      "parent": "ff7a81930f9cc701d516b79ffac83d5a50481623",
+      "changed_paths": [
+        "scripts/bench/README.md",
+        "scripts/bench/build/fake-root/bin/lean.py",
+        "scripts/bench/measure.py",
+        "scripts/bench/size/run.py"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "f4a472560f78c59bbedd795fe041ec507f7d0582",
+      "parent": "33a8475dc37e8c0307ac2e6828940a3d000004ac",
+      "changed_paths": [
+        "scripts/bench/build/fake-root/.gitignore",
+        "scripts/bench/build/run"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "1e12b4a15de5a5ad9dfe271074872a2df4c1adbc",
+      "parent": "f4a472560f78c59bbedd795fe041ec507f7d0582",
+      "changed_paths": [
+        "Cslib/Algorithms/CCS/VendingMachine.lean",
+        "Cslib/Algorithms/Lean/Query/Sort/LowerBound.lean",
+        "Cslib/Computability/Circuit/Full.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "acab13b776722f5efa897c780d6fa1a3069d709e",
+      "parent": "1e12b4a15de5a5ad9dfe271074872a2df4c1adbc",
+      "changed_paths": [
+        "Cslib/Crypto/Protocols/PerfectSecrecy/Basic.lean",
+        "lake-manifest.json",
+        "lakefile.toml"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "8a8ad7489cdccb007ad7279bfb9d03bbda2229ad",
+      "parent": "acab13b776722f5efa897c780d6fa1a3069d709e",
+      "changed_paths": [
+        "lake-manifest.json",
+        "lakefile.toml",
+        "lean-toolchain"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "254e30e6d4299c51323aaeaf5f51a4763b375d4a",
+      "parent": "8a8ad7489cdccb007ad7279bfb9d03bbda2229ad",
+      "changed_paths": [
+        "Cslib/Computability/URM/StraightLine.lean",
+        "Cslib/Foundations/Data/List/IsChainFromTo.lean",
+        "lake-manifest.json",
+        "lakefile.toml"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "82db31eec215b6843be6df283304cc02e736ddef",
+      "parent": "254e30e6d4299c51323aaeaf5f51a4763b375d4a",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Computability/Automata/EpsilonNA/Basic.lean",
+        "Cslib/Computability/Automata/EpsilonNA/OfRegularExpression.lean",
+        "Cslib/Computability/Automata/EpsilonNA/ThompsonConstruction.lean",
+        "Cslib/Computability/Automata/EpsilonNA/ToSingleAccept.lean",
+        "Cslib/Computability/Automata/EpsilonNA/ToSingleStartAccept.lean",
+        "Cslib/Computability/Automata/NA/Pair.lean",
+        "Cslib/Computability/Automata/NA/ToEpsilonNA.lean",
+        "Cslib/Computability/Languages/LanguageHom.lean",
+        "Cslib/Computability/Languages/OmegaRegularLanguage.lean",
+        "Cslib/Computability/Languages/RegularLanguage.lean",
+        "Cslib/Foundations/Semantics/LTS/HasTau.lean",
+        "Cslib/Foundations/Semantics/LTS/Simulation.lean",
+        "Cslib/Foundations/Semantics/LTS/Union.lean",
+        "CslibTests/GrindLint.lean",
+        "references.bib"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "bbd24fa3168878912552ee490c57775f5013e52d",
+      "parent": "82db31eec215b6843be6df283304cc02e736ddef",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Foundations/Semantics/Frame/Basic.lean",
+        "Cslib/Logics/BTL/Basic.lean",
+        "Cslib/Logics/Modal/Unary/Basic.lean",
+        "CslibTests.lean",
+        "CslibTests/BTL.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "ee99dd30bd1a9f466c25a51b39a5cb0bfe4d2342",
+      "parent": "bbd24fa3168878912552ee490c57775f5013e52d",
+      "changed_paths": [
+        "Cslib/Computability/Machines/Turing/MultiTape/Configuration.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Deterministic.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Nondeterministic.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/ClearWork.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/ExtendTapes.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/InputFromTape.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/OutputToTape.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/RepeatUntilBlank.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/Sequential.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "ed60db8113574cf807d8e40b1a02f2b4d843a87c",
+      "parent": "ee99dd30bd1a9f466c25a51b39a5cb0bfe4d2342",
+      "changed_paths": [
+        "Cslib/Computability/Languages/SyntacticMonoid.lean",
+        "Cslib/MachineLearning/PACLearning/VersionSpace.lean",
+        "lake-manifest.json",
+        "lakefile.toml"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "52897fc2059b1a550cd7fb06bbd00713e490b8d6",
+      "parent": "ed60db8113574cf807d8e40b1a02f2b4d843a87c",
+      "changed_paths": [
+        "Cslib/Computability/Languages/SafetyLiveness.lean",
+        "Cslib/Logics/LinearLogic/CLL/PhaseSemantics/Basic.lean",
+        "Cslib/MachineLearning/PACLearning/Defs.lean",
+        "lake-manifest.json",
+        "lakefile.toml"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "2544863850bb21d248a7f175200c3876c821aefd",
+      "parent": "52897fc2059b1a550cd7fb06bbd00713e490b8d6",
+      "changed_paths": [
+        ".github/CODEOWNERS",
+        ".github/dependabot.yml",
+        ".github/requirements.txt",
+        ".github/workflows/bump_toolchain_nightly-testing.yml",
+        ".github/workflows/lean_action_ci.yml",
+        ".github/workflows/merge_main_into_nightly-testing.yml",
+        ".github/workflows/report_failures_nightly-testing.yml",
+        "CONTRIBUTING.md",
+        "scripts/README.md",
+        "scripts/create-adaptation-pr.sh"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "e37c15a8320f4c6ece5750c1447ec499755ff00e",
+      "parent": "2544863850bb21d248a7f175200c3876c821aefd",
+      "changed_paths": [
+        "Cslib/Languages/LambdaCalculus/LocallyNameless/Untyped/FullBeta.lean",
+        "lake-manifest.json",
+        "lakefile.toml"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "76b7943d0b8d4673b207b82fea86610e7f74d625",
+      "parent": "e37c15a8320f4c6ece5750c1447ec499755ff00e",
+      "changed_paths": [
+        ".github/workflows/docs.yml"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "8f186f43923a26ec3ee8c64b3d7ce3a84844d15b",
+      "parent": "76b7943d0b8d4673b207b82fea86610e7f74d625",
+      "changed_paths": [
+        "Cslib/Languages/LambdaCalculus/LocallyNameless/Stlc/Basic.lean",
+        "CslibTests/Bisimulation.lean",
+        "lake-manifest.json",
+        "lakefile.toml"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "c24db3b778c0b5fe081e62e1f81771d41c5dc48d",
+      "parent": "8f186f43923a26ec3ee8c64b3d7ce3a84844d15b",
+      "changed_paths": [
+        "Cslib/Foundations/RelationAlgebra/Basic.lean",
+        "Cslib/Foundations/RelationAlgebra/Representation.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "1d2732d5bb03a041b25e5f9ce7e5346f461749d4",
+      "parent": "c24db3b778c0b5fe081e62e1f81771d41c5dc48d",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Foundations/Order/Heyting.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "1e285fd141a25bfe2dc77ed5eb108fb5990fc97f",
+      "parent": "1d2732d5bb03a041b25e5f9ce7e5346f461749d4",
+      "changed_paths": [
+        ".github/CODEOWNERS",
+        "GOVERNANCE.md"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "4c9eeed7ba5135e60a43279597c2bd0983f7f8c3",
+      "parent": "1e285fd141a25bfe2dc77ed5eb108fb5990fc97f",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Logics/Propositional/Defs.lean",
+        "Cslib/Logics/Propositional/NaturalDeduction/Basic.lean",
+        "Cslib/Logics/Propositional/NaturalDeduction/Lemmas.lean",
+        "Cslib/Logics/Propositional/NaturalDeduction/Theory.lean",
+        "references.bib"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "83896c776d4b3d765e4cde12c9be691b89a5ef19",
+      "parent": "4c9eeed7ba5135e60a43279597c2bd0983f7f8c3",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Init.lean",
+        "Cslib/Logics/Propositional/Defs.lean",
+        "Cslib/Logics/Propositional/NaturalDeduction/Basic.lean",
+        "Cslib/Logics/Propositional/NaturalDeduction/Lemmas.lean",
+        "Cslib/Tactic/Membership.lean",
+        "scripts/CheckInitImports.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "f8acdb37c713b0124ad36b863f50c200a5f1cdba",
+      "parent": "83896c776d4b3d765e4cde12c9be691b89a5ef19",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Foundations/Logic/InferenceSystem/Basic.lean",
+        "Cslib/Foundations/Logic/InferenceSystem/Defs.lean",
+        "Cslib/Foundations/Logic/LogicalEquivalence.lean",
+        "Cslib/Logics/LinearLogic/CLL/Basic.lean",
+        "Cslib/Logics/LinearLogic/CLL/MLL.lean",
+        "Cslib/Logics/Modal/Basic.lean",
+        "Cslib/Logics/Propositional/Defs.lean",
+        "Cslib/Logics/Propositional/NaturalDeduction/Basic.lean",
+        "Cslib/Logics/Propositional/NaturalDeduction/Lemmas.lean",
+        "CslibTests/InferenceSystem.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "10c4ec8ae8825bc80af82a2f957d6b651afbca55",
+      "parent": "f8acdb37c713b0124ad36b863f50c200a5f1cdba",
+      "changed_paths": [
+        "Cslib/Computability/Circuit/Basic.lean",
+        "Cslib/Computability/Circuit/Composition.lean",
+        "Cslib/Computability/Circuit/Program.lean",
+        "Cslib/Computability/Circuit/Wire.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "86d560b6cbb379bd82512424cbcd2a915a1565e7",
+      "parent": "10c4ec8ae8825bc80af82a2f957d6b651afbca55",
+      "changed_paths": [
+        "Cslib/Computability/Circuit/Basic.lean",
+        "Cslib/Computability/Circuit/Program.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "5a3f1d9bf7d130fc35e4503b7066ce49fcedec4a",
+      "parent": "86d560b6cbb379bd82512424cbcd2a915a1565e7",
+      "changed_paths": [
+        "Cslib/Logics/Propositional/NaturalDeduction/Basic.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "70e25828d89a3916e41c9d84cfffd7e6093bb1a0",
+      "parent": "5a3f1d9bf7d130fc35e4503b7066ce49fcedec4a",
+      "changed_paths": [
+        "Cslib/Foundations/Semantics/LTS/Bisimulation.lean",
+        "Cslib/Languages/CCS/BehaviouralTheory.lean",
+        "Cslib/Logics/HML/Basic.lean",
+        "CslibTests/Bisimulation.lean",
+        "CslibTests/HML.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "a0d693e97f06ab4afc30299ec42957dbbed4b83c",
+      "parent": "70e25828d89a3916e41c9d84cfffd7e6093bb1a0",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Logics/Kleene/Basic.lean",
+        "references.bib"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "ac3cfdfccb7883197019f4fab7758503a0216e7d",
+      "parent": "a0d693e97f06ab4afc30299ec42957dbbed4b83c",
+      "changed_paths": [
+        ".github/workflows/actionlint.yml",
+        ".github/workflows/docs.yml",
+        ".github/workflows/lake-update.yml",
+        ".github/workflows/lean_action_ci.yml",
+        ".github/workflows/pr-title.yml",
+        ".github/workflows/release.yml",
+        ".github/workflows/shellcheck.yml",
+        ".github/workflows/todo-issue.yml",
+        ".github/workflows/weekly-lints.yml"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "2cf2c7deba7cc98fa6f298fe610026a3770b203a",
+      "parent": "ac3cfdfccb7883197019f4fab7758503a0216e7d",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Foundations/RelationAlgebra/AtomStructure.lean",
+        "Cslib/Foundations/RelationAlgebra/Basic.lean",
+        "givant_adcanced.pdf",
+        "references.bib"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "d721f315a05ba22d38c6e475717427d9b52a1dfd",
+      "parent": "2cf2c7deba7cc98fa6f298fe610026a3770b203a",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Foundations/Order/FixedPoints.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "1d0a5e60cb4a5914a642c6b1c7fb7dd0902202f3",
+      "parent": "d721f315a05ba22d38c6e475717427d9b52a1dfd",
+      "changed_paths": [
+        "givant_adcanced.pdf"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "24ae1c8422fb73e126d7f12b5d43b33e2356e930",
+      "parent": "1d0a5e60cb4a5914a642c6b1c7fb7dd0902202f3",
+      "changed_paths": [
+        "Cslib/Logics/Kleene/Basic.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "443dffc53ee4542921de507a4a61494f5b43c32e",
+      "parent": "24ae1c8422fb73e126d7f12b5d43b33e2356e930",
+      "changed_paths": [
+        "Cslib/Logics/Propositional/NaturalDeduction/Basic.lean",
+        "Cslib/Logics/Propositional/NaturalDeduction/Lemmas.lean",
+        "Cslib/Tactic/Membership.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "6548b846a320a6e7f31db0131cff0d44b6ecc945",
+      "parent": "443dffc53ee4542921de507a4a61494f5b43c32e",
+      "changed_paths": [
+        "Cslib/Foundations/RelationAlgebra/Basic.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "5dfdeead11c0c5f8fcb7c98fd01567a019ce881f",
+      "parent": "6548b846a320a6e7f31db0131cff0d44b6ecc945",
+      "changed_paths": [
+        "Cslib/Foundations/Semantics/LTS/Bisimulation.lean",
+        "CslibTests/Bisimulation.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "53f79758aba7bc47ed96db5f167dabe6080e57f6",
+      "parent": "5dfdeead11c0c5f8fcb7c98fd01567a019ce881f",
+      "changed_paths": [
+        "lake-manifest.json",
+        "lakefile.toml"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "8f46abb5a2e2614e0b5ea87a15d322edd36d77c7",
+      "parent": "53f79758aba7bc47ed96db5f167dabe6080e57f6",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Combinators/Concatenate.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Deterministic.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/ClearWork.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/ExtendTapes.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/RewindInput.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Plumbing/Sequential.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Space.lean",
+        "CslibTests.lean",
+        "CslibTests/MultiTapeConcatenate.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "12f118f935b61dba32e84b66362fb099016a2c50",
+      "parent": "8f46abb5a2e2614e0b5ea87a15d322edd36d77c7",
+      "changed_paths": [
+        "Cslib/Foundations/RelationAlgebra/Representation.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "98f9a62ac1fafa0d5091bbd78bc24091c5923aab",
+      "parent": "12f118f935b61dba32e84b66362fb099016a2c50",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Foundations/RelationAlgebra/Group.lean",
+        "Cslib/Foundations/RelationAlgebra/Hom.lean",
+        "Cslib/Foundations/RelationAlgebra/Representation.lean",
+        "references.bib"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "a6f7271c609978c5c259043871f02c01383797e6",
+      "parent": "98f9a62ac1fafa0d5091bbd78bc24091c5923aab",
+      "changed_paths": [
+        "Cslib/Foundations/Semantics/FLTS/SyncTrace.lean",
+        "CslibTests.lean",
+        "CslibTests/SyncTrace.lean",
+        "references.bib"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "397c72ee86790f8b43a990304fd21d8dd229a6fe",
+      "parent": "a6f7271c609978c5c259043871f02c01383797e6",
+      "changed_paths": [
+        "Cslib/Logics/Modal/Semantics.lean",
+        "Cslib/Logics/Modal/Unimodal/Basic.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "45bd79c78ec6f5264337bbbda9d6b5f4a8caab02",
+      "parent": "397c72ee86790f8b43a990304fd21d8dd229a6fe",
+      "changed_paths": [
+        "Cslib/Algorithms/Lean/MergeSort/MergeSort.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "a5565a2cf7cb42b4267e2615e4f7e329f77a8aa5",
+      "parent": "45bd79c78ec6f5264337bbbda9d6b5f4a8caab02",
+      "changed_paths": [
+        "Cslib/Computability/Circuit/Boolean/Counting.lean",
+        "Cslib/Computability/Circuit/Boolean/Shannon.lean",
+        "Cslib/Computability/Circuit/Counting.lean",
+        "Cslib/Computability/Circuit/Full.lean",
+        "Cslib/Computability/Circuit/Shannon.lean",
+        "CslibTests/BooleanCircuits.lean",
+        "CslibTests/CircuitCounting.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "22b39634cb3dc80d829683ad1f65c5680b722309",
+      "parent": "a5565a2cf7cb42b4267e2615e4f7e329f77a8aa5",
+      "changed_paths": [
+        "lake-manifest.json",
+        "lakefile.toml",
+        "lean-toolchain"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "8f9d3f4c81cedd7642de586f3e300f74659b8d38",
+      "parent": "22b39634cb3dc80d829683ad1f65c5680b722309",
+      "changed_paths": [
+        "Cslib/Probability/PMF.lean"
+      ],
+      "included": true,
+      "exclusion_reason": null
+    },
+    {
+      "revision": "acb44970cf918734a011a42c6870ffd087babbca",
+      "parent": "8f9d3f4c81cedd7642de586f3e300f74659b8d38",
+      "changed_paths": [
+        "Cslib/Logics/Propositional/NaturalDeduction/Basic.lean"
+      ],
+      "included": true,
+      "exclusion_reason": null
+    },
+    {
+      "revision": "e60b7760d6300ca790bc6a9adf6ded47f5773953",
+      "parent": "acb44970cf918734a011a42c6870ffd087babbca",
+      "changed_paths": [
+        "Cslib/Foundations/RelationAlgebra/AtomStructure.lean",
+        "Cslib/Foundations/RelationAlgebra/Group.lean"
+      ],
+      "included": true,
+      "exclusion_reason": null
+    },
+    {
+      "revision": "157cff7456c3613b8a83b8da81126b4fb1b8a3ac",
+      "parent": "e60b7760d6300ca790bc6a9adf6ded47f5773953",
+      "changed_paths": [
+        "Cslib/Computability/Automata/NA/Loop.lean",
+        "Cslib/Computability/Circuit/Shannon.lean",
+        "Cslib/Computability/Languages/Language.lean",
+        "Cslib/Computability/Languages/SyntacticMonoid.lean",
+        "Cslib/Foundations/Relation/Basic.lean",
+        "Cslib/Probability/PMF.lean",
+        "lake-manifest.json",
+        "lakefile.toml"
+      ],
+      "included": false,
+      "exclusion_reason": "dependency_transition_requires_separate_cold_trial"
+    },
+    {
+      "revision": "0ca49efefde09dcfb6f7f9b43173d0491662a697",
+      "parent": "157cff7456c3613b8a83b8da81126b4fb1b8a3ac",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Computability/Distributed/Consistency/Enumeration.lean",
+        "Cslib/Computability/Distributed/Consistency/Execution.lean",
+        "Cslib/Computability/Distributed/Consistency/Trajectory.lean",
+        "Cslib/Computability/Distributed/Consistency/Transition.lean"
+      ],
+      "included": true,
+      "exclusion_reason": null
+    },
+    {
+      "revision": "a8ec1e070df50719b8b3960bab73fbd862589fcb",
+      "parent": "0ca49efefde09dcfb6f7f9b43173d0491662a697",
+      "changed_paths": [
+        "Cslib/Computability/Automata/NA/Preimage.lean",
+        "Cslib/Computability/Languages/KleeneAlgorithm.lean",
+        "Cslib/Foundations/Logic/Operators.lean",
+        "Cslib/Foundations/Semantics/LTS/Bisimulation.lean",
+        "Cslib/Foundations/Semantics/LTS/HasTau.lean"
+      ],
+      "included": true,
+      "exclusion_reason": null
+    },
+    {
+      "revision": "a7b02549bca6a22c5d6dc6db0c2392e13c307d2f",
+      "parent": "a8ec1e070df50719b8b3960bab73fbd862589fcb",
+      "changed_paths": [
+        "Cslib/Computability/Circuit/Complexity.lean",
+        "Cslib/Computability/Circuit/Counting.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/ConfigBound.lean",
+        "Cslib/Crypto/Protocols/SecretSharing/Shamir/Polynomial.lean",
+        "Cslib/Foundations/Data/HasFresh.lean",
+        "Cslib/Foundations/Semantics/LTS/Bisimulation.lean",
+        "Cslib/Languages/CombinatoryLogic/List.lean",
+        "Cslib/Logics/Propositional/NaturalDeduction/Basic.lean",
+        "lake-manifest.json",
+        "lakefile.toml"
+      ],
+      "included": false,
+      "exclusion_reason": "dependency_transition_requires_separate_cold_trial"
+    },
+    {
+      "revision": "17f2b21dfb5ab6c9f6178bc5c4673c1a3695721f",
+      "parent": "a7b02549bca6a22c5d6dc6db0c2392e13c307d2f",
+      "changed_paths": [
+        "Cslib/Computability/Distributed/Consistency/Hierarchy.lean",
+        "Cslib/Computability/Distributed/Consistency/Transition.lean",
+        "Cslib/Languages/README.md"
+      ],
+      "included": true,
+      "exclusion_reason": null
+    },
+    {
+      "revision": "cf7f896be139c3dc3c3289e716a2c61a9a98d38c",
+      "parent": "17f2b21dfb5ab6c9f6178bc5c4673c1a3695721f",
+      "changed_paths": [
+        "Cslib/Foundations/Data/FinFun/Basic.lean",
+        "Cslib/Foundations/Semantics/FLTS/SyncTrace.lean",
+        "Cslib/Foundations/Semantics/LTS/Basic.lean",
+        "Cslib/Foundations/Semantics/LTS/TraceEq.lean",
+        "Cslib/Languages/CombinatoryLogic/Basic.lean",
+        "Cslib/Logics/BTL/Basic.lean",
+        "CslibTests/SyncTrace.lean"
+      ],
+      "included": true,
+      "exclusion_reason": null
+    },
+    {
+      "revision": "9e39574834fb71045320561c54dd2408e95edda8",
+      "parent": "cf7f896be139c3dc3c3289e716a2c61a9a98d38c",
+      "changed_paths": [
+        "Cslib/Computability/Machines/Turing/SingleTape/Deterministic.lean",
+        "Cslib/Languages/LambdaCalculus/LocallyNameless/Untyped/MultiApp.lean",
+        "Cslib/Logics/LinearLogic/CLL/PhaseSemantics/Basic.lean",
+        "lake-manifest.json",
+        "lakefile.toml",
+        "lean-toolchain"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "1ed150d1cec92cd4368d4f7257c73c77e1d00b89",
+      "parent": "9e39574834fb71045320561c54dd2408e95edda8",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Computability/Encoding/Basic.lean",
+        "Cslib/Computability/Encoding/Delimit.lean",
+        "CslibTests.lean",
+        "CslibTests/Encoding.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "7c95c37f952458306479b64468cb98d101ee1cf1",
+      "parent": "1ed150d1cec92cd4368d4f7257c73c77e1d00b89",
+      "changed_paths": [
+        "Cslib/Languages/StatefulProcesses/Basic.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "be203abd82cdad92e84287ae44e22db05bad5d59",
+      "parent": "7c95c37f952458306479b64468cb98d101ee1cf1",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Foundations/Order/AlgebraIntervals.lean",
+        "Cslib/Foundations/RelationAlgebra/Basic.lean",
+        "Cslib/Foundations/RelationAlgebra/Relativization.lean",
+        "Cslib/Foundations/RelationAlgebra/Representation.lean",
+        "Cslib/Foundations/RelationAlgebra/SpecialElements.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "5d861be63267a0680e6123f6a0e90a56b4c9fc22",
+      "parent": "be203abd82cdad92e84287ae44e22db05bad5d59",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Foundations/Data/SetRel.lean",
+        "Cslib/Foundations/RelationAlgebra/Hom.lean",
+        "Cslib/Foundations/RelationAlgebra/Relativization.lean",
+        "Cslib/Foundations/RelationAlgebra/Representation.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "7c65eecf54868fa999d6ce08ab4f4b4f272b7c9c",
+      "parent": "5d861be63267a0680e6123f6a0e90a56b4c9fc22",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Algorithms/StatefulProcesses/DiffieHellman/Basic.lean",
+        "Cslib/Foundations/Data/HasTrue.lean",
+        "Cslib/Languages/Mech/Choreography/Basic.lean",
+        "Cslib/Languages/Mech/Common/Basic.lean",
+        "Cslib/Languages/Mech/Common/Expr/Basic.lean",
+        "Cslib/Languages/Mech/Common/Expr/Notation.lean",
+        "Cslib/Languages/Mech/Common/GlobalStore.lean",
+        "Cslib/Languages/Mech/Common/LocalStore.lean",
+        "Cslib/Languages/Mech/LocalComputation.lean",
+        "Cslib/Languages/StatefulProcesses/Basic.lean",
+        "Cslib/Languages/StatefulProcesses/Network.lean",
+        "CslibTests.lean",
+        "CslibTests/Choreography.lean",
+        "CslibTests/DiffieHellman.lean",
+        "CslibTests/StatefulProcesses.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "fe2d5be3f9df010ed37a299660e4520a671f4bdf",
+      "parent": "7c65eecf54868fa999d6ce08ab4f4b4f272b7c9c",
+      "changed_paths": [
+        "Cslib/Foundations/RelationAlgebra/AtomStructure.lean",
+        "Cslib/Foundations/RelationAlgebra/Group.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "c97167423a85693ad30805ca57699cad4a7762e9",
+      "parent": "fe2d5be3f9df010ed37a299660e4520a671f4bdf",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Foundations/Data/SetRel.lean",
+        "Cslib/Foundations/RelationAlgebra/Basic.lean",
+        "Cslib/Foundations/RelationAlgebra/Integral.lean",
+        "Cslib/Foundations/RelationAlgebra/SpecialElements.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "910210f7d155e22a2244591e394bd16fbb0ddbb3",
+      "parent": "c97167423a85693ad30805ca57699cad4a7762e9",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Foundations/RelationAlgebra/AtomStructure.lean",
+        "Cslib/Foundations/RelationAlgebra/Basic.lean",
+        "Cslib/Foundations/RelationAlgebra/Hom.lean",
+        "Cslib/Foundations/RelationAlgebra/IntegralAtomStructure.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "907f9348c282243a0bb7e47a6661d6d6174dd433",
+      "parent": "910210f7d155e22a2244591e394bd16fbb0ddbb3",
+      "changed_paths": [
+        "Cslib/Foundations/Data/SetRel.lean",
+        "Cslib/Foundations/Semantics/FLTS/SyncTrace.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "ea1414a832365017779293508f65a82d75ebb9e9",
+      "parent": "907f9348c282243a0bb7e47a6661d6d6174dd433",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Computability/Automata/DA/Transducer.lean",
+        "Cslib/Computability/Encoding/Delimit.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Encodings/Delimit.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Encodings/HeadCases.lean",
+        "Cslib/Computability/Machines/Turing/MultiTape/Transducer.lean",
+        "references.bib"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "994e2fe4fb078399ca187b750273daad76b97af9",
+      "parent": "ea1414a832365017779293508f65a82d75ebb9e9",
+      "changed_paths": [
+        "Cslib.lean",
+        "Cslib/Foundations/RelationAlgebra/AtomStructure.lean",
+        "Cslib/Foundations/RelationAlgebra/Group.lean",
+        "Cslib/Languages/CombinatoryLogic/Recursion.lean",
+        "lake-manifest.json",
+        "lakefile.toml"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "18852ce9cdcbfdcf13c30603238b560c8abc0639",
+      "parent": "994e2fe4fb078399ca187b750273daad76b97af9",
+      "changed_paths": [
+        ".github/workflows/lean_action_ci.yml"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "542d6deac6adc501ef081a5530f61a491d8d36c3",
+      "parent": "18852ce9cdcbfdcf13c30603238b560c8abc0639",
+      "changed_paths": [
+        "Cslib/Foundations/Data/SetRel.lean",
+        "Cslib/Foundations/Relation/Defs.lean",
+        "Cslib/Foundations/RelationAlgebra/Basic.lean",
+        "Cslib/Foundations/RelationAlgebra/SpecialElements.lean"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    },
+    {
+      "revision": "8b510d014295ed2c2334a379a7c96561a1603dc4",
+      "parent": "542d6deac6adc501ef081a5530f61a491d8d36c3",
+      "changed_paths": [
+        "Cslib/Foundations/Lint/Basic.lean",
+        "lake-manifest.json",
+        "lakefile.toml"
+      ],
+      "included": false,
+      "exclusion_reason": "outside_stable_cohort"
+    }
+  ]
+}

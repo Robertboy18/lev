@@ -18,6 +18,7 @@ import uuid
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "benchmarks/lakefleet"
 COHORT = (CONFIG / "lean-toolchain").read_text().strip()
+DRIVER_SOURCE = Path(__file__).read_bytes()
 GIT = ["git", "-c", "advice.detachedHead=false"]
 MODES = ("cold", "warm", "edit", "cached_dependencies", "remote_restore")
 
@@ -174,6 +175,7 @@ def run(a):
     trial = a.out / rid
     trial.mkdir(mode=0o700)
     work = trial / "workspace"
+    (trial / "runner.py").write_bytes(DRIVER_SOURCE)
     log = trial / "prepare.log"
     record = {"schema_version": 1, "run_id": rid, "project_id": a.project, "system_variant": a.system,
               "cache_policy": a.mode, "stage": "prepare", "terminal_status": "incomplete",
@@ -182,12 +184,13 @@ def run(a):
               "slurm_job_id": os.getenv("SLURM_JOB_ID"), "slurm_nodelist": os.getenv("SLURM_JOB_NODELIST"),
               "requested_nodes": a.nodes, "cpus_per_node": a.cpus, "threads_per_job": a.threads,
               "memory_per_job_mib": a.memory_per_job_mib, "memory_reserve_mib": a.memory_reserve_mib,
-              "telemetry": a.events, "runner_sha256": digest(Path(__file__)), "raw_logs": ["prepare.log"]}
+              "telemetry": a.events, "runner_sha256": hashlib.sha256(DRIVER_SOURCE).hexdigest(), "raw_logs": ["prepare.log"]}
     save(trial / "run.json", record)
     print(trial, flush=True)
     try:
         p = project(a.project, a.projects)
         save(trial / "project.json", p)
+        record["runner_worktree_diff_sha256"] = hashlib.sha256(subprocess.check_output([*GIT, "diff", "--binary", "HEAD"], cwd=ROOT)).hexdigest()
         record["project_manifest_digest"] = identity(p)
         record.update(target_spec=p["targets"], checks=p["checks"], toolchain_name=p["toolchain"],
                       repository_revision=p["revision"], lakefleet_revision=capture([*GIT, "rev-parse", "HEAD"], ROOT))
@@ -231,6 +234,8 @@ def run(a):
         lake = toolroot / "lake"
         binaries = {name: toolroot / name for name in ["lake", "lean", "leanir", "clang"]}
         binaries["libLake_shared"] = toolroot.parent / "lib/lean/libLake_shared.so"
+        for lib in (toolroot.parent / "lib/lean").glob("libleanshared*.so"):
+            binaries[lib.name] = lib
         if a.system == "fleet":
             if not a.lev or not Path(a.lev).is_file():
                 raise ValueError("supply a built lev binary with --lev")
@@ -239,6 +244,8 @@ def run(a):
             pinned_lev = trial / "lev"
             shutil.copy2(a.lev, pinned_lev)
             binaries["lev"] = pinned_lev
+            info = subprocess.run([pinned_lev, "lakefleet", "runtime", "--json"], capture_output=True)
+            record["embedded_runtime"] = json.loads(info.stdout)["data"] if info.returncode == 0 else None
         record["binary_digests"] = {key: digest(path) for key, path in binaries.items()}
         record["toolchain_version"] = capture([toolroot / "lean", "--version"], work, env)
         record["original_lev_path"] = str(a.lev) if a.system == "fleet" else None
@@ -283,6 +290,7 @@ def run(a):
         inputs = generation(work, p, p["revision"])
         if a.mode == "edit":
             record["edit_precondition"] = p.get("edit_patch") or {"edit_base": base}
+        inputs["compiler_digests"] = {name: sha for name, sha in record["binary_digests"].items() if name != "lev"}
         record["generation"] = inputs
         record["generation_id"] = identity(inputs)
         record["patch_digests"] = ([p["edit_patch"]["sha256"]] if a.mode == "edit" and p.get("edit_patch") else [])
@@ -458,41 +466,76 @@ def history(a):
                                      or a.cpus > int(os.getenv("SLURM_CPUS_PER_TASK", "1"))):
         raise ValueError("history exceeds allocation")
     a.out.mkdir(parents=True, exist_ok=True)
-    root = a.out / ("history-" + uuid.uuid4().hex)
-    root.mkdir(mode=0o700)
+    root = a.resume or a.out / ("history-" + uuid.uuid4().hex)
+    if a.resume:
+        if root.parent != a.out or not root.name.startswith("history-"):
+            raise ValueError("resume must identify a history trial under the specified output directory")
+    else:
+        root.mkdir(mode=0o700)
     print(root, flush=True)
-    save(root / "projects.json", config(a.projects))
+    import fcntl
+    with (root / "controller.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        history_work(a, root, specs)
+
+
+def history_work(a, root, specs):
+    if a.resume and read(root / "projects.json") != config(a.projects):
+        raise ValueError("resume project selection differs")
+    if not a.resume:
+        save(root / "projects.json", config(a.projects))
     work = root / "workspace"
     log = root / "acquire.log"
-    ledger = {name: {"status": "unknown", "reason": "pending"} for name in specs}
-    save(root / "history.json", ledger)
-    first = next(iter(specs.values()))
-    command([*GIT, "init", "-q", work], root, log)
-    command([*GIT, "remote", "add", "origin", first["repository"]], work, log)
     if not re.fullmatch("[0-9a-f]{40}", a.tip):
         raise ValueError("history acquisition tip must be a full SHA")
-    command([*GIT, "fetch", "--no-tags", "--depth", str(a.window + 1), "origin", a.tip], work, log)
+    if a.resume:
+        ledger = read(root / "history.json")
+    else:
+        ledger = {name: {"status": "unknown", "reason": "pending"} for name in specs}
+        save(root / "history.json", ledger)
+        first = next(iter(specs.values()))
+        command([*GIT, "init", "-q", work], root, log)
+        command([*GIT, "remote", "add", "origin", first["repository"]], work, log)
+        command([*GIT, "fetch", "--no-tags", "--depth", str(a.window + 1), "origin", a.tip], work, log)
     env = {**os.environ, "ELAN_TOOLCHAIN": COHORT, "LAKE_NO_CACHE": "1",
            "LAKE_ARTIFACT_CACHE": "0", "LAKE_RESTORE_ARTIFACTS": "1", "LEAN_NUM_THREADS": str(a.cpus),
            "LEV_CACHE_DIR": str(root / "lev-cache"), "LAKE_CACHE_DIR": str(root / "lake-cache"),
            "MATHLIB_CACHE_DIR": str(root / "mathlib-cache")}
     lake = capture(["elan", "which", "lake"], env=env)
     lev = root / "lev"
-    if a.system == "fleet":
+    if a.system == "fleet" and not a.resume:
         shutil.copy2(a.lev, lev)
-    save(root / "configuration.json", {"schema_version": 1, "tip": a.tip, "window": a.window,
+    settings = {"schema_version": 1, "tip": a.tip, "window": a.window,
          "system": a.system, "nodes": a.nodes, "cpus_per_node": a.cpus,
          "slurm_job_id": os.getenv("SLURM_JOB_ID"), "lake_sha256": digest(Path(lake)),
          "lev_sha256": digest(lev) if lev.exists() else None,
-         "runner_sha256": digest(Path(__file__)), "revision": capture([*GIT, "rev-parse", "HEAD"], ROOT)})
+         "runner_sha256": digest(Path(__file__)), "revision": capture([*GIT, "rev-parse", "HEAD"], ROOT)}
+    if a.resume:
+        previous = read(root / "configuration.json")
+        if any(settings[k] != previous[k] for k in ("tip", "window", "system", "nodes", "cpus_per_node",
+                                                      "lake_sha256", "lev_sha256")):
+            raise ValueError("resume execution settings differ")
+        old_job = previous.get("slurm_job_id")
+        if old_job and old_job != os.getenv("SLURM_JOB_ID") and old_job in capture(
+                ["squeue", "-h", "-u", str(os.getuid()), "-o", "%i"]).splitlines():
+            raise ValueError("original Slurm allocation is still active")
+        save(root / ("resume-" + uuid.uuid4().hex + ".json"), settings)
+    else:
+        save(root / "configuration.json", settings)
     active_deps = None
     unavailable_deps = {}
     for name, p in specs.items():
         if not re.fullmatch("[A-Za-z0-9_-]+", name):
             raise ValueError("unsafe revision identifier")
-        trial = root / name
-        trial.mkdir()
         row = ledger[name]
+        if row["status"] == "built_and_current":
+            continue
+        trial = root / name
+        if trial.exists():
+            trial = root / (name + "-retry-" + uuid.uuid4().hex)
+        trial.mkdir()
+        save(trial / "prior-status.json", row)
+        row["attempt_dir"] = trial.name
         row.update(status="incomplete", reason=None, stage="parent", revision=p["revision"],
                    edit_base=p["edit_base"], project=name)
         save(root / "history.json", ledger)
@@ -572,7 +615,7 @@ def settle(root):
             if len(rows) != 1:
                 continue
             _, state, seconds = rows[0][:3]
-            if state.split()[0] not in {"COMPLETED", "FAILED", "CANCELLED", "TIMEOUT", "OUT_OF_MEMORY",
+            if state.split()[0].rstrip("+") not in {"COMPLETED", "FAILED", "CANCELLED", "TIMEOUT", "OUT_OF_MEMORY",
                                        "NODE_FAIL", "BOOT_FAIL", "DEADLINE", "PREEMPTED"}:
                 continue
             actual = int(seconds)
@@ -625,6 +668,7 @@ def cli():
     replay.add_argument("--nodes", type=int, default=1)
     replay.add_argument("--cpus", type=int, required=True)
     replay.add_argument("--lev", type=lambda x: Path(x).resolve())
+    replay.add_argument("--resume", type=lambda x: Path(x).resolve(), help="continue an inactive history trial")
     replay.add_argument("--submit-site", type=Path, help="submit this history as one budgeted Slurm job")
     balance = subs.add_parser("settle")
     balance.add_argument("out", type=Path)
@@ -645,6 +689,8 @@ def cli():
                     "--system", a.system, "--nodes", str(a.nodes), "--cpus", str(a.cpus)]
             if a.lev:
                 argv.extend(["--lev", str(a.lev)])
+            if a.resume:
+                argv.extend(["--resume", str(a.resume)])
             opts = ["sbatch", "--parsable", "--ntasks-per-node=1", f"--nodes={a.nodes}",
                     f"--cpus-per-task={a.cpus}", "--time=" + str(site["wall_minutes"]),
                     "--mem=" + site["memory_per_node"], "--output=" + str(a.out / "slurm-%j.log")]

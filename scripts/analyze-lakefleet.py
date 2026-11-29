@@ -10,6 +10,7 @@ import hashlib
 import io
 import os
 import tempfile
+import statistics
 import subprocess
 import tarfile
 import sys
@@ -29,6 +30,7 @@ def reconcile(path):
     terminal, runs = set(), set()
     cpu = peak = published = queue_ns = 0
     bytes_staged = 0
+    process_ns = publication_ns = 0
     steps = {}
     for line_no, line in enumerate(path.read_text().splitlines(), 1):
         e = json.loads(line)
@@ -42,6 +44,8 @@ def reconcile(path):
                 raise ValueError("duplicate step_start")
             started.add(attempt)
             steps[attempt] = {"clock": e["clock_domain"], "step_start": e["monotonic_ns"]}
+            continue
+        if kind == "worker_registered" and attempt in started and attempt not in ended:
             continue
         if kind in ("workers_ready", "lake_start", "lake_exit") and attempt in started and attempt not in ended:
             times = steps[attempt]
@@ -73,6 +77,7 @@ def reconcile(path):
             nodes[e["worker_id"]] += 1
             queue_ns += e["monotonic_ns"] - when
         elif kind == "process_exit":
+            process_ns += e["monotonic_ns"] - when
             cpu += e["cpu_seconds"]
             peak = max(peak, e["peak_rss_bytes"])
             verdict = e["status_reason"]
@@ -81,6 +86,7 @@ def reconcile(path):
                 raise ValueError("failed compiler attempted publication")
             bytes_staged += e["bytes_written"]
         elif kind == "published":
+            publication_ns += e["monotonic_ns"] - when
             published += 1
         elif kind == "terminal":
             reason = e["status_reason"]
@@ -98,7 +104,8 @@ def reconcile(path):
                         (("worker_startup_seconds", "step_start", "workers_ready"),
                          ("lake_seconds", "lake_start", "lake_exit")) if left in t and right in t}
                for key, t in steps.items()}
-    return {"staged_artifact_bytes": bytes_staged, "attempt_timings": timings, "run_id": runs.pop(), "action_kinds": dict(actions), "by_node": dict(nodes),
+    return {"compiler_wall_seconds_sum": process_ns / 1e9, "publication_seconds_sum": publication_ns / 1e9,
+            "staged_artifact_bytes": bytes_staged, "attempt_timings": timings, "run_id": runs.pop(), "action_kinds": dict(actions), "by_node": dict(nodes),
             "terminal_reasons": dict(reasons), "published_actions": published,
             "observed_compiler_cpu_seconds": cpu, "peak_single_compiler_rss_bytes": peak or None,
             "wrapper_queue_seconds_sum": queue_ns / 1e9}
@@ -111,12 +118,19 @@ def accounting(run):
     fields = "JobIDRaw,State,ExitCode,ElapsedRaw,AllocCPUS,CPUTimeRAW,TotalCPU,MaxRSS,NodeList"
     raw = subprocess.check_output(["sacct", "-n", "-P", "-j", str(job), "--format", fields], text=True)
     rows = list(csv.DictReader(raw.splitlines(), fieldnames=fields.split(","), delimiter="|"))
-    allocation = next((r for r in rows if r["JobIDRaw"] == job), None)
+    allocation = next((r for r in rows if r["JobIDRaw"] == str(job)), None)
     if not allocation or allocation["State"].split()[0] in ("RUNNING", "PENDING", "COMPLETING"):
         raise ValueError("final allocation accounting is unavailable")
-    outcome = {"OUT_OF_MEMORY": "oom", "TIMEOUT": "allocation_timeout", "CANCELLED": "canceled",
-               "NODE_FAIL": "node_loss", "PREEMPTED": "preempted"}.get(allocation["State"].split()[0])
-    return {"scope": "entire allocation including preparation and checks", "rows": rows, "resource_outcome": outcome,
+    classifications = {"OUT_OF_MEMORY": "oom", "TIMEOUT": "allocation_timeout", "CANCELLED": "canceled",
+                       "NODE_FAIL": "node_loss", "PREEMPTED": "preempted"}
+    def outcome(row):
+        return classifications.get(row["State"].split()[0].rstrip("+"))
+    findings = {r["JobIDRaw"]: outcome(r) for r in rows if outcome(r)}
+    primary = outcome(allocation)
+    if primary is None and "oom" in findings.values():
+        primary = "oom"
+    return {"scope": "entire allocation including preparation and checks", "rows": rows,
+            "resource_outcome": primary, "resource_outcome_by_job_or_step": findings,
             "allocated_cpu_seconds": int(allocation["CPUTimeRAW"])}
 
 
@@ -134,6 +148,11 @@ def compare(left, right):
     for k in ["generation_id", "target_spec", "cache_policy", "checks", "toolchain_name"]:
         if x[k] != y[k]:
             raise ValueError(f"incomparable runs: {k}")
+    for name in set(x["binary_digests"]) | set(y["binary_digests"]):
+        if name != "lev" and x["binary_digests"].get(name) != y["binary_digests"].get(name):
+            raise ValueError(f"incomparable binary: {name}")
+    if a.get("validation_policy_digest") != b.get("validation_policy_digest"):
+        raise ValueError("receipt validation policies differ")
     if a["generation_id"] != x["generation_id"] or b["generation_id"] != y["generation_id"]:
         raise ValueError("receipt generation mismatch")
     diff = {"left_only": sorted(aa.keys() - bb.keys()), "right_only": sorted(bb.keys() - aa.keys()),
@@ -150,14 +169,22 @@ def index(root, path):
             raise ValueError("run id differs from directory")
         checks = [read(p) for p in sorted(source.parent.glob("check-*/receipt.json"))]
         event_file = source.parent / "actions.jsonl"
-        events = None
+        events = trace_error = None
         if event_file.exists() or r.get("telemetry") and r["terminal_status"] == "built":
-            events = reconcile(event_file)
-            if events["run_id"] != r["run_id"]:
+            try:
+                events = reconcile(event_file)
+            except (OSError, ValueError, KeyError) as exc:
+                if r["terminal_status"] == "built":
+                    raise
+                trace_error = str(exc)
+            if events and events["run_id"] != r["run_id"]:
                 raise ValueError("trace run id differs from recorded build")
         account = source.parent / "accounting.json"
         cost = read(account)["allocated_cpu_seconds"] if account.exists() else None
-        entries.append({"toolchain": r.get("toolchain_name"), "allocated_cpu_seconds": cost, "run_id": r["run_id"], "project": r["project_id"], "mode": r["cache_policy"],
+        entries.append({"revision": r.get("repository_revision"), "targets": r.get("target_spec"),
+                        "threads_per_job": r.get("threads_per_job"), "telemetry": r.get("telemetry"),
+                        "memory_per_job_mib": r.get("memory_per_job_mib"), "binary_digests": r.get("binary_digests"),
+                        "trace_error": trace_error, "toolchain": r.get("toolchain_name"), "allocated_cpu_seconds": cost, "run_id": r["run_id"], "project": r["project_id"], "mode": r["cache_policy"],
                         "system": r["system_variant"], "nodes": r["requested_nodes"],
                         "cpus_per_node": r["cpus_per_node"], "job": r["slurm_job_id"],
                         "status": r["terminal_status"], "reason": r.get("status_reason"),
@@ -168,6 +195,39 @@ def index(root, path):
     with path.open("x") as f:
         json.dump(entries, f, indent=2)
         f.write("\n")
+
+
+def report(path):
+    entries = read(path)
+    if not entries:
+        raise ValueError("empty result index")
+    groups = {}
+    excluded = []
+    for r in entries:
+        if r["status"] != "built" or "passed" not in r["checks"]:
+            excluded.append((r["run_id"], r["status"], r.get("reason") or "no passing correctness receipt"))
+            continue
+        key = (r["project"], r.get("revision"), tuple(r.get("targets") or []), r["mode"], r["system"],
+               r["nodes"], r["cpus_per_node"], r.get("threads_per_job"), r.get("telemetry"),
+               r.get("memory_per_job_mib"), json.dumps(r.get("binary_digests"), sort_keys=True))
+        groups.setdefault(key, []).append(r)
+    print("| Project | Cache | System | Nodes × CPUs | Runs | Build seconds, median [min, max] | Allocated CPU-seconds | Run IDs |")
+    print("| --- | --- | --- | --- | ---: | ---: | ---: | --- |")
+    for key, rows in sorted(groups.items(), key=lambda x: repr(x[0])):
+        project, _, _, mode, system, n, c, _, events, memory, _ = key
+        seconds = [r["seconds"] for r in rows]
+        if any(v is None for v in seconds):
+            raise ValueError("missing build duration in completed group")
+        cost = [r.get("allocated_cpu_seconds") for r in rows]
+        csum = "unavailable" if None in cost else str(sum(cost))
+        ids = ", ".join(r["run_id"] for r in rows)
+        setting = system + (" + events" if events else "") + (f" ({memory} MiB/slot)" if memory else "")
+        print(f"| {project} | {mode} | {setting} | {n} × {c} | {len(rows)} | "
+              f"{statistics.median(seconds):.1f} [{min(seconds):.1f}, {max(seconds):.1f}] | {csum} | {ids} |")
+    if excluded:
+        print("\n### Runs without a passing receipt\n")
+        for rid, status, reason in excluded:
+            print(f"- {rid} — {status}. {reason}")
 
 
 def package(runs, output):
@@ -188,7 +248,7 @@ def write_package(runs, output):
                     raise ValueError("run directory identity mismatch")
                 selected = {root / "run.json"}
                 for name in ("actions.jsonl", "prepare.log", "lake-help.log", "build.log", "project.json",
-                             "initial-oleans.json", "edit.patch", "accounting.json", "cpu-topology.log"):
+                             "initial-oleans.json", "edit.patch", "accounting.json", "cpu-topology.log", "runner.py"):
                     if (root / name).is_file():
                         selected.add(root / name)
                 for check in root.glob("check-*/receipt.json"):
@@ -257,6 +317,8 @@ def main():
     pack = cmds.add_parser("package")
     pack.add_argument("output", type=Path)
     pack.add_argument("runs", nargs="+", type=Path)
+    summary = cmds.add_parser("report")
+    summary.add_argument("index", type=Path)
     chart = cmds.add_parser("plot")
     chart.add_argument("index", type=Path)
     chart.add_argument("output", type=Path)
@@ -266,6 +328,9 @@ def main():
         return 0
     if a.cmd == "plot":
         plot(a.index, a.output)
+        return 0
+    if a.cmd == "report":
+        report(a.index)
         return 0
     if a.cmd == "compare":
         return compare(a.left, a.right)
