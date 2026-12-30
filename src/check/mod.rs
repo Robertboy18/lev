@@ -12,7 +12,8 @@
 //! per-module results compose.
 //!
 //! Components: `read` (export reader), `hash` (canonical hashes and
-//! references), `slice` (views and slice keys), `write` (slice files),
+//! references), `statement` (what an axiom says), `slice` (views and slice
+//! keys), `write` (slice files),
 //! `kernel` (sandboxed kernel runs), `cache` (verdicts), `link` (rules L1-L8)
 //! and `driver` (the run and its report).
 
@@ -25,8 +26,10 @@ mod kernel;
 mod link;
 mod read;
 mod slice;
+mod statement;
 mod write;
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -40,7 +43,7 @@ pub use driver::{
 };
 pub use kernel::{KernelKind, Verdict};
 pub(crate) use kernel::{SMALL_PAGES, Sandbox, sandbox_args};
-pub use link::Violation;
+pub use link::{Assumption, Violation};
 pub use slice::View;
 
 /// What to check and how.
@@ -71,6 +74,9 @@ pub struct Options {
     /// Directory for slice files. Defaults to a temporary directory inside
     /// the cache, or in the system's temporary directory without a cache.
     pub work_dir: Option<PathBuf>,
+    /// Axioms accepted besides the standard ones: each name with the hashes
+    /// of the statements it may have ([`Assumption::statement`]).
+    pub axioms: BTreeMap<String, Vec<String>>,
 }
 
 /// One job per CPU, at most 16.
@@ -95,6 +101,7 @@ impl Options {
             only: Vec::new(),
             timeout: Duration::from_secs(3600),
             work_dir: None,
+            axioms: BTreeMap::new(),
         }
     }
 }

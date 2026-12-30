@@ -20,7 +20,7 @@ use super::Options;
 use super::cache::Cache;
 use super::hash::{self, Index};
 use super::kernel::{Kernel, KernelKind, Run, Sandbox, Verdict};
-use super::link::{self, Outcome, Pinned, Pins, SliceLink, Violation};
+use super::link::{self, Assumption, Outcome, Pinned, Pins, SliceLink, Violation};
 use super::parallel_map;
 use super::read::{self, Development, NameId};
 use super::slice::{self, Slice, View};
@@ -63,6 +63,8 @@ pub struct Report {
     pub unchecked: Vec<String>,
     /// Real axioms used by the checked modules.
     pub axioms: Vec<String>,
+    /// Those of them that are not standard. An accept rests on them.
+    pub assumptions: Vec<Assumption>,
     pub violations: Vec<Violation>,
     pub timings: Timings,
     pub results: Vec<ModuleResult>,
@@ -333,7 +335,15 @@ pub(crate) fn run_prepared(
             slice: result.link.as_deref(),
         })
         .collect();
-    let linked = link::link(dev, index, &pins, &pinned, &scope, &outcomes);
+    let linked = link::link(
+        dev,
+        index,
+        &pins,
+        &pinned,
+        &scope,
+        &outcomes,
+        &options.axioms,
+    );
     let link_seconds = started.elapsed().as_secs_f64();
 
     let timings = Timings {
@@ -403,6 +413,7 @@ fn assemble(
         rejections: Vec::new(),
         unchecked,
         axioms: linked.axioms,
+        assumptions: linked.assumptions,
         violations: linked.violations,
         timings,
         results: Vec::new(),

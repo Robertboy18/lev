@@ -71,11 +71,20 @@ theorem add_swap (a b : Nat) : a + b = b + a := by
             <tr><th scope="row">L3</th><td>Every full copy has the owner's kind and full hash.</td></tr>
             <tr><th scope="row">L4</th><td>No cycle in the graph "a slice copies a constant owned by another module".</td></tr>
             <tr><th scope="row">L5</th><td>Every slice is accepted by every selected kernel.</td></tr>
-            <tr><th scope="row">L6</th><td>The real axioms in use are <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>, each identical to the reference's. Every axiom declaration in use is checked, and names are compared component by component, so <code>«Classical.choice»</code> is not <code>Classical.choice</code>.</td></tr>
+            <tr><th scope="row">L6</th><td>The real axioms in use are <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>, each identical to the reference's. Every axiom declaration in use is checked, and names are compared component by component, so <code>«Classical.choice»</code> is not <code>Classical.choice</code>. <code>--axioms</code> can approve further axioms, as described below.</td></tr>
             <tr><th scope="row">L7</th><td>The kernel's built-ins, the standard axioms and everything their types and values depend on in the reference are identical to the reference's wherever the development declares them, and are never axiomized.</td></tr>
             <tr><th scope="row">L8</th><td>Every module comes from the same toolchain and exporter, every import is listed before its importer, and the reference belongs to the same toolchain.</td></tr>
           </tbody></table></div>
           <p>The argument goes by induction over an order of the slices that L4 guarantees: when a slice is reached, every constant it took as an axiom is owned by an earlier slice whose check established its proof (L2, L5), and every constant it copied is the owner's (L3). Replacing an axiom by a theorem with a well-typed proof of the same type keeps every derivation valid. It assumes that each kernel is sound for what it accepts, that lev-export reports the <code>.olean</code> files faithfully (the trust <code>lake check</code> puts in <code>leanexport</code>), and that SHA-256 has no collisions.</p>
+        </section>
+
+        <section id="approved-axioms"><h2>Approving further axioms</h2>
+          <p>Some developments rest on axioms on purpose. <code>native_decide</code> adds one for each result it computes, and a project may leave a long computation to another program and state its result as an axiom. Lev rejects both under L6 unless <code>--axioms FILE</code> lists the axiom. Each line of the file holds a statement hash and a name:</p>
+          <div class="command-block"><pre><code># reviewed with the computation's own log
+&lt;64 hexadecimal digits&gt;  Demo.table_checked</code></pre></div>
+          <p>The report lists every axiom beyond the standard three in <code>check.assumptions</code>, with its module, its statement hash and whether it was approved. Run once without the file, review those axioms, and copy the lines you accept.</p>
+          <p>The hash covers the statement and every definition it depends on, transitively. If the axiom says <code>check data = true</code>, a change to <code>check</code> or to <code>data</code> changes the hash and the approval no longer applies. The hash does not cover code: an <code>@[extern]</code> or <code>@[implemented_by]</code> function that computed the result can change without it.</p>
+          <p>An accept then means that the development follows from the approved axioms. Lev does not check that they are true, and one false axiom proves everything. The text report counts them in its first line and names them under <code>assumed, not proved</code>.</p>
         </section>
 
         <section id="kernels"><h2>Which kernels can we use?</h2>

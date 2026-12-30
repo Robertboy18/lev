@@ -7,9 +7,11 @@
 //! a setup error, or a kernel run that ended in an error, a timeout or a
 //! decline.
 
+use std::collections::BTreeMap;
 use std::fmt::Write as _;
+use std::fs;
 use std::io::{self, Write};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::time::{Duration, Instant};
 
@@ -21,6 +23,7 @@ use super::exporter::{self, Workspace};
 use crate::cache::registry;
 use crate::check::{self, Conclusion, KernelKind, Report, Sandbox, Verdict};
 use crate::cli::{CheckArgs, CheckKernel};
+use crate::core::hex;
 use crate::core::json_output::{self, schema};
 use crate::core::lock;
 use crate::core::process::{describe, exit_code};
@@ -89,6 +92,10 @@ fn exit_status(verdict: Conclusion) -> i32 {
 fn check_project(context: &AppContext, args: &CheckArgs) -> Result<CheckReport> {
     let started = Instant::now();
     let project = context.project()?;
+    let axioms = match &args.axioms {
+        Some(path) => approved_axioms(path)?,
+        None => BTreeMap::new(),
+    };
     // Before the build, so a missing bwrap does not cost one.
     let sandbox = if args.no_sandbox {
         Sandbox::None
@@ -152,6 +159,7 @@ fn check_project(context: &AppContext, args: &CheckArgs) -> Result<CheckReport> 
     options.only = args.only.clone();
     options.timeout = Duration::from_secs(args.timeout);
     options.work_dir = Some(layout.scratch());
+    options.axioms = axioms;
     let begun = Instant::now();
     let report = check::run(&options)?;
     seconds.check = begun.elapsed().as_secs_f64();
@@ -205,6 +213,35 @@ fn build(context: &AppContext, project: &Project) -> Result<()> {
     Ok(())
 }
 
+/// Read `--axioms`: a statement hash and a name on each line, as sha256sum
+/// writes its lists. Empty lines and lines starting with `#` say nothing.
+fn approved_axioms(path: &Path) -> Result<BTreeMap<String, Vec<String>>> {
+    let text =
+        fs::read_to_string(path).with_context(|| format!("failed to read {}", path.display()))?;
+    let mut axioms: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    for (number, line) in text.lines().enumerate() {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let entry = line
+            .split_once(char::is_whitespace)
+            .filter(|(hash, _)| hex::is_lower_hex(hash, 64));
+        let Some((hash, name)) = entry else {
+            bail!(
+                "{}:{}: expected a statement hash and an axiom's name",
+                path.display(),
+                number + 1
+            );
+        };
+        axioms
+            .entry(name.trim_start().to_owned())
+            .or_default()
+            .push(hash.to_owned());
+    }
+    Ok(axioms)
+}
+
 /// The selected kernels in order, the official one when none is selected.
 fn kernels(selected: &[CheckKernel]) -> Vec<KernelKind> {
     let mut kernels = Vec::new();
@@ -237,7 +274,16 @@ fn render(report: &CheckReport) -> String {
         check.checked_modules, check.modules
     );
     let mut text = match check.verdict {
-        Conclusion::Accept => format!("accept: {checked}\n"),
+        Conclusion::Accept if check.assumptions.is_empty() => format!("accept: {checked}\n"),
+        Conclusion::Accept => format!(
+            "accept: {checked}, assuming {} approved axiom{}\n",
+            check.assumptions.len(),
+            if check.assumptions.len() == 1 {
+                ""
+            } else {
+                "s"
+            }
+        ),
         Conclusion::Reject => format!("reject: {checked}\n"),
         Conclusion::Unknown => format!(
             "unknown: {} of {} modules could not be checked with {kernels}\n",
@@ -265,12 +311,20 @@ fn render(report: &CheckReport) -> String {
             .collect::<Vec<_>>();
         list(&mut text, "fallbacks", &shown);
     }
-    let axioms = if check.axioms.is_empty() {
-        "none".to_owned()
+    if check.axioms.is_empty() {
+        let _ = writeln!(text, "axioms: none");
     } else {
-        check.axioms.join(", ")
-    };
-    let _ = writeln!(text, "axioms: {axioms}");
+        list(&mut text, "axioms", &check.axioms);
+    }
+    let approved = check
+        .assumptions
+        .iter()
+        .filter(|assumption| assumption.approved)
+        .map(|assumption| format!("{} in {}", assumption.axiom, assumption.module))
+        .collect::<Vec<_>>();
+    if !approved.is_empty() {
+        block(&mut text, "assumed, not proved", &approved);
+    }
 
     let seconds = &report.seconds;
     let mut parts = Vec::new();
@@ -372,10 +426,10 @@ fn block(text: &mut String, label: &str, lines: &[String]) {
 mod tests {
     use std::path::PathBuf;
 
-    use super::{CheckReport, Seconds, exit_status, kernels, render};
+    use super::{CheckReport, Seconds, approved_axioms, exit_status, kernels, render};
     use crate::check::{
-        Attempt, Conclusion, KernelKind, Lean, ModuleResult, Report, SliceCounts, Timings, Verdict,
-        View,
+        Assumption, Attempt, Conclusion, KernelKind, Lean, ModuleResult, Report, SliceCounts,
+        Timings, Verdict, View,
     };
     use crate::cli::CheckKernel;
 
@@ -398,13 +452,8 @@ mod tests {
         }
     }
 
-    #[test]
-    fn an_unfinished_check_exits_two_and_names_what_it_could_not_check() {
-        assert_eq!(exit_status(Conclusion::Accept), 0);
-        assert_eq!(exit_status(Conclusion::Reject), 1);
-        assert_eq!(exit_status(Conclusion::Unknown), 2);
-
-        let report = CheckReport {
+    fn report(verdict: Conclusion, results: Vec<ModuleResult>) -> CheckReport {
+        CheckReport {
             project: PathBuf::from("/project"),
             toolchain: "toolchain".to_owned(),
             built: false,
@@ -415,7 +464,7 @@ mod tests {
             seconds: Seconds::default(),
             check: Report {
                 format: "lev-check/1",
-                verdict: Conclusion::Unknown,
+                verdict,
                 lean: Lean {
                     version: "0.0.0".to_owned(),
                     githash: "0".repeat(40),
@@ -427,16 +476,33 @@ mod tests {
                 views: Vec::new(),
                 fallbacks: Vec::new(),
                 rejections: Vec::new(),
-                unchecked: vec!["Demo".to_owned()],
+                unchecked: results
+                    .iter()
+                    .filter(|result| result.verdict == Verdict::Error)
+                    .map(|result| result.module.clone())
+                    .collect(),
                 axioms: Vec::new(),
+                assumptions: Vec::new(),
                 violations: Vec::new(),
                 timings: Timings::default(),
-                results: vec![
-                    result("Demo.A", Verdict::Accept, ""),
-                    result("Demo", Verdict::Error, "timed out after 60 s"),
-                ],
+                results,
             },
-        };
+        }
+    }
+
+    #[test]
+    fn an_unfinished_check_exits_two_and_names_what_it_could_not_check() {
+        assert_eq!(exit_status(Conclusion::Accept), 0);
+        assert_eq!(exit_status(Conclusion::Reject), 1);
+        assert_eq!(exit_status(Conclusion::Unknown), 2);
+
+        let report = report(
+            Conclusion::Unknown,
+            vec![
+                result("Demo.A", Verdict::Accept, ""),
+                result("Demo", Verdict::Error, "timed out after 60 s"),
+            ],
+        );
         let text = render(&report);
         assert!(
             text.starts_with("unknown: 1 of 2 modules could not be checked with "),
@@ -449,6 +515,40 @@ mod tests {
             "{text}"
         );
         assert!(!text.contains("rejected:"), "{text}");
+    }
+
+    #[test]
+    fn an_accept_names_what_it_assumes() {
+        let mut report = report(Conclusion::Accept, Vec::new());
+        report.check.axioms = vec!["propext".to_owned(), "Demo.ax".to_owned()];
+        report.check.assumptions = vec![Assumption {
+            axiom: "Demo.ax".to_owned(),
+            module: "Demo".to_owned(),
+            statement: "0".repeat(64),
+            approved: true,
+        }];
+        let text = render(&report);
+        let first = text.lines().next().unwrap();
+        assert!(first.ends_with(", assuming 1 approved axiom"), "{text}");
+        assert!(
+            text.contains("assumed, not proved:\n  Demo.ax in Demo\n"),
+            "{text}"
+        );
+    }
+
+    #[test]
+    fn the_axiom_file_needs_a_hash_and_a_name_on_each_line() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("axioms.txt");
+        let hash = "0a".repeat(32);
+        std::fs::write(&path, format!("# checks\n\n{hash}  A.«b c»\n")).unwrap();
+        let axioms = approved_axioms(&path).unwrap();
+        assert_eq!(axioms["A.«b c»"], [hash]);
+        for bad in ["A.b", "0a A.b"] {
+            std::fs::write(&path, bad).unwrap();
+            let error = approved_axioms(&path).unwrap_err().to_string();
+            assert!(error.contains("axioms.txt:1: expected"), "{error}");
+        }
     }
 
     #[test]

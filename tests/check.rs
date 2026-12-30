@@ -133,6 +133,15 @@ impl Project {
     /// Write module A with `theorem`, run `lev check --json`, and return the
     /// engine's report after checking that the development was accepted.
     fn check(&self, theorem: &str) -> Value {
+        let report = self.report(theorem, &[], 0);
+        assert_eq!(report["verdict"], "accept", "{report:#}");
+        assert_eq!(report["violations"], serde_json::json!([]), "{report:#}");
+        assert_eq!(report["fallbacks"], serde_json::json!([]), "{report:#}");
+        report
+    }
+
+    /// The engine's report of one run, which must exit with `code`.
+    fn report(&self, theorem: &str, args: &[&str], code: i32) -> Value {
         fs::write(self.root.join("Demo/A.lean"), module_a(theorem)).unwrap();
         let output = Command::new(env!("CARGO_BIN_EXE_lev"))
             .arg("--project")
@@ -141,13 +150,14 @@ impl Project {
             .arg(&self.cache)
             .args(["check", "--json", "--jobs", "2"])
             .args(["--kernel", "official", "--kernel", "nanoda"])
+            .args(args)
             .output()
             .unwrap();
         let stdout = String::from_utf8_lossy(&output.stdout);
         let stderr = String::from_utf8_lossy(&output.stderr);
         assert_eq!(
             output.status.code(),
-            Some(0),
+            Some(code),
             "stdout:\n{stdout}\nstderr:\n{stderr}"
         );
         let envelope: Value = serde_json::from_str(&stdout).unwrap();
@@ -158,9 +168,6 @@ impl Project {
             serde_json::json!(["Demo.A", "Demo.B", "Demo.C", "Demo"])
         );
         let report = data["check"].clone();
-        assert_eq!(report["verdict"], "accept", "{report:#}");
-        assert_eq!(report["violations"], serde_json::json!([]), "{report:#}");
-        assert_eq!(report["fallbacks"], serde_json::json!([]), "{report:#}");
         eprintln!(
             "{} kernel runs, {} reused; seconds {}",
             report["slices"]["checked"], report["slices"]["reused"], data["seconds"]
@@ -238,4 +245,51 @@ fn check_rechecks_only_the_slices_an_edit_changes() {
         "{check}"
     );
     assert_eq!(check["scratch"]["entries"], 0, "{check}");
+}
+
+#[test]
+fn check_accepts_an_approved_axiom_until_what_it_says_changes() {
+    let toolchain = toolchain();
+    if let Some(reason) = missing_prerequisite(&toolchain) {
+        eprintln!("skipping: {reason}");
+        return;
+    }
+    let temp = tempfile::Builder::new()
+        .prefix("lev-check-")
+        .tempdir_in(env!("CARGO_TARGET_TMPDIR"))
+        .unwrap();
+    let project = Project::new(temp.path(), &toolchain);
+    // The axiom always reads `passes = 2`; `data` decides what that says.
+    let module = |data: &str| {
+        format!(
+            "def data : Nat := {data}\n\
+             def passes : Nat := double data\n\
+             axiom checked : Eq passes 2\n\
+             theorem double_eq (n : Nat) : Eq (double n) (Nat.add n n) :=\n  \
+               have _h := checked\n  rfl"
+        )
+    };
+
+    let refused = project.report(&module("1"), &[], 1);
+    assert_eq!(refused["verdict"], "reject");
+    assert_eq!(refused["violations"][0]["rule"], "L6", "{refused:#}");
+    let assumption = &refused["assumptions"][0];
+    assert_eq!(assumption["axiom"], "A.checked", "{refused:#}");
+    assert_eq!(assumption["approved"], false);
+
+    let list = temp.path().join("axioms.txt");
+    let hash = assumption["statement"].as_str().unwrap();
+    fs::write(&list, format!("{hash}  A.checked\n")).unwrap();
+    let args = ["--axioms", list.to_str().unwrap()];
+    let accepted = project.report(&module("1"), &args, 0);
+    assert_eq!(accepted["verdict"], "accept");
+    assert_eq!(accepted["assumptions"][0]["approved"], true, "{accepted:#}");
+    assert_eq!(rechecked(&accepted), BTreeSet::new());
+
+    let changed = project.report(&module("3"), &args, 1);
+    assert_eq!(
+        changed["violations"][0]["message"],
+        "uses the axiom A.checked, whose statement is not the approved one",
+        "{changed:#}"
+    );
 }

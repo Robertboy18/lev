@@ -11,7 +11,9 @@
 //! - L6 the real axioms in use are `propext`, `Classical.choice` and
 //!   `Quot.sound`, each with the reference's full hash. Every axiom
 //!   declaration in use is checked, and axioms are told apart by their
-//!   names' components, never by how the names print.
+//!   names' components, never by how the names print. Another axiom needs
+//!   the caller's approval of its name and statement hash, and is reported
+//!   as an assumption.
 //! - L7 the pinned constants, the standard axioms and everything their types
 //!   and values depend on in the reference, transitively, have the
 //!   reference's full hash wherever the development declares them, and are
@@ -31,6 +33,8 @@ use super::hash::{Hash, Index};
 use super::kernel::{KernelKind, Verdict};
 use super::read::{Component, Development, EXPORT_FORMAT, Kind, NameId, Owner};
 use super::slice::{Role, Slice, View};
+use super::statement::Statements;
+use crate::core::hex;
 
 /// The axioms Lean's standard library and Mathlib accept.
 pub(crate) const STANDARD_AXIOMS: [&str; 3] = ["propext", "Classical.choice", "Quot.sound"];
@@ -97,6 +101,18 @@ impl Violation {
             message,
         }
     }
+}
+
+/// An axiom in use that is not one of the standard three.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+pub struct Assumption {
+    pub axiom: String,
+    /// The module that declares it.
+    pub module: String,
+    /// Hash of its statement and of every definition the statement depends on.
+    pub statement: String,
+    /// Whether the caller approved this name with this statement.
+    pub approved: bool,
 }
 
 /// The pinned constants and the standard axioms.
@@ -303,9 +319,12 @@ pub(crate) struct Linked {
     pub(crate) violations: Vec<Violation>,
     /// Real axioms used by the checked modules.
     pub(crate) axioms: Vec<String>,
+    /// Those of them that are not standard.
+    pub(crate) assumptions: Vec<Assumption>,
 }
 
-/// All rules over the modules in `scope`.
+/// All rules over the modules in `scope`. `approved` are the axioms L6
+/// accepts besides the standard ones.
 pub(crate) fn link(
     dev: &Development,
     index: &Index,
@@ -313,6 +332,7 @@ pub(crate) fn link(
     pinned: &Pinned,
     scope: &[u32],
     outcomes: &[Outcome<'_>],
+    approved: &BTreeMap<String, Vec<String>>,
 ) -> Linked {
     let mut violations = Vec::new();
     let name_of = |module: u32| dev.modules[module as usize].name.as_str();
@@ -376,11 +396,15 @@ pub(crate) fn link(
         ));
     }
 
-    let axioms = axioms(dev, index, pinned, scope, &mut violations);
+    let (axioms, assumptions) = axioms(dev, index, pinned, scope, approved, &mut violations);
     pins_rule(dev, index, pinned, &mut violations);
     violations.sort();
     violations.dedup();
-    Linked { violations, axioms }
+    Linked {
+        violations,
+        axioms,
+        assumptions,
+    }
 }
 
 fn consistency(dev: &Development, pins: &Pins, violations: &mut Vec<Violation>) {
@@ -486,7 +510,8 @@ fn owners(dev: &Development, index: &Index, violations: &mut Vec<Violation>) {
     }
 }
 
-/// L6: the real axioms the checked modules' declarations use. Each axiom
+/// L6: the real axioms the checked modules' declarations use, and those of
+/// them that are not standard, which need the caller's approval. Each axiom
 /// declaration in use is checked, and a standard axiom is recognized by its
 /// name's components, so `«Classical.choice»` is not `Classical.choice`.
 fn axioms(
@@ -494,8 +519,9 @@ fn axioms(
     index: &Index,
     pinned: &Pinned,
     scope: &[u32],
+    approved: &BTreeMap<String, Vec<String>>,
     violations: &mut Vec<Violation>,
-) -> Vec<String> {
+) -> (Vec<String>, Vec<Assumption>) {
     let standard: HashSet<NameId> = STANDARD_AXIOMS
         .iter()
         .filter_map(|name| dev.names.find(name))
@@ -515,17 +541,35 @@ fn axioms(
             }
         }
     }
+    let mut statements = Statements::new(dev, index);
+    let mut assumptions = Vec::new();
     let mut shown = BTreeSet::new();
     for ((owner, unit), (name, user)) in used {
         let printed = dev.names.display(name);
         let user = Some(dev.modules[user as usize].name.as_str());
         let full = index.modules[owner as usize].units[unit as usize].full;
         if !standard.contains(&name) {
-            violations.push(Violation::new(
-                "L6",
-                user,
-                format!("uses the axiom {printed}"),
-            ));
+            let statement = hex::lowercase(&statements.hash(owner, unit));
+            let listed = approved.get(&printed);
+            let accepted = listed.is_some_and(|hashes| hashes.contains(&statement));
+            if !accepted {
+                let changed = if listed.is_some() {
+                    ", whose statement is not the approved one"
+                } else {
+                    ""
+                };
+                violations.push(Violation::new(
+                    "L6",
+                    user,
+                    format!("uses the axiom {printed}{changed}"),
+                ));
+            }
+            assumptions.push(Assumption {
+                axiom: printed.clone(),
+                module: dev.modules[owner as usize].name.clone(),
+                statement,
+                approved: accepted,
+            });
         } else if pinned.hashes.get(&name) != Some(&full) {
             violations.push(Violation::new(
                 "L6",
@@ -535,7 +579,8 @@ fn axioms(
         }
         shown.insert(printed);
     }
-    shown.into_iter().collect()
+    assumptions.sort();
+    (shown.into_iter().collect(), assumptions)
 }
 
 /// L7: every constant of the reference's closure has the reference's full
@@ -647,7 +692,8 @@ mod tests {
     use super::super::kernel::{KernelKind, Verdict};
     use super::super::read::{Development, read_export, read_plain};
     use super::super::slice::{Role, Slice, View, build};
-    use super::{Outcome, Pinned, Pins, SliceLink, Violation, check_slice, link};
+    use super::{Linked, Outcome, Pinned, Pins, SliceLink, Violation, check_slice, link};
+    use std::collections::BTreeMap;
 
     struct Setup {
         _dir: tempfile::TempDir,
@@ -690,6 +736,16 @@ mod tests {
         verdict: impl Fn(&str) -> Verdict,
         tamper: impl Fn(&str, &mut Slice),
     ) -> Vec<Violation> {
+        link_approved(setup, view, verdict, tamper, &BTreeMap::new()).violations
+    }
+
+    fn link_approved(
+        setup: &Setup,
+        view: View,
+        verdict: impl Fn(&str) -> Verdict,
+        tamper: impl Fn(&str, &mut Slice),
+        approved: &BTreeMap<String, Vec<String>>,
+    ) -> Linked {
         let pinned = &setup.pinned.names;
         let scope: Vec<u32> = (0..setup.dev.modules.len() as u32).collect();
         let links: Vec<SliceLink> = scope
@@ -718,8 +774,8 @@ mod tests {
             &setup.pinned,
             &scope,
             &outcomes,
+            approved,
         )
-        .violations
     }
 
     fn accept(_: &str) -> Verdict {
@@ -924,6 +980,59 @@ mod tests {
         assert_eq!(rules(&violations), ["L6"], "{violations:?}");
         assert_eq!(violations[0].module.as_deref(), Some("Top"));
         assert_eq!(violations[0].message, "uses the axiom «Classical.choice»");
+    }
+
+    #[test]
+    fn l6_accepts_an_approved_axiom_until_its_statement_changes() {
+        // Base.ax says `Base.two`, a definition that unfolds to `Base.one`.
+        let develop = |one: &str, ax: &str| {
+            let (mut base, mut top) = fixture::base_and_top();
+            let prop = base.sort(0);
+            let p = base.bvar(0);
+            let truth = base.pi("p", prop, p);
+            let value = match one {
+                "false" => truth,
+                _ => fixture::prop_id(&mut base),
+            };
+            base.def("Base.one", &[], prop, value);
+            let one = base.cnst("Base.one", &[]);
+            base.def("Base.two", &[], prop, one);
+            let two = base.cnst("Base.two", &[]);
+            base.axiom(ax, &[], two);
+            let used = top.cnst(ax, &[]);
+            let ty = top.cnst("Base.two", &[]);
+            top.thm("Top.uses", &[], ty, used);
+            setup(&[("Base", &[], &base), ("Top", &["Base"], &top)])
+        };
+        let check = |setup: &Setup, approved: &BTreeMap<String, Vec<String>>| {
+            link_approved(setup, View::Exported, accept, untouched, approved)
+        };
+        let harmless = develop("true", "Base.ax");
+        let refused = check(&harmless, &BTreeMap::new());
+        assert_eq!(rules(&refused.violations), ["L6"]);
+        let [assumption] = &refused.assumptions[..] else {
+            panic!("{:?}", refused.assumptions);
+        };
+        assert_eq!(
+            (assumption.axiom.as_str(), assumption.approved),
+            ("Base.ax", false)
+        );
+
+        let approved = BTreeMap::from([("Base.ax".to_owned(), vec![assumption.statement.clone()])]);
+        let accepted = check(&harmless, &approved);
+        assert!(accepted.violations.is_empty(), "{:?}", accepted.violations);
+        assert!(accepted.assumptions[0].approved);
+
+        // The axiom still says `Base.two`, but `Base.one` below it is false.
+        let changed = check(&develop("false", "Base.ax"), &approved);
+        assert_eq!(rules(&changed.violations), ["L6"]);
+        assert_eq!(
+            changed.violations[0].message,
+            "uses the axiom Base.ax, whose statement is not the approved one"
+        );
+        // The approval is for this name only.
+        let renamed = check(&develop("true", "Base.other"), &approved);
+        assert_eq!(renamed.violations[0].message, "uses the axiom Base.other");
     }
 
     #[test]

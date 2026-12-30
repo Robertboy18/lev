@@ -40,7 +40,7 @@
 
         <section id="check"><h2>lev check</h2>
           <div class="command-block"><div class="command-label">Synopsis</div><pre><code>lev check [--kernel official|paranoid|nanoda]... [--jobs N] [--no-build] [--no-sandbox]
-          [--json] [--only MODULE]... [--timeout SECS]</code></pre></div>
+          [--json] [--only MODULE]... [--axioms FILE] [--timeout SECS]</code></pre></div>
           <div class="table-wrap"><table><thead><tr><th scope="col">Option</th><th scope="col">Meaning</th></tr></thead><tbody>
             <tr><th scope="row"><code>--kernel K</code></th><td>A kernel that must accept every module: <code>official</code> (<code>leanchecker</code>, the default), <code>paranoid</code> (<code>leanchecker-paranoid</code>) or <code>nanoda</code> (<code>nanoda_bin</code>). Repeat for several.</td></tr>
             <tr><th scope="row"><code>--jobs N</code></th><td>Exporter threads and parallel kernel runs. Default: the number of CPUs, at most 16.</td></tr>
@@ -48,6 +48,7 @@
             <tr><th scope="row"><code>--no-sandbox</code></th><td>Run Lake's queries, the exporter and the kernels without <code>bwrap</code>.</td></tr>
             <tr><th scope="row"><code>--json</code></th><td>Print the <code>lev.cli.check/v2</code> report.</td></tr>
             <tr><th scope="row"><code>--only MODULE</code></th><td>Check only this module and what its slice relies on: its imports and the owners of the constants it uses. Repeatable.</td></tr>
+            <tr><th scope="row"><code>--axioms FILE</code></th><td>Accept the axioms the file lists besides the standard three: a statement hash and a name on each line. <a href="checking.html#approved-axioms">Approving further axioms</a></td></tr>
             <tr><th scope="row"><code>--timeout SECS</code></th><td>Time limit of one kernel run. Default 3600. A run that exceeds it is an error and is not cached, and the module counts as not checked.</td></tr>
           </tbody></table></div>
           <p>Exit status: 0 accepted. 1 rejected: a kernel rejected a slice in every view, or a linker rule failed. 2 not checked: lev could not set the check up, or a kernel run ended in an error, a timeout or a decline and nothing was rejected. The verdict in the report is then <code>unknown</code>, and <code>check.unchecked</code> names the modules. <a href="checking.html">Checking</a></p>

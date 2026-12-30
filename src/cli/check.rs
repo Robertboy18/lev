@@ -1,5 +1,7 @@
 //! Arguments for `lev check`.
 
+use std::path::PathBuf;
+
 use clap::{Args, ValueEnum};
 
 #[derive(Debug, Args)]
@@ -28,6 +30,12 @@ pub struct CheckArgs {
     /// Check only this module and what its slice relies on; repeatable.
     #[arg(long, value_name = "MODULE")]
     pub only: Vec<String>,
+
+    /// Accept the axioms FILE lists besides the standard three. A line holds
+    /// a statement hash and an axiom's name, as `check.assumptions` in the
+    /// JSON report gives them.
+    #[arg(long, value_name = "FILE")]
+    pub axioms: Option<PathBuf>,
 
     /// Time limit of one kernel run, in seconds.
     #[arg(long, value_name = "SECS", default_value_t = 3600)]

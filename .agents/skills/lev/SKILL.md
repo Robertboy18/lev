@@ -91,6 +91,9 @@ Read the `lev.cli.check/v2` report this way:
   and every attempt with `cached`, `seconds` and the kernel's `message`.
 - `check.fallbacks[]`: modules that needed the `theorems` or `closure` view.
 - `check.axioms`: the real axioms the checked modules use.
+- `check.assumptions[]`: the axioms beyond the standard three, each with its
+  `module`, `statement` hash and whether `--axioms FILE` `approved` it. Never
+  approve one yourself: show the user the axiom and let them add the line.
 
 An accept means every slice was accepted and lev's own linker found that the
 slices compose. It is not a `lake check` of the whole environment; do not
