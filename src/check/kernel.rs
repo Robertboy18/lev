@@ -185,7 +185,9 @@ impl Kernel {
         };
         let env: &[(&str, &str)] = match self.kind {
             // As Lake runs it: a panic is never an acceptance.
-            KernelKind::Official | KernelKind::Paranoid => &[("LEAN_ABORT_ON_PANIC", "1")],
+            KernelKind::Official | KernelKind::Paranoid => {
+                &[("LEAN_ABORT_ON_PANIC", "1"), SMALL_PAGES]
+            }
             // Its rejection path panics while formatting the error; aborting hangs it.
             KernelKind::Lean4lean | KernelKind::Nanoda => &[],
         };
@@ -383,6 +385,12 @@ impl Sandbox {
         }
     }
 }
+
+/// Keeps Lean's allocator off huge pages. A check starts many short Lean
+/// processes, and where memory is fragmented the system can spend seconds on
+/// the pages of each. The setting changes no verdict, so it is not part of
+/// the kernel identity.
+pub(crate) const SMALL_PAGES: (&str, &str) = ("MIMALLOC_ALLOW_THP", "0");
 
 /// bwrap arguments in the order Lake's `buildSandboxArgs` uses: everything
 /// read-only, home directories and scratch space covered, `readable` bound

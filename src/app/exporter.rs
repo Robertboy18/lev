@@ -19,7 +19,7 @@ use anyhow::{Context, Result, bail};
 use super::AppContext;
 use crate::cache::check::{self as check_cache, CheckLayout};
 use crate::cache::digest;
-use crate::check::{Sandbox, sandbox_args};
+use crate::check::{SMALL_PAGES, Sandbox, sandbox_args};
 use crate::core::lock;
 use crate::core::process::{checked_output, describe};
 use crate::project::Project;
@@ -125,7 +125,11 @@ fn build(context: &AppContext, dir: &Path, toolchain: &str) -> Result<()> {
     }
     context.info(format!("building lev-export for {toolchain}"));
     let mut command = context.elan_run(toolchain, "lake", false);
-    command.arg("build").current_dir(dir).stdin(Stdio::null());
+    command
+        .arg("build")
+        .env(SMALL_PAGES.0, SMALL_PAGES.1)
+        .current_dir(dir)
+        .stdin(Stdio::null());
     context.detail(format!("running {}", describe(&command)));
     checked_output(&mut command).with_context(|| {
         format!(
@@ -309,11 +313,12 @@ impl Run {
     /// aborting as `lake check` sets it. A failure is an error that quotes
     /// the output.
     fn output(&self, sandbox: &Sandbox) -> Result<Output> {
-        let abort = ("LEAN_ABORT_ON_PANIC", OsString::from("1"));
+        let lean = [("LEAN_ABORT_ON_PANIC", "1"), SMALL_PAGES]
+            .map(|(name, value)| (name, OsString::from(value)));
         let env = self
             .env
             .iter()
-            .chain(std::iter::once(&abort))
+            .chain(&lean)
             .map(|(name, value)| (*name, value.as_os_str()))
             .collect::<Vec<_>>();
         let mut command = match sandbox {

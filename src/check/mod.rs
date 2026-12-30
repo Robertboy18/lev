@@ -39,7 +39,7 @@ pub use driver::{
     SliceCounts, Timings, ViewCounts,
 };
 pub use kernel::{KernelKind, Verdict};
-pub(crate) use kernel::{Sandbox, sandbox_args};
+pub(crate) use kernel::{SMALL_PAGES, Sandbox, sandbox_args};
 pub use link::Violation;
 pub use slice::View;
 
